@@ -1051,7 +1051,7 @@ function joinCont(a, b) {
   return a + ' ' + b;
 }
 
-function parseEdital(text) {
+function parseLines(text) {
   const raw = String(text || '').replace(/\r\n?/g, '\n').split('\n')
     .map(l => l.replace(/[  -​\t]/g, ' ').replace(/\s+/g, ' ').trim())
     .filter(Boolean);
@@ -1118,6 +1118,169 @@ function parseEdital(text) {
     return { key: k, d, num: it.num, texto: it.texto, tag: it.tag || '', depth: it.depth };
   });
   return { disciplinas, assuntos };
+}
+
+/* ---------- extrator do conteúdo programático ---------- */
+const RX_PROG = /CONTE[ÚU]DOS?\s+PROGRAM[ÁA]TICOS?|OBJETOS?\s+DE\s+AVALIA[ÇC][ÃA]O|CONTE[ÚU]DO\s+DAS\s+PROVAS/i;
+const RX_ANEXO = /^ANEXO\s+([IVXLC]+|\d+)\b/;
+const RX_CARGO = /^(?:\d{1,2}(?:\.\d{1,2})*\.?\s+)?(?:CARGOS?|EMPREGOS?|FUN[ÇC](?:[ÃA]O|[ÕO]ES)|[ÊE]NFASES?|ESPECIALIDADES?|PERFIS?|[ÁA]REAS?\s+DE\s+ATUA[ÇC][ÃA]O)\b(?:\s*\d{1,3})?\s*[:–—-]\s*(.+)$/i;
+const RX_GRUPO = /^(?:\d{1,2}(?:\.\d{1,2})*\.?\s+)?(?:PROVA\s+(?:OBJETIVA\s+)?DE\s+)?CONHECIMENTOS\s+(GERAIS|B[ÁA]SICOS|ESPEC[ÍI]FICOS|COMPLEMENTARES|AUXILIARES|COMUNS|T[ÉE]CNICOS)\b.{0,60}$/i;
+const RX_SECAO = /^\d{1,2}(?:\.\d{1,2})*\.?\s+(?:D[AOE]S?\s+)?[A-ZÀ-Ú][^a-zà-ÿ]{2,150}$/;
+const normKey = s => normTxt(s).replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
+
+function cleanLines(text) {
+  return String(text || '').replace(/\r\n?/g, '\n').split('\n')
+    .map(l => l.replace(/[\u00a0\u2000-\u200b\t]/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean)
+    .filter(l => !/^(p[áa]g(ina)?\.?\s*)?\d{1,4}(\s*(de|\/)\s*\d{1,4})?$/i.test(l) && !/^(https?:\/\/|www\.)\S+$/i.test(l));
+}
+/* tira cabeçalhos e rodapés que se repetem pelas páginas (contando só fora do trecho útil) */
+function dropRepeated(lines, outside) {
+  const out = new Map();
+  for (const l of outside) if (l.length <= 120) out.set(l, (out.get(l) || 0) + 1);
+  return lines.filter(l => !((out.get(l) || 0) >= 3 && !RX_CARGO.test(l) && !RX_GRUPO.test(l)));
+}
+function headingLike(l) { return l.length <= 160 && isUpperLine(l); }
+function programSection(lines) {
+  let best = null;
+  for (let i = 0; i < lines.length; i++) {
+    if (!RX_PROG.test(lines[i]) || !headingLike(lines[i])) continue;
+    let end = lines.length;
+    const lvl = (lines[i].match(/^(\d{1,2})[.\s]/) || [])[1];
+    for (let j = i + 1; j < lines.length; j++) if (headingLike(lines[j]) && !RX_PROG.test(lines[j]) && (RX_ANEXO.test(lines[j]) || (lvl && /^\d{1,2}\.?\s+D[AOE]S?\s/.test(lines[j]) && (lines[j].match(/^(\d{1,2})/) || [])[1] !== lvl))) { end = j; break; }
+    let score = 0;
+    for (let j = i + 1; j < end; j++) score += (lines[j].match(/(?:^|[\s;.:])\d{1,2}(?:\.\d{1,2})*\.?\s+[A-Za-zÀ-ÿ]/g) || []).length;
+    if (!best || score > best.score) best = { start: i + 1, end, score };
+  }
+  if (!best || best.score < 5) return null;
+  return dropRepeated(lines.slice(best.start, best.end), [...lines.slice(0, best.start), ...lines.slice(best.end)]);
+}
+function splitCargoNames(s) {
+  return s.split(/\s*(?:\/|;|,|\s+e\s+(?=[A-ZÀ-Ú]))\s*/).map(x => x.replace(/[.:]+$/, '').trim()).filter(x => x.length >= 3);
+}
+/* divide a seção em blocos por cargo/grupo */
+function cargoChunks(lines) {
+  const chunks = []; let cur = { cargos: [], grupo: '', lines: [] }, grupo = '';
+  const push = () => { if (cur.lines.length) chunks.push(cur); };
+  for (let i = 0; i < lines.length; i++) {
+    let l = lines[i];
+    const g = l.match(RX_GRUPO);
+    if (g && isUpperLine(l)) { push(); grupo = l.replace(/^\d{1,2}(?:\.\d{1,2})*\.?\s+/, '').replace(/[:.]+$/, ''); cur = { cargos: [], grupo, lines: [] }; continue; }
+    const c = l.match(RX_CARGO);
+    if (c && l.length <= 200 && isUpperLine(l)) {
+      let names = c[1];
+      // nome do cargo que continua na linha de baixo
+      while (i + 1 < lines.length && (/(\/|\bDE|\bE|,)$/i.test(names) || /^\s*\//.test(lines[i + 1])) && isUpperLine(lines[i + 1]) && !RX_CARGO.test(lines[i + 1]) && lines[i + 1].length <= 120) names += ' ' + lines[++i];
+      push(); cur = { cargos: splitCargoNames(names), grupo, lines: [] }; continue;
+    }
+    cur.lines.push(l);
+  }
+  push();
+  return chunks;
+}
+/* números de tópico em sequência válida (1, 1.1, 1.2, 2…) */
+function nextOk(cur, n) {
+  if (!cur) return n.length === 1 && n[0] === 1;
+  if (n.length === cur.length + 1 && n[n.length - 1] === 1 && n.slice(0, -1).join('.') === cur.join('.')) return true;
+  for (let k = cur.length - 1; k >= 0; k--) if (n.length === k + 1 && n[k] === cur[k] + 1 && n.slice(0, k).join('.') === cur.slice(0, k).join('.')) return true;
+  return false;
+}
+function topicsFrom(body) {
+  const rx = /(^|[\s;.:,])(\d{1,2}(?:\s?\.\s?\d{1,2}){0,3})(?:\.(?!\d)|\))?\s+(?:[-–—]\s*)?(?=[A-Za-zÀ-ÿ"“(])/g;
+  const marks = []; let cur = null, m;
+  while ((m = rx.exec(body))) {
+    const n = m[2].replace(/\s/g, '').split('.').map(Number);
+    if (nextOk(cur, n)) { marks.push({ at: m.index + m[1].length, start: rx.lastIndex, n }); cur = n; }
+  }
+  const tidy = s => s.replace(/\s+/g, ' ').replace(/^[\s:;,.–—-]+|[\s:;,–—-]+$/g, '').replace(/\.$/, '').trim();
+  if (!marks.length) {
+    return body.split(/(?<=[a-zà-ÿ)\]0-9])[.;]\s+(?=[A-ZÀ-Ú])/).map(tidy).filter(t => t.length > 1).map((t, i) => ({ num: String(i + 1), texto: t, depth: 0 }));
+  }
+  const out = [];
+  marks.forEach((mk, i) => {
+    const t = tidy(body.slice(mk.start, i + 1 < marks.length ? marks[i + 1].at : body.length));
+    if (t) out.push({ num: mk.n.join('.'), texto: splitTag(t).line, tag: splitTag(t).tag, depth: mk.n.length - 1 });
+  });
+  return out;
+}
+/* um bloco de texto corrido -> disciplinas */
+function disciplinesFrom(lines) {
+  // junta as linhas, mas mantém títulos em linha própria (MAIÚSCULAS sem número)
+  const parts = []; let buf = '';
+  for (const l of lines) {
+    if (RX_SECAO.test(l) && isUpperLine(l)) { if (buf) parts.push({ text: buf }); buf = ''; continue; }   // "14.2 CONHECIMENTOS": só separa
+    if (buf && /[.;:)]$/.test(buf) && /^[A-ZÀ-Ú][^:.;]{2,90}:\s+1(\s|\.\s|\)\s)/.test(l)) { parts.push({ text: buf }); buf = ''; }   // linha que abre disciplina
+    const isHead = isUpperLine(l) && l.length <= 100 && !/^\d/.test(l) && !/[;,]$/.test(l) && !/^\(?[a-z]/.test(l);
+    if (isHead) { if (buf) parts.push({ text: buf }); parts.push({ head: l.replace(/[\s:.–—-]+$/, '') }); buf = ''; }
+    else buf = buf ? joinCont(buf, l) : l;
+  }
+  if (buf) parts.push({ text: buf });
+  const discs = []; let pendingHead = null;
+  const rxInline = /(^|[.;]\s+|\)\s+)([A-ZÀ-Ú][^.:;()]{2,90}?(?:\([^)]{1,40}\)[^.:;()]{0,40})?)\s*:\s+(?=1(?:\s|\.\s|\)\s|\.(?=[A-Za-zÀ-ÿ]))|[A-ZÀ-Úa-zà-ÿ])/g;
+  for (const p of parts) {
+    if (p.head) { if (pendingHead) discs.push({ nome: pendingHead, body: '' }); pendingHead = p.head; continue; }
+    // achar começos de disciplina no meio do texto: "Nome da Disciplina: 1 Tópico"
+    const starts = []; let m;
+    rxInline.lastIndex = 0;
+    while ((m = rxInline.exec(p.text))) {
+      const after = p.text.slice(rxInline.lastIndex, rxInline.lastIndex + 6);
+      if (!/^1(\s|\.\s|\)\s|\.[A-Za-zÀ-ÿ])/.test(after)) continue;      // só conta se a lista começa em 1
+      starts.push({ at: m.index + m[1].length, nome: m[2].trim(), body: rxInline.lastIndex });
+    }
+    if (!starts.length) { discs.push({ nome: pendingHead || '', body: p.text }); pendingHead = null; continue; }
+    if (starts[0].at > 0) { const pre = p.text.slice(0, starts[0].at).trim(); if (pre.length > 2 || pendingHead) discs.push({ nome: pendingHead || '', body: pre }); }
+    else if (pendingHead && !starts.length) discs.push({ nome: pendingHead, body: '' });
+    pendingHead = null;
+    starts.forEach((s, i) => discs.push({ nome: s.nome, body: p.text.slice(s.body, i + 1 < starts.length ? starts[i + 1].at : p.text.length) }));
+  }
+  if (pendingHead) discs.push({ nome: pendingHead, body: '' });
+  // título sozinho seguido de bloco sem nome: junta
+  const out = [];
+  for (const d of discs) {
+    const last = out[out.length - 1];
+    if (!d.nome && last && !last.body.trim()) { last.body = d.body; continue; }
+    out.push(d);
+  }
+  return out.filter(d => d.body.trim()).map(d => ({ nome: d.nome, topics: topicsFrom(d.body) })).filter(d => d.topics.length);
+}
+function prettyName(s) {
+  if (!isUpperLine(s)) return s;
+  const small = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'em', 'a', 'o', 'para', 'com', 'na', 'no', 'nas', 'nos', 'à', 'ao', 'aos', 'os', 'as', 'um', 'uma', 'por', 'sobre']);
+  return s.toLowerCase().split(' ').map((w, i) => (i && small.has(w)) ? w : /^(i{1,3}|iv|v|vi{0,3}|ix|x)$/.test(w) ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
+    .replace(/\b(Nr|Cf|Clt|Sus|Ti|Cpc|Cpp|Ctb|Eca|Ia|Clp|Abnt|Nbr|Marpol|Solas|Stcw|Isps|Ca|Cc)\b/g, w => w.toUpperCase());
+}
+function parseEdital(text, cargo) {
+  const lines = cleanLines(text);
+  const sec = programSection(lines);
+  const src = sec || lines.filter(l => !(lines.filter(x => x === l).length >= 5 && l.length <= 90 && !/\d\.?\s+[A-Za-zÀ-ÿ]/.test(l)));
+  const chunks = cargoChunks(src);
+  // lista de cargos (sem repetir), na ordem em que aparecem
+  const cargos = [], seen = new Set();
+  for (const c of chunks) for (const n of c.cargos) { const k = normKey(n); if (k && !seen.has(k)) { seen.add(k); cargos.push(n); } }
+  const multi = cargos.length > 1;
+  const ck = cargo ? normKey(cargo) : '';
+  const match = c => !c.cargos.length || c.cargos.some(n => { const k = normKey(n); return k === ck || k.startsWith(ck + ' ') || ck.startsWith(k + ' '); });
+  const res = { disciplinas: [], assuntos: [], cargos: multi ? cargos : [], cargo: multi ? (cargo || '') : '', secao: !!sec };
+  if (multi && !cargo) return res;
+  const use = multi ? chunks.filter(match) : chunks;
+  const discs = [];
+  for (const c of use) for (const d of disciplinesFrom(c.lines)) discs.push({ ...d, bloco: c.grupo ? prettyName(c.grupo) : '' });
+  const good = discs.filter(d => d.nome);
+  if (good.length >= 2 && good.reduce((s, d) => s + d.topics.length, 0) >= 8) {
+    const keys = new Set();
+    good.forEach((d, i) => {
+      res.disciplinas.push({ nome: prettyName(d.nome), bloco: d.bloco });
+      for (const t of d.topics) {
+        let key = `${i}|${t.num}`, k = key, n = 2;
+        while (keys.has(k)) k = `${key}~${n++}`;
+        keys.add(k);
+        res.assuntos.push({ key: k, d: i, num: t.num, texto: t.texto, tag: t.tag || '', depth: t.depth });
+      }
+    });
+    return res;
+  }
+  // formato de lista (uma linha por assunto): leitor antigo
+  const old = parseLines((multi ? use.flatMap(c => c.lines) : src).join('\n'));
+  return { ...res, disciplinas: old.disciplinas, assuntos: old.assuntos };
 }
 
 /* ---------- PDF ---------- */
@@ -1290,6 +1453,7 @@ function renderTop() {
         ${S.editais.length ? S.editais.map(e => `<option value="${esc(e.id)}" ${ed && ed.id === e.id ? 'selected' : ''}>${esc(e.name)}</option>`).join('') : '<option>Nenhum edital</option>'}
       </select>
     </div>
+    ${ed ? `<button class="icon-btn" data-act="ed-del" data-id="${esc(ed.id)}" aria-label="Excluir o edital ativo" title="Excluir este edital">${ICON.trash}</button>` : ''}
     <div class="grow"></div>
     <button class="icon-btn" data-act="theme" aria-label="${S.theme === 'light' ? 'Ativar modo escuro' : 'Ativar modo claro'}" aria-pressed="${S.theme === 'light'}" title="${S.theme === 'light' ? 'Modo escuro' : 'Modo claro'}">${S.theme === 'light' ? ICON.moon : ICON.sun}</button>
     ${SB.sess ? `<button class="icon-btn logout-top" data-act="logout" aria-label="Sair da conta" title="Sair da conta"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button>` : ''}`;
@@ -1761,6 +1925,12 @@ function previewHTML() {
   if (im.msg) return `<p class="msg msg-${im.msg.kind}">${esc(im.msg.text)}</p>` + (im.parsed && im.parsed.assuntos.length ? previewList(im.parsed) : '');
   if (!im.text.trim()) return `<p class="muted" style="font-size:13.5px">Cole o edital ou envie um arquivo para ver a prévia.</p>`;
   const p = im.parsed;
+  if (p && p.cargos && p.cargos.length > 1) {
+    const pick = `<label class="field cargo-pick"><span>Este edital tem ${p.cargos.length} cargos. Escolha o seu para importar só o conteúdo dele:</span>
+      <select class="input" id="impCargo"><option value="">Escolha o cargo…</option>${p.cargos.map(c => `<option value="${esc(c)}" ${c === p.cargo ? 'selected' : ''}>${esc(prettyName(c))}</option>`).join('')}</select></label>`;
+    if (!p.cargo) return pick;
+    return pick + (p.assuntos.length ? previewList(p) : `<div class="msg msg-err"><p>Não reconhecemos assuntos para esse cargo.</p></div>`);
+  }
   if (!p || !p.assuntos.length) return `<div class="msg msg-err"><p>Não reconhecemos nenhum assunto nesse texto.</p><p style="font-weight:500;margin-top:6px">O formato esperado é: o nome da disciplina numa linha sem número e, logo abaixo, os assuntos numerados (1, 1.1, 1.2, 2…), um por linha. Veja o exemplo em “Formato reconhecido”.</p></div>`;
   return previewList(p);
 }
@@ -2049,7 +2219,7 @@ function refreshImport(immediate) {
   clearTimeout(impTimer);
   const run = () => {
     const im = ui.imp;
-    im.parsed = im.text.trim() ? parseEdital(im.text) : null;
+    im.parsed = im.text.trim() ? parseEdital(im.text, im.cargo) : null;
     const pv = $('#impPreview'); if (pv) pv.innerHTML = previewHTML();
     const sv = $('#impSave'); if (sv) sv.disabled = !(im.parsed && im.parsed.assuntos.length);
   };
@@ -2072,7 +2242,8 @@ async function readEditalFile(file) {
     im.busy = false;
     im.text = text;
     if (!im.name.trim()) im.name = file.name.replace(/\.(pdf|txt)$/i, '');
-    im.parsed = parseEdital(text);
+    im.cargo = '';
+    im.parsed = parseEdital(text, '');
     if (!im.parsed.assuntos.length) im.msg = null;
   } catch (e) {
     im.busy = false;
@@ -2085,7 +2256,7 @@ function saveEdital() {
   const nameEl = $('#impName'), textEl = $('#impText');
   if (nameEl) im.name = nameEl.value;
   if (textEl) im.text = textEl.value;
-  im.parsed = parseEdital(im.text);
+  im.parsed = parseEdital(im.text, im.cargo);
   if (!im.parsed.assuntos.length) { im.msg = null; render(); return; }
   const name = im.name.trim() || `Edital ${S.editais.length + 1}`;
   const ed = { id: uid(), name, createdAt: Date.now(), disciplinas: im.parsed.disciplinas, assuntos: im.parsed.assuntos, prog: {}, notes: {}, days: {}, metas: { dailyHours: 0 }, history: [], garden: null };
@@ -2810,6 +2981,7 @@ document.addEventListener('submit', e => {
 });
 
 document.addEventListener('change', async e => {
+  if (e.target && e.target.id === 'impCargo') { ui.imp.cargo = e.target.value; refreshImport(true); const im = ui.imp; if (im.cargo && im.name && !normTxt(im.name).includes(normTxt(prettyName(im.cargo)))) { im.name = im.name + ' – ' + prettyName(im.cargo); const n = $('#impName'); if (n) n.value = im.name; } const c = $('#impCargo'); if (c) c.focus(); return; }
   const el = e.target;
   const ed = active();
   if (el.id === 'edSel') { setActive(el.value); render(); toast('Edital ativo: ' + (active() ? active().name : ''), 'ok'); return; }
@@ -2852,7 +3024,7 @@ function saveDayField(ed, el) {
 document.addEventListener('input', e => {
   const el = e.target;
   const ed = active();
-  if (el.dataset.imp) { ui.imp[el.dataset.imp] = el.value; ui.imp.msg = null; if (el.dataset.imp === 'text') refreshImport(); return; }
+  if (el.dataset.imp) { ui.imp[el.dataset.imp] = el.value; ui.imp.msg = null; if (el.dataset.imp === 'text') { ui.imp.cargo = ''; refreshImport(); } return; }
   if (el.dataset.qimp) { ui.qimp[el.dataset.qimp] = el.value; if (el.dataset.qimp === 'text') debounce('qimp', qImpRefresh, 250); return; }
   if (el.dataset.qf === 'q') {
     ui.qf.q = el.value;
@@ -2951,7 +3123,7 @@ render();
 // gancho para testes automatizados
 window.__estudos = {
   get state() { return S; }, ui, parseEdital, registerStudy, deleteRecord, ensureGarden, buildGarden, render, save, validate,
-  setToday(d) { TODAY_OVERRIDE = d; checkDay(); }, today, amap, statsFor
+  setToday(d) { TODAY_OVERRIDE = d; checkDay(); }, today, amap, statsFor, pdfToText
 };
 }
 </script>
