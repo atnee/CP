@@ -114,3 +114,31 @@ group by q.area, q.materia;
 
 revoke all on public.desempenho_por_materia from anon;
 grant select on public.desempenho_por_materia to authenticated;
+
+-- ---------------------------------------------------------------------
+-- Carga das questões oficiais pelo próprio site (botão "Carregar questões
+-- oficiais"). Só a PRIMEIRA conta criada no projeto pode usar.
+-- ---------------------------------------------------------------------
+create or replace function public.carregar_oficiais(p_questoes jsonb default '[]', p_imagens jsonb default '[]')
+returns json language plpgsql security definer set search_path = public as $$
+declare primeiro uuid;
+begin
+  select id into primeiro from auth.users order by created_at asc limit 1;
+  if auth.uid() is null or auth.uid() is distinct from primeiro then
+    raise exception 'Só a primeira conta criada neste projeto pode carregar as questões oficiais.';
+  end if;
+  insert into public.questoes (id, src, area, banca, orgao, ano, cargo, prova, num, materia, tipo, ctx, enun, alts, gab, img, fonte, ordem)
+  select id, 'oficial', area, banca, orgao, ano, cargo, prova, num, materia, tipo, ctx, enun, alts, gab, coalesce(img, '{}'), fonte, ordem
+  from jsonb_populate_recordset(null::public.questoes, p_questoes)
+  on conflict (id) do update set
+    area = excluded.area, banca = excluded.banca, orgao = excluded.orgao, ano = excluded.ano, cargo = excluded.cargo,
+    prova = excluded.prova, num = excluded.num, materia = excluded.materia, tipo = excluded.tipo, ctx = excluded.ctx,
+    enun = excluded.enun, alts = excluded.alts, gab = excluded.gab, img = excluded.img, fonte = excluded.fonte, ordem = excluded.ordem;
+  insert into public.imagens (id, dados)
+  select id, dados from jsonb_populate_recordset(null::public.imagens, p_imagens)
+  on conflict (id) do update set dados = excluded.dados;
+  return json_build_object('questoes', (select count(*) from public.questoes where src = 'oficial'),
+                           'imagens',  (select count(*) from public.imagens));
+end $$;
+revoke all on function public.carregar_oficiais(jsonb, jsonb) from public, anon;
+grant execute on function public.carregar_oficiais(jsonb, jsonb) to authenticated;

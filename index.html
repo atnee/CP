@@ -2319,6 +2319,7 @@ function flashSaved(id) {
    ========================================================= */
 let QB = { q: [], img: {} };
 let qbState = 'loading'; // loading | ok | err
+let qbErr = '', SEED = { busy: false, msg: '' };
 const QPER = 10;
 const QSTATUS = [['todas', 'Todas'], ['nao', 'Não resolvidas'], ['erradas', 'Errei'], ['certas', 'Acertei']];
 const normTxt = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -2336,8 +2337,41 @@ async function loadBank() {
       img: Object.fromEntries(img.map(i => [i.id, i.dados]))
     };
     qbState = 'ok';
-  } catch (e) { console.warn(e); qbState = 'err'; }
+  } catch (e) { console.warn(e); qbState = 'err'; qbErr = /PGRST205|does not exist/.test(e.message || '') ? 'tabelas' : ''; }
   if (ui.tab === 'questoes') renderView();
+}
+/* carrega as questões oficiais no banco (dados/questoes.json do próprio site) */
+async function seedBank() {
+  if (SEED.busy) return;
+  SEED.busy = true; SEED.msg = 'Baixando as questões…'; renderView();
+  try {
+    const r = await fetch('dados/questoes.json', { cache: 'no-store' });
+    if (!r.ok) throw new Error('Não encontrei o arquivo de questões do site (dados/questoes.json).');
+    const d = await r.json();
+    const q = (d.q || []).map((x, i) => ({ id: x.id, area: x.area, banca: x.banca, orgao: x.orgao, ano: x.ano, cargo: x.cargo, prova: x.prova, num: String(x.num ?? ''), materia: x.materia, tipo: x.tipo, ctx: x.ctx || '', enun: x.enun, alts: x.alts || null, gab: x.gab, img: x.img || [], fonte: x.fonte || '', ordem: i + 1 }));
+    const im = Object.entries(d.img || {}).map(([id, dados]) => ({ id, dados }));
+    const steps = Math.ceil(q.length / 60) + Math.ceil(im.length / 8);
+    let done = 0, res = null;
+    const call = async body => { res = await sbRest('rpc/carregar_oficiais', { method: 'POST', body }); done++; SEED.msg = `Enviando para o banco… ${Math.round(100 * done / steps)}%`; const el = $('#seedMsg'); if (el) el.textContent = SEED.msg; };
+    for (let i = 0; i < q.length; i += 60) await call({ p_questoes: q.slice(i, i + 60), p_imagens: [] });
+    for (let i = 0; i < im.length; i += 8) await call({ p_questoes: [], p_imagens: im.slice(i, i + 8) });
+    SEED.busy = false; SEED.msg = '';
+    toast(`Pronto: ${res ? res.questoes : q.length} questões e ${res ? res.imagens : im.length} figuras no banco.`, 'ok');
+    await loadBank();
+  } catch (e) {
+    SEED.busy = false;
+    const m = String(e.message || '');
+    SEED.msg = /primeira conta/.test(m) ? 'Só a primeira conta criada no Supabase pode carregar as questões oficiais.' : /PGRST202|carregar_oficiais/.test(m) ? 'Falta rodar no Supabase a versão nova do arquivo 01_estrutura.sql (ela cria o carregador).' : 'Não deu para carregar agora: ' + m.slice(0, 160);
+    renderView();
+  }
+}
+function seedCard() {
+  if (qbState === 'err' && qbErr === 'tabelas') return `<section class="card view-anim"><h2 class="card-title">Falta criar o banco no Supabase</h2><p class="muted">As tabelas ainda não existem. No Supabase, abra SQL Editor, cole o arquivo <b>01_estrutura.sql</b> e clique em Run. Depois recarregue esta página.</p></section>`;
+  if (qbState !== 'ok' || QB.q.length) return '';
+  return `<section class="card view-anim"><h2 class="card-title">O banco de questões está vazio</h2>
+    <p class="muted">Clique abaixo para colocar as 611 questões oficiais (com gabarito e figuras) no seu banco do Supabase. Leva menos de um minuto e só precisa ser feito uma vez.</p>
+    <p id="seedMsg" class="msg ${/Não|Só|Falta/.test(SEED.msg) ? 'msg-err' : 'msg-info'}" ${SEED.msg ? '' : 'hidden'}>${esc(SEED.msg)}</p>
+    <button class="btn btn-primary" data-act="q-seed" ${SEED.busy ? 'disabled' : ''}>${SEED.busy ? 'Carregando…' : 'Carregar questões oficiais'}</button></section>`;
 }
 
 function normQB(v) {
@@ -2515,6 +2549,11 @@ function parseQuestions(text) {
 
 function viewQuestoes() {
   if (qbState === 'loading') return `<section class="card view-anim"><p class="empty">Carregando o banco de questões…</p></section>`;
+  const seed = seedCard();
+  if (seed && !S.qb.custom.length) return seed;
+  return seed + viewQuestoesBase();
+}
+function viewQuestoesBase() {
   const f = ui.qf;
   const all = qAll();
   const list = qFiltered();
@@ -2933,6 +2972,7 @@ document.addEventListener('click', async e => {
     case 'theme': S.theme = S.theme === 'light' ? 'dark' : 'light'; save(); render(); break;
     case 'export': exportBackup(); break;
     case 'logout': logout(); break;
+    case 'q-seed': seedBank(); break;
     case 'import-backup': $('#backupFile').value = ''; $('#backupFile').click(); break;
     case 'banner-close': banners.delete(el.dataset.id); renderBanners(); break;
     case 'photo-change': $('#photoFile').value = ''; $('#photoFile').click(); break;
