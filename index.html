@@ -1122,24 +1122,36 @@ function parseLines(text) {
 
 /* ---------- extrator do conteúdo programático ---------- */
 const RX_PROG = /CONTE[ÚU]DOS?\s+PROGRAM[ÁA]TICOS?|OBJETOS?\s+DE\s+AVALIA[ÇC][ÃA]O|CONTE[ÚU]DO\s+DAS\s+PROVAS/i;
-const RX_ANEXO = /^ANEXO\s+([IVXLC]+|\d+)\b/;
+const RX_ANEXO = /^ANEXO\s+([IVXLC]+|\d+|[ÚU]NICO)\b/;
 const RX_CARGO = /^(?:\d{1,2}(?:\.\d{1,2})*\.?\s+)?(?:CARGOS?|EMPREGOS?|FUN[ÇC](?:[ÃA]O|[ÕO]ES)|[ÊE]NFASES?|ESPECIALIDADES?|PERFIS?|[ÁA]REAS?\s+DE\s+ATUA[ÇC][ÃA]O)\b(?:\s*\d{1,3})?\s*[:–—-]\s*(.+)$/i;
-const RX_GRUPO = /^(?:\d{1,2}(?:\.\d{1,2})*\.?\s+)?(?:PROVA\s+(?:OBJETIVA\s+)?DE\s+)?CONHECIMENTOS\s+(GERAIS|B[ÁA]SICOS|ESPEC[ÍI]FICOS|COMPLEMENTARES|AUXILIARES|COMUNS|T[ÉE]CNICOS)\b.{0,60}$/i;
-const RX_SECAO = /^\d{1,2}(?:\.\d{1,2})*\.?\s+(?:D[AOE]S?\s+)?[A-ZÀ-Ú][^a-zà-ÿ]{2,150}$/;
+const RX_GRUPO = /^(?:\d{1,2}(?:\.\d{1,2})*\.?\s+|[IVX]{1,4}(?:\.\d{1,2})?\s*[-–—.)]\s*)?(?:PROVA\s+(?:OBJETIVA\s+)?DE\s+)?CONHECIMENTOS\s+(GERAIS|B[ÁA]SICOS|ESPEC[ÍI]FICOS|COMPLEMENTARES|AUXILIARES|COMUNS|T[ÉE]CNICOS)\b.{0,60}$/i;
+const RX_SECAO = /^(?:\d{1,2}(?:\.\d{1,2})*\.?\s+|[IVX]{1,4}(?:\.\d{1,2})?\s*[-–—]\s*)(?:D[AOE]S?\s+)?[A-ZÀ-Ú][^a-zà-ÿ]{2,150}$/;
+const RX_JOB = /^(?:\d{1,2}(?:\.\d{1,2})*\.?\s+)?((?:T[ÉE]CNICO|AUXILIAR|ANALISTA|ASSISTENTE|AGENTE|OFICIAL|ESCRIV[ÃA]O|PROFESSOR|ESPECIALISTA|INSPETOR|PERITO|DELEGADO|PROCURADOR|PROMOTOR|DEFENSOR|ADVOGADO|CONTADOR|ENGENHEIRO|ARQUITETO|M[ÉE]DICO|ENFERMEIRO|MOTORISTA|ASSESSOR|AUDITOR|FISCAL|ATENDENTE|GUARDA|SOLDADO|INVESTIGADOR|ESCRITUR[ÁA]RIO|PSIC[ÓO]LOGO|PEDAGOGO|BIBLIOTEC[ÁA]RIO|ODONT[ÓO]LOGO|FARMAC[ÊE]UTICO|NUTRICIONISTA|ECONOMISTA|ADMINISTRADOR|SECRET[ÁA]RIO|TELEFONISTA|VIGILANTE|ELETRICISTA)\b[^:]{0,140}):\s*(.*)$/;
 const normKey = s => normTxt(s).replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
 
+const RX_GARB = /[a-zà-ÿ][A-ZÀ-Ú]/;
+function upperish(l, t = 0.72) {
+  const up = (l.match(/[A-ZÀ-ÖØ-Þ]/g) || []).length, low = (l.match(/[a-zß-öø-ÿ]/g) || []).length;
+  return up >= 6 && up >= (up + low) * t;
+}
 function cleanLines(text) {
-  return String(text || '').replace(/\r\n?/g, '\n').split('\n')
+  let lines = String(text || '').replace(/\r\n?/g, '\n').split('\n')
     .map(l => l.replace(/[\u00a0\u2000-\u200b\t]/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean)
     .filter(l => !/^(p[áa]g(ina)?\.?\s*)?\d{1,4}(\s*(de|\/)\s*\d{1,4})?$/i.test(l) && !/^(https?:\/\/|www\.)\S+$/i.test(l));
+  // fonte em versalete (Diário Oficial): "coNteÚdo ProGraMÁtico" -> "CONTEÚDO PROGRAMÁTICO"
+  const garb = lines.reduce((n, l) => n + (l.match(/\S*[a-zà-ÿ][A-ZÀ-Ú]\S*/g) || []).length, 0);
+  parseEdital.garbled = garb >= 30;
+  if (parseEdital.garbled) lines = lines.map(l => l.replace(/[A-Za-zÀ-ÖØ-öø-ÿ]+/g, w => RX_GARB.test(w) ? w.toUpperCase() : w));
+  return lines;
 }
 /* tira cabeçalhos e rodapés que se repetem pelas páginas (contando só fora do trecho útil) */
 function dropRepeated(lines, outside) {
   const out = new Map();
-  for (const l of outside) if (l.length <= 120) out.set(l, (out.get(l) || 0) + 1);
-  return lines.filter(l => !((out.get(l) || 0) >= 3 && !RX_CARGO.test(l) && !RX_GRUPO.test(l)));
+  const key = l => l.replace(/\d+/g, '#');
+  for (const l of outside) if (l.length <= 120) out.set(key(l), (out.get(key(l)) || 0) + 1);
+  return lines.filter(l => !(l.length <= 120 && (out.get(key(l)) || 0) >= 3 && !RX_CARGO.test(l) && !RX_GRUPO.test(l)));
 }
-function headingLike(l) { return l.length <= 160 && isUpperLine(l); }
+function headingLike(l) { return l.length <= 160 && upperish(l); }
 function programSection(lines) {
   let best = null;
   for (let i = 0; i < lines.length; i++) {
@@ -1164,13 +1176,17 @@ function cargoChunks(lines) {
   for (let i = 0; i < lines.length; i++) {
     let l = lines[i];
     const g = l.match(RX_GRUPO);
-    if (g && isUpperLine(l)) { push(); grupo = l.replace(/^\d{1,2}(?:\.\d{1,2})*\.?\s+/, '').replace(/[:.]+$/, ''); cur = { cargos: [], grupo, lines: [] }; continue; }
+    if (g && !/[.;,]$/.test(l)) { push(); grupo = l.replace(/^(?:\d{1,2}(?:\.\d{1,2})*\.?\s+|[IVX]{1,4}(?:\.\d{1,2})?\s*[-–—.)]\s*)/i, '').replace(/[:.]+$/, '').toUpperCase(); cur = { cargos: [], grupo, lines: [] }; continue; }
     const c = l.match(RX_CARGO);
-    if (c && l.length <= 200 && isUpperLine(l)) {
+    if (c && l.length <= 200 && upperish(l)) {
       let names = c[1];
       // nome do cargo que continua na linha de baixo
-      while (i + 1 < lines.length && (/(\/|\bDE|\bE|,)$/i.test(names) || /^\s*\//.test(lines[i + 1])) && isUpperLine(lines[i + 1]) && !RX_CARGO.test(lines[i + 1]) && lines[i + 1].length <= 120) names += ' ' + lines[++i];
-      push(); cur = { cargos: splitCargoNames(names), grupo, lines: [] }; continue;
+      while (i + 1 < lines.length && (/(\/|\bDE|\bE|,)$/i.test(names) || /^\s*\//.test(lines[i + 1])) && upperish(lines[i + 1]) && !RX_CARGO.test(lines[i + 1]) && lines[i + 1].length <= 120) names += ' ' + lines[++i];
+      push(); cur = { cargos: splitCargoNames(names.toUpperCase()), grupo, lines: [] }; continue;
+    }
+    const j = l.match(RX_JOB);
+    if (j && upperish(j[1], 0.6) && (!j[2] || /^1(\b|\.)/.test(j[2]) || upperish(j[2].split(':')[0], 0.6))) {
+      push(); cur = { cargos: [j[1].replace(/\s+/g, ' ').trim().toUpperCase()], grupo, lines: j[2] ? [j[2]] : [] }; continue;
     }
     cur.lines.push(l);
   }
@@ -1191,9 +1207,10 @@ function topicsFrom(body) {
     const n = m[2].replace(/\s/g, '').split('.').map(Number);
     if (nextOk(cur, n)) { marks.push({ at: m.index + m[1].length, start: rx.lastIndex, n }); cur = n; }
   }
-  const tidy = s => s.replace(/\s+/g, ' ').replace(/^[\s:;,.–—-]+|[\s:;,–—-]+$/g, '').replace(/\.$/, '').trim();
+  const cap = s => parseEdital.garbled ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+  const tidy = s => cap(s.replace(/\s+/g, ' ').replace(/^[\s:;,.–—-]+|[\s:;,–—-]+$/g, '').replace(/\.$/, '').trim());
   if (!marks.length) {
-    return body.split(/(?<=[a-zà-ÿ)\]0-9])[.;]\s+(?=[A-ZÀ-Ú])/).map(tidy).filter(t => t.length > 1).map((t, i) => ({ num: String(i + 1), texto: t, depth: 0 }));
+    return body.split(parseEdital.garbled ? /(?<=[a-zà-ÿ)\]0-9]{2})[.;]\s+(?=[A-Za-zÀ-ÿ])/ : /(?<=[a-zà-ÿ)\]0-9])[.;]\s+(?=[A-ZÀ-Ú])/).map(tidy).filter(t => t.length > 1).map((t, i) => ({ num: String(i + 1), texto: t, depth: 0 }));
   }
   const out = [];
   marks.forEach((mk, i) => {
@@ -1207,9 +1224,21 @@ function disciplinesFrom(lines) {
   // junta as linhas, mas mantém títulos em linha própria (MAIÚSCULAS sem número)
   const parts = []; let buf = '';
   for (const l of lines) {
-    if (RX_SECAO.test(l) && isUpperLine(l)) { if (buf) parts.push({ text: buf }); buf = ''; continue; }   // "14.2 CONHECIMENTOS": só separa
+    if (RX_SECAO.test(l) && upperish(l)) { if (buf) parts.push({ text: buf }); buf = ''; continue; }   // "14.2 CONHECIMENTOS": só separa
+    const nm = l.match(/^([^:.;]{3,100}):\s*(.*)$/);
+    if (nm && upperish(nm[1], 0.6) && !RX_SECAO.test(nm[1]) && !/^\d/.test(nm[1])) {
+      let name = nm[1].trim();
+      // nome da disciplina que começou no fim da linha anterior ("... financeiras. ADMINISTRAÇÃO" / "CONTA-")
+      const tail = buf ? (buf.match(/(?:^|[.;]\s+)([^.;]*)$/) || [])[1] || '' : '';
+      const tl = tail.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g, '');
+      if (tail && tail.length < 90 && tl.length >= 3 && (upperish(tail, 0.6) || tl === tl.toUpperCase())) {
+        name = /[A-Za-zÀ-ÿ]-$/.test(tail) ? tail.slice(0, -1) + name : tail.replace(/[,\s]+$/, '') + (/,$/.test(tail) ? ', ' : ' ') + name;
+        buf = buf.slice(0, buf.length - tail.length).trim();
+      }
+      if (buf) parts.push({ text: buf }); parts.push({ head: name }); buf = nm[2]; continue;
+    }
     if (buf && /[.;:)]$/.test(buf) && /^[A-ZÀ-Ú][^:.;]{2,90}:\s+1(\s|\.\s|\)\s)/.test(l)) { parts.push({ text: buf }); buf = ''; }   // linha que abre disciplina
-    const isHead = isUpperLine(l) && l.length <= 100 && !/^\d/.test(l) && !/[;,]$/.test(l) && !/^\(?[a-z]/.test(l);
+    const isHead = upperish(l) && l.length <= 100 && !/^\d/.test(l) && !/[;,]$/.test(l) && !/^\(?[a-z]/.test(l);
     if (isHead) { if (buf) parts.push({ text: buf }); parts.push({ head: l.replace(/[\s:.–—-]+$/, '') }); buf = ''; }
     else buf = buf ? joinCont(buf, l) : l;
   }
@@ -1243,9 +1272,9 @@ function disciplinesFrom(lines) {
   return out.filter(d => d.body.trim()).map(d => ({ nome: d.nome, topics: topicsFrom(d.body) })).filter(d => d.topics.length);
 }
 function prettyName(s) {
-  if (!isUpperLine(s)) return s;
+  if (!upperish(s)) return s;
   const small = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'em', 'a', 'o', 'para', 'com', 'na', 'no', 'nas', 'nos', 'à', 'ao', 'aos', 'os', 'as', 'um', 'uma', 'por', 'sobre']);
-  return s.toLowerCase().split(' ').map((w, i) => (i && small.has(w)) ? w : /^(i{1,3}|iv|v|vi{0,3}|ix|x)$/.test(w) ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
+  return s.toLowerCase().split(' ').map((w, i) => (i && small.has(w)) ? w : /^(i{1,3}|iv|v|vi{0,3}|ix|x)$/.test(w) ? w.toUpperCase() : w.replace(/^([^A-Za-zÀ-ÿ]*)(.)/, (m, a, b) => a + b.toUpperCase())).join(' ')
     .replace(/\b(Nr|Cf|Clt|Sus|Ti|Cpc|Cpp|Ctb|Eca|Ia|Clp|Abnt|Nbr|Marpol|Solas|Stcw|Isps|Ca|Cc)\b/g, w => w.toUpperCase());
 }
 function parseEdital(text, cargo) {
@@ -1263,12 +1292,12 @@ function parseEdital(text, cargo) {
   if (multi && !cargo) return res;
   const use = multi ? chunks.filter(match) : chunks;
   const discs = [];
-  for (const c of use) for (const d of disciplinesFrom(c.lines)) discs.push({ ...d, bloco: c.grupo ? prettyName(c.grupo) : '' });
+  for (const c of use) for (const d of disciplinesFrom(c.lines)) discs.push({ ...d, nome: d.nome || (c.cargos.length === 1 ? c.cargos[0] : ''), bloco: c.grupo ? prettyName(c.grupo) : '' });
   const good = discs.filter(d => d.nome);
   if (good.length >= 2 && good.reduce((s, d) => s + d.topics.length, 0) >= 8) {
     const keys = new Set();
     good.forEach((d, i) => {
-      res.disciplinas.push({ nome: prettyName(d.nome), bloco: d.bloco });
+      res.disciplinas.push({ nome: prettyName(parseEdital.garbled || /\b[A-ZÀ-Ú]{4,}\b/.test(d.nome) && /\b[a-zà-ÿ]{4,}\b/.test(d.nome) ? d.nome.toUpperCase() : d.nome), bloco: d.bloco });
       for (const t of d.topics) {
         let key = `${i}|${t.num}`, k = key, n = 2;
         while (keys.has(k)) k = `${key}~${n++}`;
