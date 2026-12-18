@@ -483,6 +483,9 @@ details.fmt pre{background:var(--input-bg);border:1px solid var(--border);border
 .qb-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
 .qb-filters label,.qimp-def label{font-size:12.5px;color:var(--muted);font-weight:600;display:grid;gap:4px}
 .qb-filters select.input{font-size:14.5px;min-height:42px}
+/* correções Sprint 3: filtro "Só favoritas" */
+.qb-filters label.qfav-tg{display:flex;align-items:center;gap:8px;grid-column:1/-1;font-size:14px;cursor:pointer}
+.qb-filters label.qfav-tg input{width:18px;height:18px;margin:0}
 .qfilter-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap;min-height:34px;font-size:14px}
 .qfound{color:var(--text);font-size:15px}
 .qcard{padding:0;overflow:hidden;transition:border-color .2s}
@@ -1444,7 +1447,7 @@ const ui = {
   reg: { d: null, key: null, date: null, level: null, msg: null },
   cal: null, imp: { open: false, name: '', text: '', parsed: null, msg: null, busy: false, fileName: '' },
   renaming: null, gardenBusy: new Set(), flashKey: null,
-  qf: { area: '', banca: '', prova: '', materia: '', st: 'todas', q: '' }, qpage: 0, qsel: {}, qredo: new Set(), qkeep: new Set(),
+  qf: { area: '', banca: '', prova: '', materia: '', st: 'todas', q: '', fav: false /* correções Sprint 3 */ }, qpage: 0, qsel: {}, qredo: new Set(), qkeep: new Set(),
   qimp: { open: false, text: '', area: '', materia: '' }, qmatOpen: false, qfOpen: false
 };
 let lastToday = today();
@@ -2476,7 +2479,7 @@ function qbsFiltros() {
   for (const k of ['area', 'banca', 'prova', 'materia']) if (f[k]) o[k] = f[k];
   const t = String(f.q || '').trim(); if (t) o.texto = t.slice(0, 200);
   if (QBS_STATUS[f.st]) o.status = QBS_STATUS[f.st];
-  if (f.fav) o.favoritas = true;
+  if (f.fav && !V2.sem.favoritos) o.favoritas = true;   /* correções Sprint 3: só com favoritos no servidor */
   return o;
 }
 function qbsInvalidar() {
@@ -2549,6 +2552,18 @@ function qbsDepoisDoPush(mudouQuestoes, mudouRespostas) {
   if (mudouQuestoes) { qbsInvalidar(); if (ui.tab === 'questoes') qbsRender(); }
   if (mudouQuestoes || mudouRespostas) qbsAtualizarFacetas();
 }
+/* correções Sprint 3: respostas que chegaram de outro aparelho para questões em cache ainda
+   sem gabarito (gab null): o cartão continuaria "por responder". Descarta o cache das páginas
+   para buscar de novo (agora com gab/obs liberados) e atualiza os totais. */
+function qbsDepoisDoPull() {
+  if (!QBS.on) return;
+  const ans = S.qb.ans;
+  if (!QB.q.some(q => !q.gab && ans[q.id])) return;
+  QB.q = QB.q.filter(q => q.gab || !ans[q.id]);   // cópias velhas saem; a página aberta volta do servidor
+  qbsInvalidar();
+  if (ui.tab === 'questoes') qbsRender();
+  qbsAtualizarFacetas();
+}
 function qbsOpcoes(field) {
   const set = new Map();
   for (const r of QBS.facetas) if (r[field] != null && r[field] !== '' && qMatch(r, ui.qf, field)) set.set(r[field], (set.get(r[field]) || 0) + (+r.total || 0));
@@ -2573,12 +2588,50 @@ async function qbsResponder(q, a) {
     feito = true;
     save();
     qbsAtualizarFacetas();
+    qbsRecarregarQuestao(q);   /* correções Sprint 3: traz o comentário (obs) liberado pela resposta */
   } catch (e) {
     console.warn(e);
     toast(e && e.status ? 'Não foi possível corrigir esta questão agora. Tente de novo.' : 'Sem conexão: a correção é feita no servidor. Tente de novo quando a internet voltar.', 'err');
   } finally { SB.respondendo.delete(id); }
   const y = window.scrollY; renderView(); window.scrollTo(0, y);
   if (feito) { const res = document.querySelector('#q-' + CSS.escape(id) + ' .qres'); if (res) res.setAttribute('tabindex', '-1'); }
+}
+/* correções Sprint 3: buscar_questoes esconde gab/obs das oficiais ainda não respondidas e
+   responder() devolve só o gabarito. Depois de responder, pede os detalhes liberados
+   (rpc/detalhes_questao, migração 0007) e atualiza a cópia em memória, para o comentário
+   aparecer no cartão. Banco sem a 0007: pede de novo a questão pela buscar_questoes, com os
+   campos exatos dela e um cursor logo antes ("ordem:" com id vazio = desde o começo dessa ordem). */
+async function qbsDetalhes(q) {
+  const id = q.id;
+  if (!SB.rpcAusente.has('detalhes_questao')) {
+    try {
+      const l = await sbRest('rpc/detalhes_questao', { method: 'POST', body: { p_id: id } });
+      return (Array.isArray(l) ? l : []).find(x => x && x.id === id) || null;
+    } catch (e) { if (rpcFaltando(e)) SB.rpcAusente.add('detalhes_questao'); else throw e; }
+  }
+  const f = { status: 'respondidas' };
+  for (const k of ['area', 'banca', 'prova', 'materia']) if (q[k]) f[k] = q[k];
+  const linhas = await sbRest('rpc/buscar_questoes', { method: 'POST', body: { p_filtros: f, p_cursor: (q.ordem ?? '') + ':', p_limite: 50 } });
+  return (Array.isArray(linhas) ? linhas : []).find(x => x && x.id === id) || null;
+}
+async function qbsRecarregarQuestao(q) {
+  const id = q.id;
+  try {
+    const r = await qbsDetalhes(q);
+    if (!r || !r.gab) return;
+    const obs = r.obs || '';
+    qbsAtualizarCopias(id, { gab: r.gab, obs });
+    const card = document.getElementById('q-' + id); if (!card || !obs) return;
+    const res = card.querySelector('.qres');
+    if (card.contains(document.activeElement)) {   // não tira o foco (ex.: anotação aberta): só acrescenta o comentário
+      if (res && !card.querySelector('.qobs')) res.insertAdjacentHTML('afterend', `<p class="muted qobs">${esc(obs)}</p>`);
+    } else { qRerenderCard(id); const r2 = document.querySelector('#q-' + CSS.escape(id) + ' .qres'); if (r2) r2.setAttribute('tabindex', '-1'); }
+  } catch (e) { console.warn(e); }
+}
+/* atualiza a questão em todas as cópias em memória (QB.q e páginas do cache) */
+function qbsAtualizarCopias(id, campos) {
+  for (const x of QB.q) if (x.id === id) Object.assign(x, campos);
+  for (const pg of QBS.paginas) if (pg) for (const x of pg) if (x.id === id) Object.assign(x, campos);
 }
 function qbsContagem() {
   const n = QBS.total;
@@ -2621,7 +2674,7 @@ function viewQuestoesServidor() {
   const areas = [...new Set(fac.map(r => r.area).concat(S.qb.custom.map(q => q.area)))].filter(Boolean).sort((a, b) => a.localeCompare(b, 'pt-BR'));
   const im = ui.qimp;
   const parsed = im.open ? parseQuestions(im.text) : null;
-  const nAct = [f.banca, f.prova, f.materia].filter(Boolean).length + (f.st !== 'todas' ? 1 : 0);
+  const nAct = [f.banca, f.prova, f.materia, f.fav].filter(Boolean).length + (f.st !== 'todas' ? 1 : 0);   /* correções Sprint 3: conta "Só favoritas" */
   const w = n => tot ? (n / tot * 100).toFixed(2) : 0;
   return `<div class="view-anim qb">
     <section class="card qhero">
@@ -2678,9 +2731,10 @@ function viewQuestoesServidor() {
         ${qSel('qfProva', 'Prova', 'prova', 'Todas')}
         ${qSel('qfMat', 'Matéria', 'materia', 'Todas')}
         <label for="qfSt">Situação<select id="qfSt" class="input" data-qf="st">${QSTATUS.map(([v, l]) => `<option value="${v}" ${f.st === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        ${qFavFiltro()}
       </div>
       <div class="qfilter-foot"><span class="muted" role="status">${qbsContagem()}</span>
-        ${f.area || f.banca || f.prova || f.materia || f.q || f.st !== 'todas' ? `<button type="button" class="btn btn-sm btn-ghost" data-act="q-clear">${ICON.x} Limpar filtros</button>` : ''}</div>
+        ${f.area || f.banca || f.prova || f.materia || f.q || f.fav || f.st !== 'todas' ? `<button type="button" class="btn btn-sm btn-ghost" data-act="q-clear">${ICON.x} Limpar filtros</button>` : ''}</div>
     </section>
     ${qbsResultado()}
   </div>`;
@@ -2714,11 +2768,18 @@ function qMatch(q, f, skip) {
   if (skip !== 'materia' && f.materia && q.materia !== f.materia) return false;
   return true;
 }
+/* correções Sprint 3: "Só favoritas" (servidor: filtro favoritas da buscar_questoes; local: V2.fav).
+   Some quando o servidor não tem favoritos (e o filtro é desligado para não esconder tudo). */
+function qFavFiltro() {
+  if (!SB.sess || V2.sem.favoritos) { ui.qf.fav = false; return ''; }
+  return `<label class="qfav-tg" for="qfFav"><input type="checkbox" id="qfFav" data-qf="fav" ${ui.qf.fav ? 'checked' : ''}> ${V2_STAR(true).replace('width="20" height="20"', 'width="16" height="16"')} Só favoritas</label>`;
+}
 function qFiltered() {
   const f = ui.qf, t = normTxt(f.q.trim());
   return qAll().filter(q => {
     if (!qMatch(q, f)) return false;
     if (t && !qText(q).includes(t)) return false;
+    if (f.fav && !V2.fav.has(q.id) && !ui.qkeep.has(q.id)) return false;   /* correções Sprint 3: "Só favoritas" */
     const a = S.qb.ans[q.id];
     if (f.st === 'nao' && a && !ui.qkeep.has(q.id)) return false;
     if (f.st === 'erradas' && !(a && !a.ok) && !ui.qkeep.has(q.id)) return false;
@@ -2895,7 +2956,7 @@ function viewQuestoesBase() {
   const parsed = im.open ? parseQuestions(im.text) : null;
   const provas = new Set(all.filter(q => q.src !== 'minha').map(q => q.prova)).size;
   const areas = [...new Map(all.map(q => [q.area, 0])).keys()].sort((a, b) => a.localeCompare(b, 'pt-BR'));
-  const nAct = [f.banca, f.prova, f.materia].filter(Boolean).length + (f.st !== 'todas' ? 1 : 0);
+  const nAct = [f.banca, f.prova, f.materia, f.fav].filter(Boolean).length + (f.st !== 'todas' ? 1 : 0);   /* correções Sprint 3: conta "Só favoritas" */
   const w = n => scope.length ? (n / scope.length * 100).toFixed(2) : 0;
   const pageBtns = () => pages > 1 ? `<nav class="qpager" aria-label="Páginas">
       <button type="button" class="btn btn-sm" data-act="q-page" data-p="${ui.qpage - 1}" ${ui.qpage ? '' : 'disabled'} aria-label="Página anterior">${ICON.left}<span class="hide-sm">Anterior</span></button>
@@ -2958,9 +3019,10 @@ function viewQuestoesBase() {
         ${qSel('qfProva', 'Prova', 'prova', 'Todas')}
         ${qSel('qfMat', 'Matéria', 'materia', 'Todas')}
         <label for="qfSt">Situação<select id="qfSt" class="input" data-qf="st">${QSTATUS.map(([v, l]) => `<option value="${v}" ${f.st === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        ${qFavFiltro()}
       </div>
       <div class="qfilter-foot"><span class="muted" role="status"><b class="qfound">${list.length.toLocaleString('pt-BR')}</b> ${list.length === 1 ? 'questão encontrada' : 'questões encontradas'}</span>
-        ${f.area || f.banca || f.prova || f.materia || f.q || f.st !== 'todas' ? `<button type="button" class="btn btn-sm btn-ghost" data-act="q-clear">${ICON.x} Limpar filtros</button>` : ''}</div>
+        ${f.area || f.banca || f.prova || f.materia || f.q || f.fav || f.st !== 'todas' ? `<button type="button" class="btn btn-sm btn-ghost" data-act="q-clear">${ICON.x} Limpar filtros</button>` : ''}</div>
     </section>
     <div id="qList">${slice.length ? slice.map(qCard).join('') : `<section class="card qcard"><p class="empty">Nenhuma questão com esses filtros.</p></section>`}</div>
     ${pageBtns()}
@@ -3045,7 +3107,8 @@ const V2 = {
   sem: { favoritos: false, anotacoes: false, denuncias: false },   // recurso indisponível no servidor
   t0: new Map(), ultimaAcao: 0, tempo: new Map(),
   cur: null,                 // questão "atual" para os atalhos
-  prefs: { fz: 0, foco: false }
+  prefs: { fz: 0, foco: false },
+  notaBusy: new Set()        /* correções Sprint 3: anotação com envio em andamento */
 };
 const V2_MOTIVOS = [['gabarito_errado', 'Gabarito errado'], ['enunciado_errado', 'Enunciado ou alternativa com erro'], ['desatualizada', 'Desatualizada (lei ou norma mudou)'], ['anulada', 'Questão anulada pela banca'], ['outro', 'Outro problema']];
 const V2_STAR = on => `<svg viewBox="0 0 24 24" width="20" height="20" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg>`;
@@ -3198,19 +3261,30 @@ function v2NotaDigitada(id, texto) {
   v2NotaStatus(id, 'Salvando…');
   debounce('v2n:' + id, () => v2NotaEnviar(id), 800);
 }
+/* correções Sprint 3: uma gravação por questão de cada vez. Se a pessoa continua digitando
+   enquanto um envio demora, o texto mais novo vai depois que o anterior terminar (antes,
+   envios sobrepostos podiam chegar fora de ordem e o mais velho sobrescrevia o novo). */
 async function v2NotaEnviar(id) {
-  const n = V2.notas[id]; if (!n || !n.pend) return;
-  if (V2.sem.anotacoes || !SB.sess) { v2NotaStatus(id, 'Salva só neste aparelho: o servidor ainda não guarda anotações.'); return; }
-  const t = n.t, uid = SB.sess.user.id;
+  if (V2.notaBusy.has(id)) return;   // o laço em andamento envia o texto mais novo
+  V2.notaBusy.add(id);
   try {
-    if (t.trim()) await sbRest('anotacoes?on_conflict=user_id,questao_id', { method: 'POST', body: { user_id: uid, questao_id: id, texto: t }, prefer: 'resolution=merge-duplicates,return=minimal' });
-    else await sbRest(`anotacoes?user_id=eq.${encodeURIComponent(uid)}&questao_id=eq.${encodeURIComponent(id)}`, { method: 'DELETE', prefer: 'return=minimal' });
-    const cur = V2.notas[id];
-    if (cur && cur.t === t) { cur.pend = false; if (!t.trim()) delete V2.notas[id]; v2SalvarLocal(); v2NotaStatus(id, 'Anotação salva.'); }
-  } catch (e) {
-    if (v2Faltando(e)) { V2.sem.anotacoes = true; V2.sem.denuncias = true; v2NotaStatus(id, 'Salva só neste aparelho: o servidor ainda não guarda anotações.'); }
-    else v2NotaStatus(id, 'Salva neste aparelho; será enviada ao servidor quando a conexão voltar.');
-  }
+    for (;;) {
+      const n = V2.notas[id]; if (!n || !n.pend) return;
+      if (V2.sem.anotacoes || !SB.sess) { v2NotaStatus(id, 'Salva só neste aparelho: o servidor ainda não guarda anotações.'); return; }
+      const t = n.t, uid = SB.sess.user.id;
+      try {
+        if (t.trim()) await sbRest('anotacoes?on_conflict=user_id,questao_id', { method: 'POST', body: { user_id: uid, questao_id: id, texto: t }, prefer: 'resolution=merge-duplicates,return=minimal' });
+        else await sbRest(`anotacoes?user_id=eq.${encodeURIComponent(uid)}&questao_id=eq.${encodeURIComponent(id)}`, { method: 'DELETE', prefer: 'return=minimal' });
+      } catch (e) {
+        if (v2Faltando(e)) { V2.sem.anotacoes = true; V2.sem.denuncias = true; v2NotaStatus(id, 'Salva só neste aparelho: o servidor ainda não guarda anotações.'); }
+        else v2NotaStatus(id, 'Salva neste aparelho; será enviada ao servidor quando a conexão voltar.');
+        return;
+      }
+      const cur = V2.notas[id];
+      if (cur && cur.t === t) { cur.pend = false; if (!t.trim()) delete V2.notas[id]; v2SalvarLocal(); v2NotaStatus(id, 'Anotação salva.'); return; }
+      // o texto mudou durante o envio: volta ao laço e envia o mais novo
+    }
+  } finally { V2.notaBusy.delete(id); }
 }
 function v2EnviarPendentes() { for (const [k, n] of Object.entries(V2.notas)) if (n.pend) v2NotaEnviar(k); }
 window.addEventListener('online', () => { if (SB.sess && V2.carregadoPara) v2EnviarPendentes(); });
@@ -3642,6 +3716,7 @@ async function syncPull(first) {
     const fromCloud = next !== local;
     S = next;
     SYNC.pushed = base;
+    qbsDepoisDoPull();   /* correções Sprint 3 */
     if (changed) {
       saveLocal();
       if (ui.drawer && fromCloud) ui.drawer = null;
@@ -3689,6 +3764,36 @@ async function syncPush() {
     toast('Não foi possível salvar no banco agora. Seus dados continuam neste navegador e serão enviados de novo na próxima alteração.', 'err');
   }
   SYNC.busy = false;
+}
+/* correções Sprint 3: envia as alterações agendadas (dentro da espera de 1,2 s) e espera a
+   sincronização em andamento terminar com sucesso. syncPush() sozinho volta na hora se outra
+   sincronização estiver rodando. Rejeita com mensagem amigável se falhar ou demorar demais. */
+function syncPendente() {
+  if (!SYNC.pushed) return false;
+  const cur = snapshotOf(S), old = SYNC.pushed, fora = new Set(SB.respondendo);
+  const conta = k => !(k[0] === 'a' && fora.has(k.slice(2)));   // respostas em correção no servidor ficam de fora (o servidor grava)
+  return [...cur].some(([k, v]) => conta(k) && old.get(k) !== v) || [...old.keys()].some(k => conta(k) && !cur.has(k));
+}
+async function syncAguardar(ms = 20000) {
+  if (!SB.sess) return;
+  const fim = Date.now() + ms, erro = msg => Object.assign(new Error(msg), { amigavel: true });
+  let puxou = false;
+  for (;;) {
+    if (!SB.sess) return;
+    if (!SYNC.pushed) {
+      // a primeira sincronização ainda não terminou (ou falhou): o servidor pode não ter o que está neste navegador
+      if (SYNC.status === 'err' && !puxou) { puxou = true; await syncPull(false); continue; }
+      if (SYNC.status !== 'connecting') throw erro('Seus dados ainda não foram sincronizados com o servidor. Verifique a conexão e tente de novo.');
+    } else if (!SYNC.busy && qbState !== 'loading') {
+      if (!syncPendente() && SYNC.status === 'ok') return;
+      clearTimeout(SYNC.timer);
+      await syncPush();
+      if (SYNC.status !== 'ok') throw erro('Não foi possível enviar suas últimas alterações ao servidor. Verifique a conexão e tente de novo.');
+      if (!syncPendente()) return;
+    }
+    if (Date.now() > fim) throw erro('A sincronização com o servidor está demorando. Tente de novo em instantes.');
+    await new Promise(r => setTimeout(r, 100));
+  }
 }
 async function logout() {
   clearTimeout(SYNC.timer);
@@ -3841,7 +3946,7 @@ async function contaBaixarDados() {
   if (CONTA.ocupado) return;
   CONTA.ocupado = true; contaMsg('Gerando o arquivo…');
   try {
-    if (SYNC.pushed && SYNC.status !== 'ok') await syncPush();   // envia o que falta antes de exportar
+    await syncAguardar();   /* correções Sprint 3: espera o envio terminar (inclui o que está agendado) antes de exportar */
     const dados = await sbRest('rpc/exportar_meus_dados', { method: 'POST', body: {} });
     const url = URL.createObjectURL(new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' }));
     const a = document.createElement('a');
@@ -3851,6 +3956,7 @@ async function contaBaixarDados() {
     contaMsg('Arquivo baixado: ' + a.download, 'ok');
   } catch (e) {
     if (rpcFaltando(e)) contaMsg('A exportação completa ainda não está disponível neste servidor. Use “Exportar backup” no menu para baixar o progresso salvo neste navegador.', 'err');
+    else if (e && e.amigavel) contaMsg(e.message, 'err');   /* correções Sprint 3: falha da sincronização */
     else { console.warn(e); contaMsg(contaErroMsg(e), 'err'); }
   } finally { CONTA.ocupado = false; }
 }
@@ -3875,6 +3981,10 @@ async function contaExcluir() {
   CONTA.ocupado = true; contaMsg('Excluindo…');
   $$('#dialog-root button, #dialog-root input').forEach(b => { b.disabled = true; });
   try {
+    /* correções Sprint 3: nenhuma gravação pendente ou em andamento pode chegar depois da exclusão.
+       Se o envio falhar, exclui mesmo assim (os dados seriam apagados de qualquer forma). */
+    try { await syncAguardar(); } catch (e) { console.warn(e); }
+    clearTimeout(SYNC.timer);
     await sbRest('rpc/excluir_minha_conta', { method: 'POST', body: { p_confirmacao: 'EXCLUIR' } });
   } catch (e) {
     CONTA.ocupado = false;
@@ -3959,7 +4069,8 @@ document.addEventListener('click', async e => {
     case 'q-retry': QBS.erro = ''; renderView(); break;   /* busca no servidor (Sprint 2) */
     case 'q-redo': ui.qredo.add(el.dataset.id); delete ui.qsel[el.dataset.id]; qRerenderCard(el.dataset.id); break;
     case 'q-page': ui.qpage = Math.max(0, +el.dataset.p); ui.qkeep.clear(); renderView(); { const t = $('#qList'); if (t) t.scrollIntoView({ block: 'start' }); } break;
-    case 'q-clear': ui.qf = { area: '', banca: '', prova: '', materia: '', st: 'todas', q: '' }; ui.qpage = 0; ui.qkeep.clear(); renderView(); break;
+    case 'q-clear': ui.qf = { area: '', banca: '', prova: '', materia: '', st: 'todas', q: '', fav: false };   /* correções Sprint 3: fav */
+      ui.qpage = 0; ui.qkeep.clear(); renderView(); break;
     case 'q-imp-toggle': ui.qimp.open = !ui.qimp.open; renderView(); if (ui.qimp.open) { const t = $('#qImpText'); if (t) t.focus(); } break;
     case 'q-imp-save': qImportSave(); break;
     case 'q-area': ui.qf.area = el.dataset.v; ui.qf.banca = ''; ui.qf.prova = ''; ui.qf.materia = ''; ui.qpage = 0; ui.qkeep.clear(); renderView(); { const b = document.querySelector('[data-act="q-area"][aria-pressed="true"]'); if (b) b.focus({ preventScroll: true }); } break;
@@ -4025,7 +4136,7 @@ document.addEventListener('change', async e => {
     return;
   }
   if (el.id === 'edFile') { const f = el.files && el.files[0]; if (f) readEditalFile(f); return; }
-  if (el.dataset.qf && el.dataset.qf !== 'q') { const k = el.dataset.qf; ui.qf[k] = el.value; if (k === 'area') { ui.qf.banca = ''; ui.qf.prova = ''; ui.qf.materia = ''; } if (k === 'banca') { ui.qf.prova = ''; } ui.qpage = 0; ui.qkeep.clear(); renderView(); const n = document.getElementById(el.id); if (n) n.focus({ preventScroll: true }); return; }
+  if (el.dataset.qf && el.dataset.qf !== 'q') { const k = el.dataset.qf; ui.qf[k] = el.type === 'checkbox' ? el.checked : el.value; /* correções Sprint 3: "Só favoritas" */ if (k === 'area') { ui.qf.banca = ''; ui.qf.prova = ''; ui.qf.materia = ''; } if (k === 'banca') { ui.qf.prova = ''; } ui.qpage = 0; ui.qkeep.clear(); renderView(); const n = document.getElementById(el.id); if (n) n.focus({ preventScroll: true }); return; }
   if (el.dataset.pf) { S.profile[el.dataset.pf] = el.value.trim(); save(); renderTop(); return; }
   if (!ed) return;
   const ch = el.dataset.ch;
@@ -4157,7 +4268,8 @@ render();
 window.__estudos = {
   get state() { return S; }, ui, parseEdital, registerStudy, deleteRecord, ensureGarden, buildGarden, render, save, validate,
   setToday(d) { TODAY_OVERRIDE = d; checkDay(); }, today, amap, statsFor, pdfToText,
-  v2: V2   /* resolução v2 */
+  v2: V2,   /* resolução v2 */
+  syncPull, syncAguardar   /* correções Sprint 3: ganchos de teste */
 };
 }
 </script>

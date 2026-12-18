@@ -19,6 +19,7 @@ Arquivos em `supabase/migrations/` são aplicados **em ordem**, depois do `01_es
 - `20261218000005_estudo.sql`: resolução v2 — anotação pessoal por questão (`anotacoes`), "Reportar erro" (`denuncias` + RPC `denunciar()`, com limite de 20 por dia e 1 em aberto por questão; moderadores, editores e admins leem e resolvem). O tempo por questão usa o parâmetro opcional `p_tempo_ms` que `responder()` já tem desde a 0002. O site funciona antes desta migração: os recursos novos ficam ocultos com um aviso.
 
 - `20261218000006_conta.sql`: conta e LGPD — aceite dos termos (versão e data no perfil), "Baixar meus dados" (`exportar_meus_dados`), "Excluir minha conta" (`excluir_minha_conta`, exige digitar EXCLUIR; o único admin não pode se excluir), registro anônimo de exclusões e log de auditoria (`logs_auditoria`, só admin/suporte leem). Não depende das migrações 0004/0005.
+- `20261218000007_correcoes.sql`: correções da Sprint 3 — `excluir_minha_conta` passa a usar uma trava de transação antes de contar os administradores (duas exclusões simultâneas não deixam o sistema sem admin) e a RPC nova `detalhes_questao(p_id)` devolve gabarito e comentário de uma questão só para quem já a respondeu (ou é dono), para o comentário aparecer logo depois de responder. O site funciona antes desta migração.
 
 ## Termos de uso e privacidade
 
