@@ -1,6 +1,6 @@
 # 14 — Status de implementação (memória do projeto)
 
-**Última atualização:** 18/12/2026 · **Fase atual:** Fase 1 Sprint 3 + Fase 2 iniciada (migrações até 0006 aplicadas em produção; 0007–0009 no PR do Sprint 3).
+**Última atualização:** 18/12/2026 · **Fase atual:** Sprint 4 (migrações até 0006 aplicadas; 0007–0009 entregues ao dono; 0010–0012 no PR do Sprint 4).
 
 ## Contexto técnico em uma página
 
@@ -10,6 +10,7 @@
 - Admin: `perfis.papel = admin` (a 1ª conta virou admin no backfill da 0002).
 - Sprint 2: questões oficiais só por RPC (`buscar_questoes`); `favoritos`, `anotacoes`, `denuncias`, `logs_auditoria`, `exclusoes_conta`; RPCs `exportar_meus_dados`, `excluir_minha_conta`, `aceitar_termos`. Versão dos termos: `TERMOS_VERSAO` em index.html = `#versao` em termos/privacidade.
 - Sprint 3: `admin.html` (painel separado, RPCs `admin_*` com checagem de papel); planos em `planos`/`assinaturas`/`configuracoes` (`cobranca_ativa` false = beta ilimitado); `plano_atual()`; cota em `responder()`.
+- Sprint 4: aba Planos no admin; `revisoes` (FSRS-5, gatilho em `tentativas`), abas "Revisão" e "Desempenho" (`meu_desempenho`).
 - Testes: `supabase/tests/run.sh` (banco, Postgres local/CI) e `tests/e2e/*.test.mjs` (infra comum em `_infra.mjs`) (Playwright com Supabase simulado). CI em `.github/workflows/ci.yml`.
 - Migrações: base = `supabase/01_estrutura.sql` (até haver dump do banco real); novas em `supabase/migrations/` (aplicar no SQL Editor, em ordem).
 - Papéis: `perfis.papel` (admin, editor, professor, moderador, suporte, estudante). Correção de respostas: RPC `responder()`; histórico em `tentativas`.
@@ -42,4 +43,4 @@ D-01/S-05 repo público com dados · D-02/S-01 gabaritos legíveis (resolvido no
 
 ## Próxima etapa recomendada
 
-Sprint 4: tela de planos/configurações no admin;  caderno de erros e revisão espaçada (FSRS); imagens no Storage; taxonomia normalizada. Pagamento (Asaas) depende da conta do dono.
+Sprint 5: cadernos personalizados (filtros salvos, públicos/privados), simulados v1 (regras de banca, cronômetro, correção), landing page e onboarding. Pagamento (Asaas) depende da conta do dono. Imagens no Storage e taxonomia normalizada continuam no backlog.

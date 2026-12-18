@@ -88,9 +88,9 @@ export function fakeSupabase(opts = {}) {
   return { db, handler };
 }
 
-export async function abrir(opts) {
+export async function abrir(opts = {}) {
   const fake = fakeSupabase(opts);
-  const ctx = await env.browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const ctx = await env.browser.newContext({ viewport: { width: 1280, height: 900 }, ...(opts.contexto || {}) });
   const page = await ctx.newPage();
   const problemas = [], externos = [];
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) problemas.push(m.text()); });

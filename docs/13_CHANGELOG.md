@@ -2,6 +2,13 @@
 
 Formato: data · fase · o que mudou · arquivos · migrações · testes.
 
+## 18/12/2026 — Sprint 4 (planos no admin, revisão espaçada, desempenho)
+
+- **O que foi implementado:** aba "Planos e cobrança" no `admin.html` (preços, limites, recursos, chave `cobranca_ativa` com confirmação digitada, cortesias); caderno de erros e revisão espaçada FSRS-5 (`revisoes` gravada por gatilho em `tentativas`, "Revisar hoje", motivo do erro, resumo por matéria); painel de desempenho (`meu_desempenho`: 1ª tentativa × repetições com Wilson 95%, por matéria/banca/área, evolução diária, calendário de estudo, sequência, comparação de períodos).
+- **Migrações (depois do site publicado):** `20261218000010_admin_planos.sql`, `20261218000011_revisao.sql`, `20261218000012_desempenho.sql`.
+- **Testes:** banco 11/11 arquivos ok; E2E 73/73.
+- **Limitações:** respostas só sincronizadas (sem `tentativas`) não entram no caderno nem no desempenho; FSRS com parâmetros padrão e retenção 0,9; fuso fixo America/Sao_Paulo no SQL; não testado no Supabase real.
+
 ## 18/12/2026 — Fase 1 · Sprint 3 + Fase 2 (planos)
 
 - **O que foi implementado:** correção dos 6 achados da revisão do Sprint 2 (anotações serializadas, comentário após responder via `detalhes_questao`, cache atualizado após sincronizar, filtro "Só favoritas", trava contra exclusão simultânea do último admin, exportação espera a sincronização). Painel administrativo v1 em `admin.html` (denúncias, usuários e papéis, auditoria, indicadores). Planos e cotas no servidor (`planos`, `assinaturas`, `configuracoes`, `uso_diario`, `plano_atual`, cota diária em `responder()`), com `cobranca_ativa = false` (beta liberado) e preços vazios.

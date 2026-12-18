@@ -36,14 +36,14 @@ Legenda — Prioridade: P0 crítico · P1 alta · P2 média · P3 futura. Impact
 
 | ID | Funcionalidade | Descrição | Prior. | Impacto | Compl. | Depende de | Critérios de aceitação | Status |
 |---|---|---|---|---|---|---|---|---|
-| B-060 | Planos configuráveis | `planos.limites jsonb` editável pelo admin | P0 | A | P | B-010 | Mudar limite no admin altera comportamento sem deploy | done (Sprint 3: planos configuráveis por RPC; falta tela no admin) |
+| B-060 | Planos configuráveis | `planos.limites jsonb` editável pelo admin | P0 | A | P | B-010 | Mudar limite no admin altera comportamento sem deploy | done (Sprint 4: tela "Planos e cobrança" no admin.html) |
 | B-061 | Cotas no servidor | `plano_atual()`, contagem diária de questões, bloqueio de recursos | P0 | A | M | B-060, B-031 | Usuário Free bloqueado no limite mesmo chamando a API direto | doing (cota diária de questões em responder(); demais limites só armazenados) |
 | B-062 | Checkout e assinatura | Provedor escolhido (07) | P0 | A | M | B-060 | Pagamento em sandbox ativa plano | todo |
 | B-063 | Webhook idempotente | Edge Function com verificação de assinatura | P0 | A | M | B-062 | Evento duplicado não duplica efeito; teste automatizado | todo |
 | B-064 | Ciclo de vida da assinatura | Falha de pagamento, carência, cancelamento, upgrade/downgrade, reembolso | P0 | A | M | B-063 | Cenários cobertos por testes | todo |
-| B-070 | Caderno de erros | Lista priorizada, motivo do erro, recorrentes × pontuais | P1 | A | M | B-031 | Erro vira item automaticamente | todo |
-| B-071 | Revisão espaçada por questão | FSRS (ver 08) com fila diária | P1 | A | M | B-031 | Fila do dia gerada; parâmetros padrão documentados | todo |
-| B-080 | Dashboard v1 | Indicadores de 09 com 1ª tentativa × repetidas | P1 | A | M | B-031 | Números conferem com consulta SQL de referência | todo |
+| B-070 | Caderno de erros | Lista priorizada, motivo do erro, recorrentes × pontuais | P1 | A | M | B-031 | Erro vira item automaticamente | done (Sprint 4: caderno de erros com motivo, recorrentes, resumo por matéria) |
+| B-071 | Revisão espaçada por questão | FSRS (ver 08) com fila diária | P1 | A | M | B-031 | Fila do dia gerada; parâmetros padrão documentados | done (Sprint 4: FSRS-5 com parâmetros padrão; sem otimização por usuário) |
+| B-080 | Dashboard v1 | Indicadores de 09 com 1ª tentativa × repetidas | P1 | A | M | B-031 | Números conferem com consulta SQL de referência | done (Sprint 4: meu_desempenho, 1ª tentativa × repetidas, Wilson 95%) |
 | B-090 | Admin: questões | CRUD, revisão, publicação, importação CSV/JSON com staging | P0 | A | G | B-020, B-010 | Questão só publica após revisão | todo |
 | B-091 | Admin: usuários e assinaturas | Busca, detalhes, ações de suporte | P0 | A | M | B-063 | Ações registradas em auditoria | doing (usuários e papéis no admin.html; assinaturas aguardam pagamento) |
 | B-092 | Logs de auditoria | Trigger em tabelas administrativas | P1 | M | P | B-010 | Toda alteração admin rastreável | doing (logs_auditoria em todas as ações do admin; falta trigger genérico) |

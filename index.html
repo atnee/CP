@@ -643,6 +643,63 @@ body.q-foco:has(#view .qb) .app{grid-template-columns:minmax(0,1fr);grid-templat
 body.q-foco #view:has(.qb){max-width:900px;margin:0 auto;padding-top:calc(16px + env(safe-area-inset-top))}
 @media(max-width:900px){body.q-foco:has(#view .qb) .app{display:block}}
 /* ==== fim resolução v2 ==== */
+/* ==== revisão Sprint 4 ==== */
+.rev-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.rev-sessao-info{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;font-size:14px}
+.rev-pos{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.rev-resumo{width:100%;border-collapse:collapse;font-size:14px}
+.rev-resumo th,.rev-resumo td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--border)}
+.rev-resumo th:first-child,.rev-resumo td:first-child{text-align:left}
+.rev-resumo th{font-size:12.5px;color:var(--muted);font-weight:600}
+.rev-filtros{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin-bottom:12px}
+.rev-filtros label{display:grid;gap:4px;font-size:13px}
+.rev-filtros .rev-ck{display:flex;align-items:center;gap:6px}
+.rev-item{padding:14px 18px;margin-bottom:12px}
+.rev-item-h{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-bottom:8px;font-size:13px}
+.rev-item-t{margin:0 0 8px;line-height:1.6;white-space:pre-line}
+.chip-rec{background:rgba(239,68,68,.14);border-color:transparent;color:var(--danger)}
+.chip-ok{background:rgba(74,222,128,.16);border-color:transparent}
+.rev-motivo{display:grid;grid-template-columns:minmax(180px,260px) minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:8px}
+.rev-motivo label{display:grid;gap:4px;font-size:13px}
+.rev-motivo textarea{min-height:40px;resize:vertical}
+.rev-st{font-size:12.5px;color:var(--muted);min-height:18px;margin:4px 0 0}
+@media(max-width:700px){.rev-motivo{grid-template-columns:1fr}}
+/* ==== fim revisão Sprint 4 ==== */
+/* desempenho Sprint 4 */
+.des-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:16px}
+.des-kpi{padding:16px 18px}
+.des-kpi h3{font-size:13px;font-weight:700;color:var(--muted);margin:0 0 6px}
+.des-kpi .des-num{display:block;font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.des-kpi p{margin:6px 0 0;font-size:13px;color:var(--muted)}
+.des-kpi.des-destaque{border-color:var(--accent)}
+.des-par{display:grid;grid-template-columns:1fr 1fr;gap:14px;grid-column:span 2}
+@media (max-width:600px){.des-par{grid-template-columns:1fr;grid-column:auto}}
+.des-sec{margin-top:16px}
+.des-sec h2{font-size:17px;margin:0 0 4px}
+.des-chart{width:100%;height:auto;display:block;margin-top:8px;overflow:visible}
+.des-chart .grid{stroke:var(--border);stroke-width:1}
+.des-chart .ax{fill:var(--faint);font-size:11px}
+.des-chart .des-bar{fill:var(--c1)}
+.des-chart .des-bar:hover,.des-chart .pt:hover{opacity:.75}
+.des-chart .lin{fill:none;stroke:var(--c2);stroke-width:2}
+.des-chart .pt{fill:var(--c2);stroke:var(--panel-solid);stroke-width:2}
+.des-tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.des-tbl th,.des-tbl td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--border);vertical-align:middle}
+.des-tbl th{font-size:12px;color:var(--muted);font-weight:700}
+.des-tbl td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.des-tbl-wrap{overflow-x:auto}
+.des-ic{position:relative;display:inline-block;width:90px;height:10px;border-radius:5px;background:var(--bar-muted);vertical-align:middle;margin-left:8px}
+.des-ic i{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--accent-soft);border:1px solid var(--accent)}
+.des-ic b{position:absolute;top:-2px;width:4px;height:14px;margin-left:-2px;border-radius:2px;background:var(--text)}
+.des-aviso{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--warn);color:var(--warn);white-space:nowrap}
+.des-heat{display:grid;grid-template-rows:repeat(7,14px);grid-auto-flow:column;grid-auto-columns:14px;gap:3px;margin-top:10px;width:max-content;max-width:100%;overflow-x:auto}
+.des-heat span{display:block;border-radius:3px;background:var(--heat-0)}
+.des-heat span.l1{background:var(--heat-1)}.des-heat span.l2{background:var(--heat-2)}.des-heat span.l3{background:var(--heat-3)}.des-heat span.l4{background:var(--heat-4)}
+.des-heat span.vazio{background:transparent}
+.des-heat span.hoje{box-shadow:0 0 0 1.5px var(--text)}
+.des-nota{font-size:12.5px;color:var(--faint);margin-top:10px}
+.des-alerta{border-color:var(--warn)}
+@media (max-width:600px){.des-chart .ax{font-size:22px}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
@@ -735,7 +792,8 @@ const ICON = {
   user: I('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'),
   camera: I('<path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13.5" r="3.5"/>'),
   check: I('<path d="M5 12.5l4.5 4.5L19 7"/>'),
-  questoes: I('<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8.5l1.5 1.5 3-3M14.5 9h2M8 15l1.5 1.5 3-3M14.5 15.5h2"/>')
+  questoes: I('<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8.5l1.5 1.5 3-3M14.5 9h2M8 15l1.5 1.5 3-3M14.5 15.5h2"/>'),
+  desempenho: I('<path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>')   /* desempenho Sprint 4 */
 };
 
 const TABS = [
@@ -745,6 +803,8 @@ const TABS = [
   { id: 'jardim', label: 'Jardim de revisões' },
   { id: 'tracker', label: 'Tracker' },
   { id: 'questoes', label: 'Questões' },
+  { id: 'revisao', label: 'Revisão' },   /* revisão Sprint 4: só aparece com login e a migração 0011 (revDisponivel) */
+  { id: 'desempenho', label: 'Desempenho' },   /* desempenho Sprint 4 */
   { id: 'editais', label: 'Editais' }
 ];
 
@@ -1518,8 +1578,8 @@ function renderSide() {
   $('#side').innerHTML = `
     <div class="brand"><span class="brand-mark">${ICON.jardim}</span><span>Estudos</span></div>
     <nav class="nav-list" aria-label="Seções">
-      ${TABS.map(t => {
-        const dis = !has && t.id !== 'editais' && t.id !== 'questoes';
+      ${TABS.filter(t => t.id !== 'revisao' || revDisponivel() /* revisão Sprint 4 */).map(t => {
+        const dis = !has && t.id !== 'editais' && t.id !== 'questoes' && t.id !== 'revisao' && t.id !== 'desempenho';   /* revisão/desempenho Sprint 4: não dependem de edital */
         return `<button class="nav-btn" data-act="tab" data-tab="${t.id}" ${ui.tab === t.id ? 'aria-current="page"' : ''} ${dis ? 'disabled title="Importe um edital primeiro"' : `title="${t.label}"`} aria-label="${t.label}">${ICON[t.id]}<span class="nav-label">${t.label}</span></button>`;
       }).join('')}
     </nav>
@@ -2114,7 +2174,7 @@ function renderDrawer() {
 function renderView() {
   const ed = active();
   const v = $('#view');
-  if (!ed && ui.tab !== 'editais' && ui.tab !== 'questoes') { v.innerHTML = viewWelcome(); return; }
+  if (!ed && ui.tab !== 'editais' && ui.tab !== 'questoes' && ui.tab !== 'revisao' && ui.tab !== 'desempenho' /* revisão/desempenho Sprint 4 */) { v.innerHTML = viewWelcome(); return; }
   switch (ui.tab) {
     case 'disciplinas': v.innerHTML = viewDisciplinas(ed); break;
     case 'registrar': v.innerHTML = viewRegistrar(ed); break;
@@ -2122,6 +2182,8 @@ function renderView() {
     case 'tracker': v.innerHTML = viewTracker(ed); break;
     case 'editais': v.innerHTML = viewEditais(); break;
     case 'questoes': v.innerHTML = viewQuestoes(); break;
+    case 'revisao': v.innerHTML = viewRevisao(); break;   /* revisão Sprint 4 */
+    case 'desempenho': v.innerHTML = viewDesempenho(); break;   /* desempenho Sprint 4 */
     default: v.innerHTML = viewDashboard(ed);
   }
 }
@@ -2132,6 +2194,8 @@ function render() {
 }
 function go(tab, opts = {}) {
   if (!TABS.some(t => t.id === tab)) tab = 'dashboard';
+  if (tab === 'revisao' && ui.tab !== 'revisao' && typeof REV !== 'undefined') REV.velho = true;   // cartões vencem com o tempo
+  if (tab === 'desempenho' && ui.tab !== 'desempenho' && typeof DES !== 'undefined') DES.chave = null;
   ui.tab = tab;
   ui.drawer = null;
   if (tab !== 'registrar') ui.reg.msg = null;
@@ -2590,6 +2654,7 @@ async function qbsResponder(q, a) {
     feito = true;
     save();
     qbsAtualizarFacetas();
+    estudoMudou();
     qbsRecarregarQuestao(q);   /* correções Sprint 3: traz o comentário (obs) liberado pela resposta */
   } catch (e) {
     if (planoErroLimite(e)) planoAvisarLimite(); else {   /* planos Sprint 3: limite diário do plano */
@@ -3053,7 +3118,7 @@ function qAnswer(id) {
   const q = qFind(id); const a = ui.qsel[id];
   if (!q || !a) return;
   v2MarcarTempo(id);   /* resolução v2: tempo gasto */
-  if (!q.gab) { qbsResponder(q, a); return; }   /* busca no servidor (Sprint 2): gabarito só no servidor */
+  if (!q.gab || REV.sessao.has(id)) { qbsResponder(q, a); return; }   /* busca no servidor (Sprint 2): gabarito só no servidor; revisão Sprint 4: na revisão a resposta sempre passa por rpc/responder (o gatilho atualiza o cartão) */
   const ok = a === q.gab;
   const anterior = S.qb.ans[id];
   const prev = anterior || { c: 0, e: 0 };
@@ -3086,7 +3151,7 @@ async function qRegistrar(id, tentativa, anterior) {
     const novo = { a, ok: !!r.correta, ts: Date.parse(r.respondida_em) || cur.ts, c: r.acertos, e: r.erros };
     S.qb.ans[id] = novo;
     if (SYNC.pushed) SYNC.pushed.set('a:' + id, JSON.stringify(novo));
-    saveLocal();
+    saveLocal(); estudoMudou();
     if (novo.ok !== cur.ok) { const y = window.scrollY; renderView(); window.scrollTo(0, y); }
   } catch (e) {
     if (planoErroLimite(e)) {   /* planos Sprint 3: o servidor recusou (limite do plano); a resposta não conta */
@@ -3154,8 +3219,13 @@ function v2SalvarLocal() {
 function v2Limpar() { try { if (V2.uid) localStorage.removeItem(V2_KEY + V2.uid); } catch (e) {} }
 
 /* carrega favoritos e anotações do servidor uma vez por sessão */
-async function v2Carregar() {
-  if (!SB.sess || V2.carregadoPara === SB.sess.user.id) return;
+function v2Carregar() {   // devolve a carga em andamento, para quem precisa esperar (revisão)
+  if (!SB.sess) return Promise.resolve();
+  if (V2.carregadoPara === SB.sess.user.id) return V2.carga || Promise.resolve();
+  V2.carga = v2CarregarAgora().catch(e => console.warn(e));
+  return V2.carga;
+}
+async function v2CarregarAgora() {
   const uid = SB.sess.user.id;
   V2.carregadoPara = uid; v2Local(uid);
   const [f, n] = await Promise.allSettled([sbAll('favoritos?select=questao_id'), sbAll('anotacoes?select=questao_id,texto,atualizado_em')]);
@@ -3679,9 +3749,11 @@ async function startSession() {
   let dono = null; try { dono = localStorage.getItem(DONO_KEY); } catch (e) {}
   if (dono && dono !== uid) { S = blank(); saveLocal(); }
   try { localStorage.setItem(DONO_KEY, uid); } catch (e) {}
+  desLimpar();   /* desempenho Sprint 4: limpa antes de desenhar, senão o pedido feito pelo render() é descartado */
   render();
   contaVerificarTermos();   // conta/LGPD (Sprint 2): não bloqueia o carregamento
   planoLimpar(); planoCarregar();   /* planos Sprint 3: não bloqueia; sem a 0009, degrada */
+  revLimpar(); revCarregarResumo();   /* revisão Sprint 4: não bloqueia; sem a 0011, a aba some */
   setSync('connecting');
   await loadBank();
   await syncPull(true);
@@ -4106,6 +4178,468 @@ function planoAvisarLimite() {
 }
 /* ==== fim planos (Sprint 3) ==== */
 
+/* ==== revisão Sprint 4 ==== */
+/* Caderno de erros + revisão espaçada (FSRS) por questão — migração 0011.
+   O servidor mantém um "cartão" por questão errada (tabela revisoes, gravada só pelo gatilho
+   de tentativas): errar cria o cartão, acertar depois avança a agenda. Aqui só lemos:
+   rpc/revisoes_hoje (fila do dia), rpc/caderno_erros (lista com filtros), rpc/resumo_erros
+   (por matéria) e gravamos o motivo do erro (rpc/definir_motivo_erro).
+   Na sessão "Revisar hoje" cada questão é mostrada de novo com o qCard e a resposta vai SEMPRE
+   para rpc/responder (qAnswer → qbsResponder), mesmo quando o gabarito já está no navegador,
+   para o gatilho atualizar o cartão. Banco sem a 0011 (RPC ausente): a aba some. */
+ICON.revisao = I('<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4.5V9h4.5"/><path d="M12 8v4.5l3 2"/>');
+const REV_MOTIVOS = [['nao_sabia', 'Não sabia o conteúdo'], ['confundi_conceito', 'Confundi conceitos'], ['interpretacao', 'Erro de interpretação'],
+  ['distracao', 'Distração'], ['pegadinha', 'Pegadinha da banca'], ['tempo', 'Falta de tempo'], ['outro', 'Outro']];
+const REV_ESTADO = { nova: 'Nova', aprendendo: 'Aprendendo', revisao: 'Em revisão', reaprendendo: 'Reaprendendo' };
+/* revisão Sprint 4: depois de uma resposta gravada no servidor, resumo, caderno e desempenho ficam velhos */
+function estudoMudou() { if (typeof REV !== 'undefined') REV.velho = true; if (typeof DES !== 'undefined') DES.chave = null; }
+const REV = {
+  velho: false,            // há respostas novas: recarregar resumo e caderno ao abrir a aba
+  ausente: false,          // banco sem a migração 0011
+  resumo: null,            // linhas de resumo_erros()
+  resumoErro: '', carregandoResumo: null,
+  sessao: new Set(),       // ids da sessão de revisão aberta (resposta sempre corrigida no servidor)
+  fila: null, i: 0, carregandoFila: false,
+  cad: null,               // { ger, itens, cursor, total, cont, carregando, erro }
+  f: { materia: '', motivo: '', recorrentes: false, acertada_depois: false },
+  salvando: new Set(),
+  denovo: new Set()        // edição feita enquanto o motivo era gravado
+};
+function revDisponivel() { return !!(SB.sess && !REV.ausente); }
+function revLimpar() { REV.ausente = false; REV.resumo = null; REV.resumoErro = ''; REV.sessao.clear(); REV.denovo.clear(); REV.fila = null; REV.i = 0; REV.cad = null; }
+function revSemMigracao() {
+  REV.ausente = true;
+  renderSide();
+  if (ui.tab === 'revisao') renderView();
+}
+const revDevidas = () => (REV.resumo || []).reduce((s, r) => s + (+r.devidas || 0), 0);
+function revRender() { if (ui.tab === 'revisao') { const y = window.scrollY; renderView(); window.scrollTo(0, y); } }
+async function revCarregarResumo() {
+  if (!SB.sess || REV.ausente) return;
+  if (REV.carregandoResumo) return REV.carregandoResumo;
+  REV.carregandoResumo = revBuscarResumo().finally(() => { REV.carregandoResumo = null; });
+  return REV.carregandoResumo;
+}
+async function revBuscarResumo() {
+  try {
+    const r = await sbRest('rpc/resumo_erros', { method: 'POST', body: {} });
+    REV.resumo = Array.isArray(r) ? r : []; REV.resumoErro = '';
+  } catch (e) {
+    if (rpcFaltando(e)) { revSemMigracao(); return; }
+    console.warn(e); REV.resumoErro = 'Não consegui carregar o resumo agora.';
+  }
+  revRender();
+}
+function revFiltrosServ() {
+  const f = REV.f, o = {};
+  if (f.materia) o.materia = f.materia;
+  if (f.motivo) o.motivo = f.motivo;
+  if (f.recorrentes) o.recorrentes = true;
+  if (f.acertada_depois) o.acertada_depois = true;
+  return o;
+}
+async function revCarregarCaderno(mais) {
+  if (!SB.sess || REV.ausente) return;
+  if (!mais || !REV.cad) REV.cad = { ger: ((REV.cad && REV.cad.ger) || 0) + 1, itens: [], cursor: null, total: null, cont: null, carregando: false, erro: '' };
+  const c = REV.cad, ger = c.ger;
+  if (c.carregando) return;
+  c.carregando = true; c.erro = '';
+  try {
+    const r = await sbRest('rpc/caderno_erros', { method: 'POST', body: { p_filtros: revFiltrosServ(), p_cursor: mais ? c.cursor : null, p_limite: 20 } });
+    if (REV.cad !== c || c.ger !== ger) return;
+    const itens = (r && Array.isArray(r.itens)) ? r.itens : [];
+    c.itens = mais ? c.itens.concat(itens) : itens;
+    c.cursor = r && r.proximo_cursor ? r.proximo_cursor : null;
+    c.total = r && Number.isFinite(+r.total) ? +r.total : c.itens.length;
+    c.cont = r && r.contagens ? r.contagens : null;
+  } catch (e) {
+    if (rpcFaltando(e)) { revSemMigracao(); return; }
+    console.warn(e); c.erro = 'Não consegui carregar o caderno de erros agora (verifique a internet).';
+  } finally { c.carregando = false; }
+  revRender();
+}
+/* sessão "Revisar hoje": baixa a fila e mostra uma questão por vez */
+async function revIniciar() {
+  if (REV.carregandoFila) return;
+  REV.carregandoFila = true; revRender();
+  try {
+    if (SB.sess) { v2Local(SB.sess.user.id); await v2Carregar(); }   // anotações e favoritos antes de mostrar os cartões
+    const linhas = await sbRest('rpc/revisoes_hoje', { method: 'POST', body: { p_limite: 20 } });
+    const rows = (Array.isArray(linhas) ? linhas : []).map(qbsNorm);
+    await qbsImagens(rows);
+    const tem = new Set(qAll().map(q => q.id));
+    QB.q = QB.q.concat(rows.filter(q => !tem.has(q.id)));   // qFind/qCard trabalham com as questões em memória
+    REV.sessao = new Set(rows.map(q => q.id));
+    for (const q of rows) { ui.qredo.add(q.id); delete ui.qsel[q.id]; }   // mostra a questão para responder de novo
+    REV.fila = rows; REV.i = 0;
+    if (!rows.length) toast('Nada para revisar agora.', 'ok');
+  } catch (e) {
+    if (rpcFaltando(e)) { REV.carregandoFila = false; revSemMigracao(); return; }
+    console.warn(e); toast('Não consegui carregar a revisão de hoje. Tente de novo.', 'err');
+  } finally { REV.carregandoFila = false; }
+  if (REV.fila && !REV.fila.length) REV.fila = null;
+  revRender();
+  const c = document.querySelector('#revSessao .qcard'); if (c) c.focus({ preventScroll: true });
+}
+function revEncerrar() {
+  for (const id of REV.sessao) ui.qredo.delete(id);
+  REV.sessao.clear(); REV.fila = null; REV.i = 0;
+  revCarregarResumo(); revCarregarCaderno();
+  const y = window.scrollY; renderView(); window.scrollTo(0, y);
+}
+function revProxima() {
+  if (!REV.fila) return;
+  REV.i++;
+  if (REV.i >= REV.fila.length) { revEncerrar(); toast('Revisão de hoje concluída.', 'ok'); return; }
+  renderView(); window.scrollTo(0, 0);
+  const c = document.querySelector('#revSessao .qcard'); if (c) c.focus({ preventScroll: true });
+}
+const revRespondida = id => !!(S.qb.ans[id] && !ui.qredo.has(id) && !SB.respondendo.has(id));
+function revMotivoForm(id, motivo, nota) {
+  const k = esc(id);
+  return `<div class="rev-motivo" data-rev-item="${k}">
+      <label for="rvm-${k}">Por que errei?<select id="rvm-${k}" class="input" data-rev-motivo="${k}">
+        <option value="">Escolha um motivo</option>
+        ${REV_MOTIVOS.map(([v, l]) => `<option value="${v}" ${motivo === v ? 'selected' : ''}>${l}</option>`).join('')}
+      </select></label>
+      <label for="rvn-${k}">Observação<textarea id="rvn-${k}" class="input" maxlength="500" rows="1" placeholder="O que me confundiu (até 500 caracteres)">${esc(nota || '')}</textarea></label>
+      <button type="button" class="btn btn-sm" data-act="rev-salvar" data-id="${k}" ${REV.salvando.has(id) ? 'disabled' : ''}>Salvar</button>
+    </div><p class="rev-st" id="rvs-${k}" role="status" aria-live="polite"></p>`;
+}
+async function revSalvarMotivo(id) {
+  if (REV.salvando.has(id)) { REV.denovo.add(id); const st0 = document.getElementById('rvs-' + id); if (st0) st0.textContent = 'Salvando…'; return; }   // grava de novo ao terminar, com o texto mais recente
+  const sel = document.getElementById('rvm-' + id), txt = document.getElementById('rvn-' + id), st = document.getElementById('rvs-' + id);
+  if (!sel) return;
+  const motivo = sel.value || null, nota = txt ? txt.value.trim().slice(0, 500) : '';
+  REV.salvando.add(id); if (st) st.textContent = 'Salvando…';
+  try {
+    const r = await sbRest('rpc/definir_motivo_erro', { method: 'POST', body: { p_questao: id, p_motivo: motivo, p_nota: nota || null } });
+    for (const it of (REV.cad && REV.cad.itens) || []) if (it.questao_id === id) { it.motivo_erro = r ? r.motivo_erro : motivo; it.nota_motivo = r ? r.nota_motivo : nota; }
+    for (const it of REV.fila || []) if (it.id === id) { it.motivo_erro = r ? r.motivo_erro : motivo; it.nota_motivo = r ? r.nota_motivo : nota; }
+    if (st && !REV.denovo.has(id)) st.textContent = 'Salvo.';
+  } catch (e) {
+    console.warn(e);
+    if (st) st.textContent = e && e.status === 404 && !rpcFaltando(e) ? 'Esta questão não está no caderno.' : 'Não foi possível salvar agora. Tente de novo.';
+  } finally {
+    REV.salvando.delete(id);
+    if (REV.denovo.delete(id)) revSalvarMotivo(id);
+  }
+}
+const revData = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }); };
+function revQuando(it) {
+  const t = Date.parse(it.proxima_revisao);
+  if (!Number.isFinite(t)) return '';
+  return t <= Date.now() ? 'Revisar hoje' : 'Próxima revisão em ' + revData(it.proxima_revisao);
+}
+function revItem(it) {
+  const gab = it.tipo === 'CE' ? (it.gab === 'C' ? 'Certo' : it.gab === 'E' ? 'Errado' : '') : (it.gab || '');
+  const txt = String(it.enun || '');
+  return `<article class="card rev-item" id="rv-${esc(it.questao_id)}">
+    <div class="rev-item-h">
+      <span class="chip chip-acc">${esc(it.materia || 'Sem matéria')}</span>
+      <span class="muted">${esc([it.banca, it.orgao, it.ano].filter(Boolean).join(' · '))}</span>
+      ${it.recorrente ? `<span class="chip chip-rec" title="Errou esta questão ${it.lapsos} vezes">Recorrente · ${plural(+it.lapsos || 0, 'erro', 'erros')}</span>` : ''}
+      ${it.dominada ? '<span class="chip chip-ok">Dominada</span>' : it.acertada_depois ? '<span class="chip chip-ok">Acertou depois</span>' : ''}
+      <span class="chip">${esc(REV_ESTADO[it.estado] || it.estado || '')}</span>
+      <span class="muted">${esc(revQuando(it))}</span>
+    </div>
+    <p class="rev-item-t">${esc(txt.length > 280 ? txt.slice(0, 280) + '…' : txt)}</p>
+    ${gab ? `<p class="muted">Gabarito: <b>${esc(gab)}</b></p>` : ''}
+    ${revMotivoForm(it.questao_id, it.motivo_erro, it.nota_motivo)}
+  </article>`;
+}
+function revViewSessao() {
+  const q0 = REV.fila[REV.i]; const q = qFind(q0.id) || q0;
+  const feito = revRespondida(q.id), errou = feito && !S.qb.ans[q.id].ok;
+  const ult = REV.i + 1 >= REV.fila.length;
+  return `<section id="revSessao" aria-label="Revisão de hoje">
+      <div class="rev-sessao-info"><span><b>Questão ${REV.i + 1} de ${REV.fila.length}</b>${q0.lapsos > 1 ? ` <span class="chip chip-rec">Recorrente · ${plural(+q0.lapsos, 'erro', 'erros')}</span>` : ''}</span>
+        <button type="button" class="btn btn-sm btn-ghost" data-act="rev-sair">Encerrar revisão</button></div>
+      ${qCard(q)}
+      ${feito ? `<section class="card rev-item">
+          ${errou ? `<p><b>Esta questão volta em breve para você fixar.</b></p>${revMotivoForm(q.id, q0.motivo_erro, q0.nota_motivo)}` : '<p><b>Boa! A próxima revisão desta questão fica mais espaçada.</b></p>'}
+          <div class="rev-pos"><button type="button" class="btn btn-primary" data-act="rev-proxima">${ult ? 'Concluir revisão' : 'Próxima questão'}</button></div>
+        </section>` : ''}
+    </section>`;
+}
+function viewRevisao() {
+  if (!SB.sess) return `<div class="view-anim"><section class="card"><h1 class="card-title">Revisão</h1><p class="muted">Entre na sua conta para usar o caderno de erros e a revisão espaçada.</p></section></div>`;
+  if (REV.ausente) return `<div class="view-anim"><section class="card" data-rev="indisponivel"><h1 class="card-title">Revisão</h1><p class="muted">O caderno de erros e a revisão espaçada ainda não estão disponíveis no servidor. Suas respostas continuam sendo registradas normalmente.</p></section></div>`;
+  if (REV.velho && !(REV.fila && REV.fila.length)) { REV.velho = false; REV.resumoErro = ''; revCarregarResumo(); if (REV.cad && !REV.cad.carregando) REV.cad = null; }
+  if (REV.resumo === null && !REV.resumoErro) revCarregarResumo();
+  if (!REV.cad) revCarregarCaderno();
+  const n = revDevidas();
+  const sessao = REV.fila && REV.fila.length;
+  const res = REV.resumo || [];
+  const mats = res.map(r => r.materia);
+  const f = REV.f, c = REV.cad || { itens: [], carregando: true };
+  const cont = c.cont || {};
+  return `<div class="view-anim rev">
+    <section class="card">
+      <div class="rev-head">
+        <div><h1 class="qtitle">Revisão</h1>
+        <p class="muted">As questões que você erra entram sozinhas no caderno e voltam no dia certo para não esquecer (repetição espaçada).</p></div>
+        ${sessao ? '' : `<button type="button" class="btn btn-primary" data-act="rev-iniciar" ${n && !REV.carregandoFila ? '' : 'disabled'}>${REV.carregandoFila ? 'Carregando…' : n ? `Revisar hoje (${n})` : 'Nada para revisar hoje'}</button>`}
+      </div>
+    </section>
+    ${sessao ? revViewSessao() : `
+    <section class="card" aria-labelledby="revResT">
+      <h2 class="card-title" id="revResT">Erros por matéria</h2>
+      ${REV.resumoErro ? `<p class="qwarn">${esc(REV.resumoErro)}</p>` : REV.resumo === null ? '<p class="empty">Carregando…</p>' : !res.length ? '<p class="empty">Nenhum erro registrado ainda. Quando você errar uma questão, ela aparece aqui.</p>' : `
+      <table class="rev-resumo" data-rev="resumo"><thead><tr><th scope="col">Matéria</th><th scope="col">Erros</th><th scope="col">Recorrentes</th><th scope="col">Dominadas</th><th scope="col">Para hoje</th></tr></thead>
+        <tbody>${res.map(r => `<tr><td>${esc(r.materia)}</td><td>${+r.total || 0}</td><td>${+r.recorrentes || 0}</td><td>${+r.dominadas || 0}</td><td>${+r.devidas || 0}</td></tr>`).join('')}</tbody></table>`}
+    </section>
+    <section class="card" aria-labelledby="revCadT">
+      <h2 class="card-title" id="revCadT">Caderno de erros</h2>
+      <div class="rev-filtros" aria-label="Filtros do caderno">
+        <label for="revfMat">Matéria<select id="revfMat" class="input" data-rev-f="materia"><option value="">Todas</option>${mats.map(m => `<option value="${esc(m)}" ${f.materia === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></label>
+        <label for="revfMot">Motivo<select id="revfMot" class="input" data-rev-f="motivo"><option value="">Todos</option><option value="sem_motivo" ${f.motivo === 'sem_motivo' ? 'selected' : ''}>Sem motivo</option>${REV_MOTIVOS.map(([v, l]) => `<option value="${v}" ${f.motivo === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        <label class="rev-ck" for="revfRec"><input type="checkbox" id="revfRec" data-rev-f="recorrentes" ${f.recorrentes ? 'checked' : ''}> Só recorrentes${cont.recorrentes != null ? ` (${+cont.recorrentes})` : ''}</label>
+        <label class="rev-ck" for="revfDep"><input type="checkbox" id="revfDep" data-rev-f="acertada_depois" ${f.acertada_depois ? 'checked' : ''}> Acertei depois${cont.acertadas_depois != null ? ` (${+cont.acertadas_depois})` : ''}</label>
+      </div>
+      <p class="muted" role="status">${c.total == null ? 'Carregando…' : plural(c.total, 'questão no caderno', 'questões no caderno')}</p>
+    </section>
+    <div id="revLista">
+      ${c.erro ? `<section class="card"><p class="qwarn">${esc(c.erro)}</p><button type="button" class="btn btn-sm" data-act="rev-recarregar">Tentar de novo</button></section>`
+        : c.itens.length ? c.itens.map(revItem).join('') : c.carregando ? '' : '<section class="card"><p class="empty">Nenhuma questão com esses filtros.</p></section>'}
+      ${c.cursor && !c.erro ? `<button type="button" class="btn" data-act="rev-mais" ${c.carregando ? 'disabled' : ''}>${c.carregando ? 'Carregando…' : 'Carregar mais'}</button>` : ''}
+    </div>`}
+  </div>`;
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act^="rev-"]');
+  if (!el || el.disabled) return;
+  switch (el.dataset.act) {
+    case 'rev-iniciar': revIniciar(); break;
+    case 'rev-proxima': revProxima(); break;
+    case 'rev-sair': revEncerrar(); break;
+    case 'rev-salvar': revSalvarMotivo(el.dataset.id); break;
+    case 'rev-mais': revCarregarCaderno(true); revRender(); break;
+    case 'rev-recarregar': REV.cad = null; revRender(); break;
+  }
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset && el.dataset.revF) {
+    const k = el.dataset.revF;
+    REV.f[k] = el.type === 'checkbox' ? el.checked : el.value;
+    REV.cad = null; revRender();
+    const n = document.getElementById(el.id); if (n) n.focus({ preventScroll: true });
+    return;
+  }
+  if (el.dataset && el.dataset.revMotivo) revSalvarMotivo(el.dataset.revMotivo);   // escolher o motivo já salva
+});
+/* ==== fim revisão Sprint 4 ==== */
+/* ==== desempenho Sprint 4 ==== */
+/* Painel de desempenho calculado no servidor (migração 0012: rpc/meu_desempenho)
+   a partir de tentativas (histórico completo) e respostas (estado atual).
+   Separa a 1ª tentativa de cada questão (estimativa honesta para a prova) das
+   repetições (memória). Nada é inventado: sem tentativas, estado vazio; banco
+   sem a 0012 → aviso e um resumo do que este navegador já guarda (S.qb.ans). */
+const DES = { dias: 30, dados: null, chave: null, carregando: null, erro: '', ausente: false, tabela: false, grupo: 'materia' };
+const DES_PERIODOS = [7, 30, 90];
+function desLimpar() { DES.dados = null; DES.chave = null; DES.carregando = null; DES.erro = ''; DES.ausente = false; }
+/* o banco agrupa por dia em America/Sao_Paulo: o período usa a mesma data */
+function hojeBR() { if (TODAY_OVERRIDE) return TODAY_OVERRIDE; try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch (e) { return today(); } }
+function desPeriodo() { const ate = hojeBR(); return { p_de: addDays(ate, -(DES.dias - 1)), p_ate: ate }; }
+function desGarantir() {
+  if (DES.ausente || !SB.sess) return;
+  const per = desPeriodo(), chave = per.p_de + '|' + per.p_ate;
+  if (chave === DES.chave || DES.carregando === chave) return;
+  if (DES.erro && DES.chaveErro === chave) return;
+  desCarregar(per, chave);
+}
+async function desCarregar(per, chave) {
+  DES.carregando = chave; DES.erro = '';
+  try {
+    const r = await sbRest('rpc/meu_desempenho', { method: 'POST', body: per });
+    if (DES.carregando !== chave) return;   // pedido antigo (trocou o período)
+    DES.dados = r && typeof r === 'object' && r.totais ? r : null; DES.chave = chave;
+    if (!DES.dados) { DES.erro = 'Resposta inesperada do servidor.'; DES.chaveErro = chave; }
+  } catch (e) {
+    if (DES.carregando !== chave) return;
+    if (rpcFaltando(e)) { DES.ausente = true; SB.rpcAusente.add('meu_desempenho'); }
+    else { DES.erro = 'Não foi possível carregar o desempenho agora. Verifique a conexão e tente de novo.'; DES.chaveErro = chave; console.warn(e); }
+  } finally { if (DES.carregando === chave) DES.carregando = null; }
+  if (ui.tab === 'desempenho') renderView();
+}
+function desClick(act, el) {
+  if (act === 'des-periodo') { const n = +el.dataset.v; if (DES_PERIODOS.includes(n) && n !== DES.dias) { DES.dias = n; DES.erro = ''; renderView(); } }
+  else if (act === 'des-tabela') { DES.tabela = !DES.tabela; renderView(); const b = $('[data-act="des-tabela"]'); if (b) b.focus(); }
+  else if (act === 'des-grupo') { if (['materia', 'banca', 'area'].includes(el.dataset.v)) { DES.grupo = el.dataset.v; renderView(); const b = $(`[data-act="des-grupo"][data-v="${DES.grupo}"]`); if (b) b.focus(); } }
+  else if (act === 'des-recarregar') { DES.erro = ''; DES.chaveErro = null; DES.chave = null; renderView(); }
+}
+const desPct = x => x === null || x === undefined || !Number.isFinite(+x) ? '–' : Math.round(+x * 100) + '%';
+const desNum = n => (+n || 0).toLocaleString('pt-BR');
+function desTempo(ms) {
+  if (ms === null || ms === undefined || !Number.isFinite(+ms)) return '–';
+  const s = Math.round(+ms / 1000);
+  return s < 60 ? s + ' s' : Math.floor(s / 60) + ' min ' + pad(s % 60) + ' s';
+}
+const desIC = ic => Array.isArray(ic) && ic.length === 2 ? `${Math.round(ic[0] * 100)}–${Math.round(ic[1] * 100)}%` : '';
+function desDelta(pp, unidade, ref) {
+  if (pp === null || pp === undefined || !Number.isFinite(+pp)) return '';
+  const v = +pp, sinal = v > 0 ? '↑ +' : v < 0 ? '↓ ' : '= ';
+  return `<p>${sinal}${v.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} ${unidade} ${esc(ref)}</p>`;
+}
+/* dias do período (inclusive) preenchidos com zero onde não houve resposta */
+function desSerie(d) {
+  const de = d.periodo && d.periodo.de, ate = d.periodo && d.periodo.ate;
+  if (!isDate(de) || !isDate(ate)) return [];
+  const m = new Map((Array.isArray(d.por_dia) ? d.por_dia : []).map(x => [x.dia, x]));
+  const out = [];
+  for (let s = de, k = 0; s <= ate && k < 800; s = addDays(s, 1), k++) out.push(m.get(s) || { dia: s, tentativas: 0, acertos: 0, primeiras: 0, acertos_primeira: 0, taxa_primeira: null });
+  return out;
+}
+function desGrafVolume(serie) {
+  const W = 640, H = 150, L = 34, B = 20, T = 8, max = Math.max(1, ...serie.map(x => +x.tentativas || 0));
+  const topo = max <= 4 ? max : Math.ceil(max / 4) * 4, n = serie.length, bw = (W - L) / n;
+  const y = v => T + (H - T - B) * (1 - v / topo);
+  const grid = [0, topo / 2, topo].map(v => `<line class="grid" x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${desNum(Math.round(v))}</text>`).join('');
+  const bars = serie.map((x, i) => {
+    const v = +x.tentativas || 0; if (!v) return '';
+    const h = Math.max(1, (H - T - B) * v / topo);
+    return `<rect class="des-bar" x="${(L + i * bw + Math.min(2, bw * .15)).toFixed(1)}" y="${(H - B - h).toFixed(1)}" width="${Math.max(1, bw - Math.min(4, bw * .3)).toFixed(1)}" height="${h.toFixed(1)}" rx="2"><title>${fmtDMY(x.dia)}: ${plural(v, 'resposta', 'respostas')}, ${desNum(x.acertos)} certas</title></rect>`;
+  }).join('');
+  const lbl = [0, Math.floor((n - 1) / 2), n - 1].filter((v, i, a) => a.indexOf(v) === i).map(i => `<text class="ax" x="${(L + i * bw + bw / 2).toFixed(1)}" y="${H - 4}" text-anchor="middle">${fmtDM(serie[i].dia)}</text>`).join('');
+  const tot = serie.reduce((s, x) => s + (+x.tentativas || 0), 0);
+  return `<svg class="des-chart" id="desGrafVol" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="desGvT desGvD"><title id="desGvT">Respostas por dia</title><desc id="desGvD">${plural(tot, 'resposta', 'respostas')} em ${plural(n, 'dia', 'dias')}, máximo de ${desNum(max)} num dia. Veja a tabela para os valores de cada dia.</desc>${grid}${bars}${lbl}</svg>`;
+}
+function desGrafTaxa(serie) {
+  const W = 640, H = 150, L = 34, B = 20, T = 8, n = serie.length, bw = (W - L) / n;
+  const y = v => T + (H - T - B) * (1 - v);
+  const pts = serie.map((x, i) => ({ x: L + i * bw + bw / 2, d: x, i })).filter(p => +p.d.primeiras > 0 && p.d.taxa_primeira !== null);
+  const grid = [0, .5, 1].map(v => `<line class="grid" x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v * 100}%</text>`).join('');
+  const lin = pts.length > 1 ? `<polyline class="lin" points="${pts.map(p => p.x.toFixed(1) + ',' + y(+p.d.taxa_primeira).toFixed(1)).join(' ')}"/>` : '';
+  const dots = pts.map(p => `<circle class="pt" cx="${p.x.toFixed(1)}" cy="${y(+p.d.taxa_primeira).toFixed(1)}" r="4"><title>${fmtDMY(p.d.dia)}: ${desPct(p.d.taxa_primeira)} em 1ª tentativa (${desNum(p.d.acertos_primeira)} de ${desNum(p.d.primeiras)})</title></circle>`).join('');
+  const lbl = [0, Math.floor((n - 1) / 2), n - 1].filter((v, i, a) => a.indexOf(v) === i).map(i => `<text class="ax" x="${(L + i * bw + bw / 2).toFixed(1)}" y="${H - 4}" text-anchor="middle">${fmtDM(serie[i].dia)}</text>`).join('');
+  return `<svg class="des-chart" id="desGrafTaxa" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="desGtT desGtD"><title id="desGtT">Acerto em 1ª tentativa por dia</title><desc id="desGtD">${pts.length ? `${plural(pts.length, 'dia', 'dias')} com questões inéditas; cada ponto é a taxa de acerto do dia (0 a 100%). Dias com poucas questões oscilam muito.` : 'Nenhum dia com questão inédita no período.'}</desc>${grid}${lin}${dots}${lbl}</svg>`;
+}
+function desTabelaDias(serie) {
+  const linhas = serie.filter(x => +x.tentativas > 0);
+  if (!linhas.length) return '<p class="muted">Nenhuma resposta no período.</p>';
+  return `<div class="des-tbl-wrap"><table class="des-tbl" id="desTabDias"><caption class="sr-only">Respostas por dia no período</caption>
+    <thead><tr><th scope="col">Dia</th><th scope="col">Respostas</th><th scope="col">Certas</th><th scope="col">Inéditas (1ª)</th><th scope="col">Acerto em 1ª</th></tr></thead>
+    <tbody>${linhas.map(x => `<tr><th scope="row">${fmtDMY(x.dia)}</th><td class="n">${desNum(x.tentativas)}</td><td class="n">${desNum(x.acertos)}</td><td class="n">${desNum(x.primeiras)}</td><td class="n">${desPct(x.taxa_primeira)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+/* calendário de 17 semanas (colunas = semanas de domingo a sábado) */
+function desHeatmap(d) {
+  const cal = d.calendario || {}, ate = isDate(cal.ate) ? cal.ate : today(), de = isDate(cal.de) ? cal.de : addDays(ate, -118);
+  const m = new Map((Array.isArray(cal.dias) ? cal.dias : []).map(x => [x.dia, +x.n || 0]));
+  const max = Math.max(0, ...m.values()), hoje = d.hoje || today();
+  let html = ''; for (let k = 0; k < parseD(de).getDay(); k++) html += '<span class="vazio" aria-hidden="true"></span>';
+  let estudados = 0;
+  for (let s = de, k = 0; s <= ate && k < 400; s = addDays(s, 1), k++) {
+    const n = m.get(s) || 0, l = n && max ? Math.min(4, Math.ceil(4 * n / max)) : 0;
+    if (n) estudados++;
+    html += `<span class="${l ? 'l' + l : ''}${s === hoje ? ' hoje' : ''}" role="img" data-dia="${s}" data-n="${n}" aria-label="${fmtDMY(s)}: ${n ? plural(n, 'resposta', 'respostas') : 'sem estudo'}" title="${fmtDMY(s)}: ${n ? plural(n, 'resposta', 'respostas') : 'sem estudo'}"></span>`;
+  }
+  return `<section class="card des-sec" aria-labelledby="desHeatT">
+    <h2 id="desHeatT">Dias de estudo</h2>
+    <p class="muted">Últimas 17 semanas (${fmtDMY(de)} a ${fmtDMY(ate)}): ${plural(estudados, 'dia com respostas', 'dias com respostas')}. Cor mais forte = mais respostas no dia.</p>
+    <div class="des-heat" id="desHeat" role="group" aria-label="Calendário de dias de estudo, uma célula por dia">${html}</div>
+    <div class="heat-legend"><span>Menos</span><i style="background:var(--heat-0)" title="sem estudo"></i><i style="background:var(--heat-1)"></i><i style="background:var(--heat-2)"></i><i style="background:var(--heat-3)"></i><i style="background:var(--heat-4)" title="${desNum(max)} respostas"></i><span>Mais${max ? ` (máx. ${desNum(max)}/dia)` : ''}</span></div>
+  </section>`;
+}
+/* grupos (matéria/banca/área) do pior acerto em 1ª tentativa para o melhor */
+function desTabelaGrupos(d) {
+  const nomes = { materia: ['por_materia', 'Matéria'], banca: ['por_banca', 'Banca'], area: ['por_area', 'Área'] };
+  const [campo, rot] = nomes[DES.grupo], min = +d.amostra_minima || 10;
+  const itens = (Array.isArray(d[campo]) ? d[campo] : []).slice().sort((a, b) => {
+    const ta = a.taxa_primeira === null || a.taxa_primeira === undefined ? Infinity : +a.taxa_primeira;
+    const tb = b.taxa_primeira === null || b.taxa_primeira === undefined ? Infinity : +b.taxa_primeira;
+    return ta - tb || (+b.n || 0) - (+a.n || 0) || String(a.nome).localeCompare(String(b.nome), 'pt-BR');
+  });
+  const seg = Object.entries(nomes).map(([k, [, r]]) => `<button type="button" class="qseg-b" data-act="des-grupo" data-v="${k}" aria-pressed="${DES.grupo === k}">${r}</button>`).join('');
+  const corpo = itens.length ? `<div class="des-tbl-wrap"><table class="des-tbl" id="desTabGrupos"><caption class="sr-only">Desempenho por ${rot.toLowerCase()}, do pior acerto em 1ª tentativa para o melhor</caption>
+    <thead><tr><th scope="col">${rot}</th><th scope="col">Acerto em 1ª (IC 95%)</th><th scope="col">Inéditas</th><th scope="col">Acerto geral</th><th scope="col">Respostas</th><th scope="col"><span class="sr-only">Aviso</span></th></tr></thead>
+    <tbody>${itens.map(x => {
+      const ic = Array.isArray(x.ic95_primeira) ? x.ic95_primeira : null;
+      const barra = ic ? `<span class="des-ic" aria-hidden="true"><i style="left:${(ic[0] * 100).toFixed(1)}%;width:${((ic[1] - ic[0]) * 100).toFixed(1)}%"></i><b style="left:${(+x.taxa_primeira * 100).toFixed(1)}%"></b></span>` : '';
+      return `<tr data-nome="${esc(x.nome)}"><th scope="row">${esc(x.nome)}</th>
+        <td class="n">${desPct(x.taxa_primeira)}${ic ? ` <span class="muted">(${desIC(ic)})</span>` : ''}${barra}</td>
+        <td class="n">${desNum(x.primeiras)}</td><td class="n">${desPct(x.taxa_geral)}</td><td class="n">${desNum(x.n)}</td>
+        <td>${x.amostra_pequena ? `<span class="des-aviso" title="Menos de ${min} questões inéditas: a taxa ainda pode mudar muito (veja o intervalo).">amostra pequena</span>` : ''}</td></tr>`;
+    }).join('')}</tbody></table></div>` : '<p class="muted">Nenhuma resposta no período.</p>';
+  return `<section class="card des-sec" aria-labelledby="desGrT">
+    <h2 id="desGrT">Onde focar</h2>
+    <p class="muted">Ordenado do pior acerto em 1ª tentativa para o melhor. O intervalo (IC 95%) mostra a incerteza: com poucas questões ele é largo, e a diferença entre duas linhas pode ser só acaso.</p>
+    <div class="qseg" role="group" aria-label="Agrupar por">${seg}</div>
+    ${corpo}
+  </section>`;
+}
+/* banco sem a migração 0012: só o que este navegador sabe (estado mais recente) */
+function desLocal() {
+  const ans = Object.values(S.qb.ans || {});
+  const ok = ans.filter(a => a.ok).length;
+  const corpo = ans.length ? `<div class="des-kpis">
+      <div class="card des-kpi"><h3>Questões respondidas</h3><span class="des-num">${desNum(ans.length)}</span><p>neste navegador</p></div>
+      <div class="card des-kpi"><h3>Última resposta certa</h3><span class="des-num">${pct(ok, ans.length)}%</span><p>${desNum(ok)} de ${desNum(ans.length)} questões</p></div>
+      <div class="card des-kpi"><h3>Para revisar</h3><span class="des-num">${desNum(ans.length - ok)}</span><p>última resposta errada</p></div>
+    </div><p class="des-nota">Sem o histórico do servidor não dá para separar a 1ª tentativa das repetições, nem mostrar a evolução por dia.</p>`
+    : '<p class="empty">Você ainda não respondeu questões neste navegador.</p>';
+  return `<section class="card des-sec des-alerta" id="desAusente" role="status">
+    <h2>Painel completo ainda indisponível</h2>
+    <p class="muted">O servidor ainda não foi atualizado para calcular o desempenho. Enquanto isso, veja um resumo do que está salvo neste navegador.</p>
+    ${corpo}
+  </section>`;
+}
+function viewDesempenho() {
+  desGarantir();
+  const per = DES_PERIODOS.map(n => `<button type="button" class="qseg-b" data-act="des-periodo" data-v="${n}" aria-pressed="${DES.dias === n}">${n} dias</button>`).join('');
+  const topo = `<section class="card qhero"><h1 class="qtitle">Desempenho</h1>
+    <p class="muted">Calculado a partir do seu histórico de respostas. A <b>1ª tentativa</b> (questão nunca vista) é a melhor estimativa de como você iria numa prova; acertar de novo uma questão repetida mostra memória, não domínio.</p>
+    <div class="qseg" role="group" aria-label="Período">${per}</div></section>`;
+  let corpo;
+  const d = DES.dados, chaveAtual = (() => { const p = desPeriodo(); return p.p_de + '|' + p.p_ate; })();
+  if (DES.ausente) corpo = desLocal();
+  else if (!SB.sess) corpo = '<p class="empty">Entre na sua conta para ver o desempenho.</p>';
+  else if (DES.erro) corpo = `<section class="card des-sec" role="alert"><p>${esc(DES.erro)}</p><button type="button" class="btn" data-act="des-recarregar">Tentar de novo</button></section>`;
+  else if (!d || DES.chave !== chaveAtual) corpo = `<p class="empty" role="status" id="desCarregando">Carregando desempenho…</p>`;
+  else corpo = desConteudo(d);
+  return `<div class="view-anim des" id="desView">${topo}${corpo}</div>`;
+}
+function desConteudo(d) {
+  const t = d.totais, p1 = t.primeira || {}, rp = t.repeticao || {}, sq = d.sequencia || {}, cp = d.comparacao || {}, ea = d.estado_atual || {};
+  const semHist = !(+t.tentativas) && !((d.calendario && d.calendario.dias) || []).length && !(+sq.maior);
+  if (semHist) return `<section class="card des-sec" id="desVazio"><p class="empty">Você ainda não respondeu questões${(+ea.questoes_respondidas) ? ' com o histórico novo' : ''}. Resolva algumas no banco de questões e o seu desempenho aparece aqui.</p><div style="text-align:center"><button type="button" class="btn btn-primary" data-act="tab" data-tab="questoes">${ICON.questoes} Ir para Questões</button></div></section>`;
+  const ref = `vs. ${plural(+d.periodo.dias || DES.dias, 'dia anterior', 'dias anteriores')}`;
+  const ant = cp.anterior || {}, dl = cp.delta || {};
+  const serie = desSerie(d);
+  const kpis = `<div class="des-kpis" id="desKpis">
+    <div class="des-par">
+      <div class="card des-kpi des-destaque" id="desKpiPrimeira"><h3>Acerto em 1ª tentativa</h3><span class="des-num">${desPct(p1.taxa)}</span>
+        <p>${desNum(p1.acertos)} de ${plural(+p1.n || 0, 'questão inédita', 'questões inéditas')}${p1.ic95 ? ` · IC 95% ${desIC(p1.ic95)}` : ''}</p>
+        ${(+p1.n || 0) > 0 && (+p1.n) < (+d.amostra_minima || 10) ? '<p><span class="des-aviso">amostra pequena</span></p>' : ''}
+        ${ant.taxa_primeira !== null && ant.taxa_primeira !== undefined ? desDelta(dl.taxa_primeira_pp, 'p.p.', ref) : ''}</div>
+      <div class="card des-kpi" id="desKpiRepeticao"><h3>Acerto em repetições</h3><span class="des-num">${desPct(rp.taxa)}</span>
+        <p>${desNum(rp.acertos)} de ${plural(+rp.n || 0, 'resposta repetida', 'respostas repetidas')}</p>
+        <p>Diferença grande para a 1ª tentativa sugere decorar o gabarito.</p></div>
+    </div>
+    <div class="card des-kpi" id="desKpiVolume"><h3>Respostas no período</h3><span class="des-num">${desNum(t.tentativas)}</span>
+      <p>${plural(+t.questoes_unicas || 0, 'questão diferente', 'questões diferentes')} · ${desPct(t.taxa_acerto)} certas no geral</p>
+      ${desDelta(dl.tentativas, (Math.abs(+dl.tentativas) === 1 ? 'resposta' : 'respostas'), ref)}</div>
+    <div class="card des-kpi" id="desKpiTempo"><h3>Tempo por resposta</h3><span class="des-num">${desTempo(t.tempo && t.tempo.mediana_ms)}</span>
+      <p>mediana · média ${desTempo(t.tempo && t.tempo.medio_ms)} (${plural(+(t.tempo && t.tempo.n_com_tempo) || 0, 'resposta cronometrada', 'respostas cronometradas')})</p>
+      <p>≈ ${fmtH(t.horas_estudo)} resolvendo questões</p></div>
+    <div class="card des-kpi" id="desKpiSeq"><h3>Constância</h3><span class="des-num">${plural(+sq.atual || 0, 'dia', 'dias')}</span>
+      <p>seguidos${sq.estudou_hoje ? ' (com hoje)' : (+sq.atual ? ' (até ontem — estude hoje para manter)' : '')} · recorde ${plural(+sq.maior || 0, 'dia', 'dias')}</p>
+      <p>${plural(+sq.dias_estudados_30 || 0, 'dia estudado', 'dias estudados')} nos últimos 30</p></div>
+    <div class="card des-kpi" id="desKpiRevisar"><h3>Para revisar</h3><span class="des-num">${desNum(ea.ultima_errada)}</span>
+      <p>questões cuja última resposta foi errada (todo o histórico)</p></div>
+  </div>`;
+  const evol = `<section class="card des-sec" aria-labelledby="desEvT">
+    <h2 id="desEvT">Evolução diária</h2>
+    ${+t.tentativas ? `${desGrafVolume(serie)}${desGrafTaxa(serie)}
+    <button type="button" class="btn" data-act="des-tabela" aria-expanded="${DES.tabela}" aria-controls="desTabDiasBox">${DES.tabela ? 'Ocultar tabela' : 'Mostrar tabela'}</button>
+    <div id="desTabDiasBox" ${DES.tabela ? '' : 'hidden'}>${DES.tabela ? desTabelaDias(serie) : ''}</div>`
+      : `<p class="empty" id="desPeriodoVazio">Nenhuma resposta nos últimos ${plural(DES.dias, 'dia', 'dias')}.</p>`}
+  </section>`;
+  const nota = `<p class="des-nota">Dias no horário de Brasília. 1ª tentativa = primeira vez que você respondeu a questão em todo o histórico (questões com respostas antigas, de antes do histórico, contam como repetição). Tempo de cada resposta limitado a ${Math.round((+d.teto_tempo_ms || 600000) / 60000)} min para uma aba esquecida aberta não distorcer a média e as horas.</p>`;
+  return kpis + evol + desTabelaGrupos(d) + desHeatmap(d) + nota;
+}
+/* ==== fim desempenho Sprint 4 ==== */
+
 /* =========================================================
    Eventos (delegação)
    ========================================================= */
@@ -4114,6 +4648,7 @@ document.addEventListener('click', async e => {
   if (!el || el.disabled) return;
   const act = el.dataset.act;
   if (act.startsWith('v2-')) { v2Click(act, el); return; }   /* resolução v2 */
+  if (act.startsWith('des-')) { desClick(act, el); return; }   /* desempenho Sprint 4 */
   const ed = active();
   switch (act) {
     case 'tab': if (el.dataset.tab === 'registrar' && ui.tab === 'disciplinas') ui.reg.d = ui.disc; go(el.dataset.tab); break;
@@ -4330,7 +4865,7 @@ S = load();
 {
   const h = /access_token=|error_description=/.test(location.hash) ? '' : location.hash.slice(1);
   ui.tab = TABS.some(t => t.id === h) ? h : 'dashboard';
-  if (!S.editais.length && ui.tab !== 'editais' && ui.tab !== 'questoes') ui.tab = 'dashboard';
+  if (!S.editais.length && ui.tab !== 'editais' && ui.tab !== 'questoes' && ui.tab !== 'revisao' && ui.tab !== 'desempenho' /* Sprint 4 */) ui.tab = 'dashboard';
 }
 render();
 (async () => {
@@ -4346,7 +4881,8 @@ window.__estudos = {
   get state() { return S; }, ui, parseEdital, registerStudy, deleteRecord, ensureGarden, buildGarden, render, save, validate,
   setToday(d) { TODAY_OVERRIDE = d; checkDay(); }, today, amap, statsFor, pdfToText,
   v2: V2,   /* resolução v2 */
-  syncPull, syncAguardar   /* correções Sprint 3: ganchos de teste */
+  syncPull, syncAguardar,   /* correções Sprint 3: ganchos de teste */
+  des: DES   /* desempenho Sprint 4 */
 };
 }
 </script>
