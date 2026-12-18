@@ -2668,11 +2668,12 @@ function qAnswer(id) {
   const q = qFind(id); const a = ui.qsel[id];
   if (!q || !a) return;
   const ok = a === q.gab;
-  const prev = S.qb.ans[id] || { c: 0, e: 0 };
+  const anterior = S.qb.ans[id];
+  const prev = anterior || { c: 0, e: 0 };
   S.qb.ans[id] = { a, ok, ts: Date.now(), c: prev.c + (ok ? 1 : 0), e: prev.e + (ok ? 0 : 1) };
   ui.qredo.delete(id); ui.qkeep.add(id); delete ui.qsel[id];
   save();
-  qRegistrar(id, a);
+  qRegistrar(id, S.qb.ans[id], anterior);
   const y = window.scrollY;
   renderView();
   window.scrollTo(0, y);
@@ -2680,14 +2681,20 @@ function qAnswer(id) {
   if (res) res.setAttribute('tabindex', '-1');
 }
 /* registra a resposta no servidor, que corrige e guarda a tentativa.
-   Sem conexão (ou banco ainda sem a migração 0002) a resposta segue pela sincronização. */
-async function qRegistrar(id, a) {
-  if (!SB.sess || SB.rpcAusente.has('responder')) return;
+   Só usa o servidor quando o estado anterior desta questão já está sincronizado e não há
+   outra resposta dela em andamento; senão (sem conexão, banco sem a migração 0002,
+   respostas pendentes) a resposta segue pela sincronização, que envia os totais. */
+async function qRegistrar(id, tentativa, anterior) {
+  if (!SB.sess || !SYNC.pushed || SB.rpcAusente.has('responder') || SB.respondendo.has(id)) return;
+  const k = 'a:' + id;
+  const emDia = anterior ? SYNC.pushed.get(k) === JSON.stringify(anterior) : !SYNC.pushed.has(k);
+  if (!emDia) return;
+  const a = tentativa.a;
   SB.respondendo.add(id);   // a sincronização não envia esta resposta enquanto o servidor corrige
   try {
     const r = await sbRest('rpc/responder', { method: 'POST', body: { p_questao_id: id, p_resposta: a } });
     const cur = S.qb.ans[id];
-    if (!r || !cur || cur.a !== a) return;
+    if (!r || cur !== tentativa) return;   // houve outra resposta depois: vale a mais nova
     const novo = { a, ok: !!r.correta, ts: Date.parse(r.respondida_em) || cur.ts, c: r.acertos, e: r.erros };
     S.qb.ans[id] = novo;
     if (SYNC.pushed) SYNC.pushed.set('a:' + id, JSON.stringify(novo));

@@ -67,7 +67,11 @@ function fakeSupabase(opts = {}) {
       db.respostas.set(q.id, row);
       return json(route, 200, { correta: ok, gabarito: q.gab, acertos: row.acertos, erros: row.erros, respondida_em: row.respondida_em });
     }
-    if (p === '/rest/v1/rpc/sincronizar_respostas') { for (const r of body.p_itens) db.respostas.set(r.questao_id, r); return json(route, 200, body.p_itens.length); }
+    if (p === '/rest/v1/rpc/sincronizar_respostas') {   // mesma regra do banco: fica o registro com mais tentativas
+      let n = 0;
+      for (const r of body.p_itens) { const o = db.respostas.get(r.questao_id); if (!o || r.acertos + r.erros > o.acertos + o.erros) { db.respostas.set(r.questao_id, r); n++; } }
+      return json(route, 200, n);
+    }
     if (m === 'DELETE') return json(route, 204);
     return json(route, 404, { message: 'rota não simulada: ' + m + ' ' + p });
   }
@@ -132,6 +136,23 @@ test('resposta lenta do servidor não conta em dobro', async () => {
   assert.equal(fake.db.chamadas.filter(c => c.p === '/rest/v1/rpc/sincronizar_respostas').length, 0, 'resposta em andamento não vai pela sincronização');
   assert.equal(fake.db.respostas.get('fgv-t-1').acertos, 1);
   assert.equal(await page.evaluate(() => window.__estudos.state.qb.ans['fgv-t-1'].c), 1);
+  assert.deepEqual(problemas, []);
+  await ctx.close();
+});
+
+test('refazer e responder de novo com o servidor lento: nada se perde', async () => {
+  const { page, ctx, fake, problemas } = await abrir({ atrasoResponder: 2500 });
+  await irPara(page, 'questoes');
+  for (let i = 0; i < 2; i++) {
+    await page.click('[data-act="q-pick"][data-id="fgv-t-1"][data-l="B"]');
+    await page.click('[data-act="q-answer"][data-id="fgv-t-1"]');
+    if (i === 0) await page.click('[data-act="q-redo"][data-id="fgv-t-1"]');
+  }
+  assert.ok(await esperar(() => (fake.db.respostas.get('fgv-t-1')?.acertos || 0) === 2, 10000), 'servidor fica com 2 acertos');
+  assert.equal(fake.db.chamadas.filter(c => c.p === '/rest/v1/rpc/responder').length, 1, 'segunda resposta vai pela sincronização');
+  await page.waitForTimeout(3000);
+  assert.equal(await page.evaluate(() => window.__estudos.state.qb.ans['fgv-t-1'].c), 2, 'resposta antiga do servidor não sobrescreve a nova');
+  assert.equal(fake.db.respostas.get('fgv-t-1').acertos, 2);
   assert.deepEqual(problemas, []);
   await ctx.close();
 });

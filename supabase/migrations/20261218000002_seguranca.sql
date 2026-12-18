@@ -204,7 +204,9 @@ grant execute on function public.responder(text, text, int) to authenticated;
 -- sincronizar_respostas: respostas feitas sem conexão ou vindas de backup.
 -- O acerto é recalculado pelo gabarito; contadores antigos são aceitos com teto
 -- (são dados legados do navegador e NÃO entram em estatísticas oficiais,
--- que passam a usar só a tabela tentativas). Fica a mais recente.
+-- que passam a usar só a tabela tentativas). Fica o registro com MAIS tentativas
+-- (acertos + erros só crescem); em empate, o mais recente. Assim não dependemos do
+-- relógio do aparelho para decidir conflitos.
 create or replace function public.sincronizar_respostas(p_itens jsonb)
 returns int language plpgsql security definer set search_path = '' as $$
 declare v_uid uuid := auth.uid(); v_n int;
@@ -223,7 +225,8 @@ begin
   on conflict (user_id, questao_id) do update set
     marcada = excluded.marcada, acertou = excluded.acertou, acertos = excluded.acertos,
     erros = excluded.erros, respondida_em = excluded.respondida_em
-  where excluded.respondida_em > r.respondida_em;
+  where (excluded.acertos + excluded.erros) > (r.acertos + r.erros)
+     or ((excluded.acertos + excluded.erros) = (r.acertos + r.erros) and excluded.respondida_em > r.respondida_em);
   get diagnostics v_n = row_count;
   return v_n;
 end $$;

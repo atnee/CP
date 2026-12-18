@@ -73,10 +73,13 @@ do $$ declare n int; begin
   if n <> 1 then raise exception 'FALHA: sincronização não gravou'; end if;
   if (select acertou from public.respostas where questao_id = 'ceb-x-1') then raise exception 'FALHA: acerto forjado aceito na sincronização'; end if;
   if (select acertos from public.respostas where questao_id = 'ceb-x-1') > 1000 then raise exception 'FALHA: contador sem teto'; end if;
-  -- mais antiga não sobrescreve mais nova
-  n := public.sincronizar_respostas('[{"questao_id":"fgv-oab-2026-dir-1","marcada":"A","acertos":0,"erros":9,"respondida_em":"2020-01-01T00:00:00Z"}]');
-  if (select marcada from public.respostas where questao_id = 'fgv-oab-2026-dir-1') <> 'B' then raise exception 'FALHA: resposta antiga sobrescreveu a nova'; end if;
-  raise notice 'ok  sincronizar_respostas recalcula acerto, limita contadores e mantém a mais recente';
+  -- aparelho desatualizado (menos tentativas) não sobrescreve o servidor (2 tentativas)
+  n := public.sincronizar_respostas('[{"questao_id":"fgv-oab-2026-dir-1","marcada":"A","acertos":0,"erros":1,"respondida_em":"2030-01-01T00:00:00Z"}]');
+  if (select marcada from public.respostas where questao_id = 'fgv-oab-2026-dir-1') <> 'B' then raise exception 'FALHA: aparelho desatualizado sobrescreveu'; end if;
+  -- aparelho com mais tentativas (ex.: respondeu sem conexão) vence, mesmo com relógio atrasado
+  n := public.sincronizar_respostas('[{"questao_id":"fgv-oab-2026-dir-1","marcada":"B","acertos":3,"erros":1,"respondida_em":"2020-01-01T00:00:00Z"}]');
+  if (select acertos from public.respostas where questao_id = 'fgv-oab-2026-dir-1') <> 3 then raise exception 'FALHA: tentativas feitas sem conexão foram perdidas'; end if;
+  raise notice 'ok  sincronizar_respostas recalcula acerto, limita contadores e fica com o registro de mais tentativas';
 end $$;
 
 -- IDOR: C não vê respostas, tentativas nem perfil de B
@@ -111,14 +114,15 @@ insert into public.questoes(id, dono, src, area, tipo, enun, gab) values ('u-ok-
 -- cota de 5.000 questões próprias: upsert de existente passa, nova é recusada
 insert into public.questoes(id, dono, src, area, tipo, enun, gab)
   select 'u-cota-' || g, '00000000-0000-0000-0000-00000000000c', 'minha', 'D', 'CE', 'x', 'C' from generate_series(1, 4999) g;
-do $$ begin
+do $$ declare recusou boolean := false; begin
   insert into public.questoes(id, dono, src, area, tipo, enun, gab) values ('u-cota-1','00000000-0000-0000-0000-00000000000c','minha','D','CE','editada','C')
     on conflict (id) do update set enun = excluded.enun;
   begin
     insert into public.questoes(id, dono, src, area, tipo, enun, gab) values ('u-cota-nova','00000000-0000-0000-0000-00000000000c','minha','D','CE','x','C');
-    raise exception 'FALHA: passou da cota';
-  exception when raise_exception then raise notice 'ok  cota de questões próprias (upsert de existente continua funcionando)';
+  exception when raise_exception then recusou := sqlerrm like 'Limite de 5.000%';
   end;
+  if not recusou then raise exception 'FALHA: passou da cota'; end if;
+  raise notice 'ok  cota de questões próprias (upsert de existente continua funcionando)';
 end $$;
 
 -- carga oficial: só admin
