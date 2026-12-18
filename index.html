@@ -1579,9 +1579,7 @@ function renderSide() {
     <div class="brand"><span class="brand-mark">${ICON.jardim}</span><span>Estudos</span></div>
     <nav class="nav-list" aria-label="Seções">
       ${TABS.filter(t => t.id !== 'revisao' || revDisponivel() /* revisão Sprint 4 */).map(t => {
-        const dis = !has && t.id !== 'editais' && t.id !== 'questoes' && t.id !== 'revisao';
-      ${TABS.map(t => {
-        const dis = !has && t.id !== 'editais' && t.id !== 'questoes' && t.id !== 'desempenho';   /* desempenho Sprint 4: não depende de edital */
+        const dis = !has && t.id !== 'editais' && t.id !== 'questoes' && t.id !== 'revisao' && t.id !== 'desempenho';   /* revisão/desempenho Sprint 4: não dependem de edital */
         return `<button class="nav-btn" data-act="tab" data-tab="${t.id}" ${ui.tab === t.id ? 'aria-current="page"' : ''} ${dis ? 'disabled title="Importe um edital primeiro"' : `title="${t.label}"`} aria-label="${t.label}">${ICON[t.id]}<span class="nav-label">${t.label}</span></button>`;
       }).join('')}
     </nav>
@@ -2176,8 +2174,7 @@ function renderDrawer() {
 function renderView() {
   const ed = active();
   const v = $('#view');
-  if (!ed && ui.tab !== 'editais' && ui.tab !== 'questoes' && ui.tab !== 'revisao' /* revisão Sprint 4 */) { v.innerHTML = viewWelcome(); return; }
-  if (!ed && ui.tab !== 'editais' && ui.tab !== 'questoes' && ui.tab !== 'desempenho') { v.innerHTML = viewWelcome(); return; }   /* desempenho Sprint 4 */
+  if (!ed && ui.tab !== 'editais' && ui.tab !== 'questoes' && ui.tab !== 'revisao' && ui.tab !== 'desempenho' /* revisão/desempenho Sprint 4 */) { v.innerHTML = viewWelcome(); return; }
   switch (ui.tab) {
     case 'disciplinas': v.innerHTML = viewDisciplinas(ed); break;
     case 'registrar': v.innerHTML = viewRegistrar(ed); break;
