@@ -1,4 +1,6 @@
 -- Fase 0: evidências reproduzíveis dos achados de segurança.
+-- Histórico: roteiro da Fase 0 que mostrava as falhas ANTES da migração 0002.
+-- A suíte atual é supabase/tests/run.sh (arquivos *_test.sql).
 -- Rodar num Postgres local DEPOIS de 00_stub_supabase_local.sql e ../01_estrutura.sql.
 -- Cada bloco imprime o resultado observado; "ACHADO" indica comportamento indesejado.
 \set ON_ERROR_STOP 0
