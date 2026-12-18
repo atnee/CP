@@ -21,12 +21,12 @@ D-01/S-05 repo público com dados · D-02/S-01 gabaritos legíveis · D-03 sem p
 
 ## Decisões tomadas
 
-Nenhuma ainda (todas as ADRs em 01 estão como “Proposta”).
+- 18/12/2026: durante a fase de testes a plataforma fica gratuita e o Supabase continua no plano Free (sem backup automático; projeto pausa após 1 semana sem uso). Mitigação: `pg_dump` manual semanal. Plano Pro só antes de cobrar (item B-111). ADRs em 01 seguem como “Proposta”.
 
 ## Decisões pendentes do dono
 
 1. Autorizar tornar o repositório privado (e decidir se limpa o histórico com os dados).
-2. Fornecer dump do esquema real e o plano atual do Supabase.
+2. Fornecer dump do esquema real do Supabase.
 3. Aprovar a Fase 1 (escopo em 04) e o provedor de pagamento recomendado (Asaas).
 4. Criar projeto Supabase de homologação.
 5. Contratar validação jurídica sobre conteúdo.
