@@ -60,6 +60,7 @@ function fakeSupabase(opts = {}) {
     if (p === '/rest/v1/estado_usuario' && m === 'POST') { db.estado = body; return json(route, 201); }
     if (p.startsWith('/rest/v1/rpc/') && opts.semMigracao) return json(route, 404, { code: 'PGRST202', message: 'Could not find the function' });
     if (p === '/rest/v1/rpc/responder') {
+      if (opts.atrasoResponder) await new Promise(r => setTimeout(r, opts.atrasoResponder));
       const q = db.oficiais.concat(db.minhas).find(x => x.id === body.p_questao_id);
       const ok = body.p_resposta === q.gab; const prev = db.respostas.get(q.id) || { acertos: 0, erros: 0 };
       const row = { questao_id: q.id, marcada: body.p_resposta, acertou: ok, acertos: prev.acertos + (ok ? 1 : 0), erros: prev.erros + (ok ? 0 : 1), respondida_em: new Date().toISOString() };
@@ -117,6 +118,20 @@ test('responder usa a correção do servidor (responder)', async () => {
   assert.equal(rpc.length, 1); assert.deepEqual(rpc[0].body, { p_questao_id: 'fgv-t-1', p_resposta: 'B' });
   await page.waitForTimeout(1800);   // deixa a sincronização rodar
   assert.equal(fake.db.chamadas.filter(c => c.p === '/rest/v1/respostas' && c.m === 'POST').length, 0, 'não grava respostas direto');
+  assert.deepEqual(problemas, []);
+  await ctx.close();
+});
+
+test('resposta lenta do servidor não conta em dobro', async () => {
+  const { page, ctx, fake, problemas } = await abrir({ atrasoResponder: 3000 });
+  await irPara(page, 'questoes');
+  await page.click('[data-act="q-pick"][data-id="fgv-t-1"][data-l="B"]');
+  await page.click('[data-act="q-answer"][data-id="fgv-t-1"]');
+  assert.ok(await esperar(() => fake.db.respostas.has('fgv-t-1'), 8000));
+  await page.waitForTimeout(2500);
+  assert.equal(fake.db.chamadas.filter(c => c.p === '/rest/v1/rpc/sincronizar_respostas').length, 0, 'resposta em andamento não vai pela sincronização');
+  assert.equal(fake.db.respostas.get('fgv-t-1').acertos, 1);
+  assert.equal(await page.evaluate(() => window.__estudos.state.qb.ans['fgv-t-1'].c), 1);
   assert.deepEqual(problemas, []);
   await ctx.close();
 });

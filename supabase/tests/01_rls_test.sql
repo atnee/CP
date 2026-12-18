@@ -3,14 +3,18 @@
 \set ON_ERROR_STOP 1
 set client_min_messages = notice;
 
--- Dados: A = admin (primeira conta, criada antes da migração), B e C = comuns.
--- Como a migração roda antes deste arquivo, A recebe o papel pelo backfill
--- apenas se já existisse; aqui simulamos o cadastro e promovemos A como faria a migração.
+-- Dados: A = admin, B e C = comuns. As contas são criadas DEPOIS da migração
+-- (instalação nova), então ninguém vira admin sozinho: conferimos isso e depois
+-- fazemos o provisionamento explícito documentado no cabeçalho da migração.
 insert into auth.users(id, email, created_at) values
  ('00000000-0000-0000-0000-00000000000a','admin@x', now() - interval '1 day'),
  ('00000000-0000-0000-0000-00000000000b','b@x', now()),
  ('00000000-0000-0000-0000-00000000000c','c@x', now());
-update public.perfis set papel = 'admin' where user_id = '00000000-0000-0000-0000-00000000000a';
+do $$ begin
+  if exists (select 1 from public.perfis where papel = 'admin') then raise exception 'FALHA: cadastro novo virou admin sozinho'; end if;
+  raise notice 'ok  instalação nova: nenhum cadastro vira admin automaticamente';
+end $$;
+update public.perfis set papel = 'admin' where user_id = (select id from auth.users where email = 'admin@x');
 insert into public.questoes(id, src, area, tipo, enun, alts, gab, banca, origem, licenca)
  values ('fgv-oab-2026-dir-1','oficial','Direito','ME','Enunciado','{"A":"a","B":"b"}','B','FGV','oficial_publica','a_validar'),
         ('ceb-x-1','oficial','Direito','CE','Item',null,'C','Cebraspe','oficial_publica','a_validar');
@@ -103,6 +107,19 @@ do $$ begin
   end;
 end $$;
 insert into public.questoes(id, dono, src, area, tipo, enun, gab) values ('u-ok-1','00000000-0000-0000-0000-00000000000c','minha','Direito','CE','x','C');
+
+-- cota de 5.000 questões próprias: upsert de existente passa, nova é recusada
+insert into public.questoes(id, dono, src, area, tipo, enun, gab)
+  select 'u-cota-' || g, '00000000-0000-0000-0000-00000000000c', 'minha', 'D', 'CE', 'x', 'C' from generate_series(1, 4999) g;
+do $$ begin
+  insert into public.questoes(id, dono, src, area, tipo, enun, gab) values ('u-cota-1','00000000-0000-0000-0000-00000000000c','minha','D','CE','editada','C')
+    on conflict (id) do update set enun = excluded.enun;
+  begin
+    insert into public.questoes(id, dono, src, area, tipo, enun, gab) values ('u-cota-nova','00000000-0000-0000-0000-00000000000c','minha','D','CE','x','C');
+    raise exception 'FALHA: passou da cota';
+  exception when raise_exception then raise notice 'ok  cota de questões próprias (upsert de existente continua funcionando)';
+  end;
+end $$;
 
 -- carga oficial: só admin
 do $$ begin

@@ -13,6 +13,11 @@
 --     servidor (S-02), e RPC sincronizar_respostas() para respostas feitas
 --     sem conexão / restauradas de backup.
 --  6. Retira do navegador a permissão de gravar acertos diretamente.
+--
+-- Instalação nova (sem contas ainda): ninguém vira admin automaticamente.
+-- Depois de criar a sua conta, rode UMA vez no SQL Editor:
+--   update public.perfis set papel = 'admin'
+--    where user_id = (select id from auth.users where email = 'SEU_EMAIL');
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
@@ -89,8 +94,10 @@ exception when duplicate_object then null; end $$;
 create or replace function public.limitar_questoes_usuario() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
-  if new.dono is not null and
-     (select count(*) from public.questoes where dono = new.dono) >= 5000 then
+  -- só conta quando a linha é nova (upsert de questão existente passa)
+  if new.dono is not null
+     and not exists (select 1 from public.questoes where id = new.id)
+     and (select count(*) from public.questoes where dono = new.dono) >= 5000 then
     raise exception 'Limite de 5.000 questões próprias atingido.' using errcode = 'P0001';
   end if;
   return new;
