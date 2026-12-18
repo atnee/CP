@@ -43,4 +43,4 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.63.0
           npx playwright install --with-deps chromium
       - name: Rodar testes
-        run: node --test tests/e2e/app.test.mjs
+        run: node --test tests/e2e/*.test.mjs

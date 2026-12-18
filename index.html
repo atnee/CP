@@ -558,6 +558,18 @@ details.fmt pre{background:var(--input-bg);border:1px solid var(--border);border
 .acct{display:flex;align-items:center;gap:8px;padding:0 12px;font-size:12px;color:var(--faint)}.acct-mail{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 @media(max-width:900px){.acct{display:none}}@media(min-width:901px){.logout-top{display:none}}
 .sync-state{font-size:12px;color:var(--faint);padding:6px 12px 0;line-height:1.3}
+/* ==== conta/LGPD (Sprint 2) ==== */
+.side-legal{font-size:12px;color:var(--faint);padding:4px 12px 0}.side-legal a,.auth-legal a,.conta-links a{color:var(--accent-text);text-underline-offset:3px}
+.auth-check{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;margin:4px 0}.auth-check input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--accent)}
+.auth-check a{color:var(--accent-text);text-underline-offset:3px}
+.auth-legal{font-size:12.5px;color:var(--faint);text-align:center;margin:0}
+.conta-dlg{width:min(100%,540px);max-height:calc(100vh - 40px);overflow:auto}
+.conta-dlg h3{font-size:15px;font-weight:700;margin:18px 0 4px}
+.conta-dlg .input{width:100%;margin-top:6px}
+.conta-info{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:8px 0 0}.conta-info dt{color:var(--faint);font-size:13.5px}.conta-info dd{margin:0;overflow-wrap:anywhere}
+.conta-msg{min-height:1.2em;margin:10px 0 0;font-size:14px}.conta-msg.err{color:var(--warn)}.conta-msg.ok{color:var(--ok)}
+.conta-dlg ul{margin:6px 0 0;padding-left:20px;color:var(--muted)}
+@media(max-width:900px){.side-legal{display:none}}@media(min-width:901px){.conta-top{display:none}}
 .sync-state[data-st=ok]{color:var(--ok)}.sync-state[data-st=err]{color:var(--warn)}
 @media (max-width:900px){
   .qimp-grid{grid-template-columns:1fr}.sync-state{display:none}
@@ -582,6 +594,51 @@ details.fmt pre{background:var(--input-bg);border:1px solid var(--border);border
   .qmat-n{white-space:normal}
   .qmat-row .qbar{grid-column:1/-1;grid-row:2}
 }
+/* ==== resolução v2 (Sprint 2) ==== */
+.qtext{font-size:calc(16.5px * var(--q-escala,1))}
+.qctx{font-size:calc(14.5px * var(--q-escala,1))}
+.qopt{font-size:calc(15.5px * var(--q-escala,1))}
+.qcard{scroll-margin-top:220px}
+.qcard:focus{outline:none}
+.qcard:focus-visible,.qcard.is-cur:focus{box-shadow:0 0 0 3px var(--focus)}
+.qcard.is-cur{box-shadow:0 0 0 2px var(--accent-soft)}
+.qc-head{grid-template-columns:auto minmax(0,1fr) auto auto}
+.qv2-star{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer}
+.qv2-star:hover{background:var(--glass-2);color:var(--text)}
+.qv2-star.on{color:#f5b301}
+.qv2-alt{position:relative;display:flex}
+.qv2-alt>.qopt{padding-right:46px}
+.qrow .qv2-alt>.qopt{padding-right:34px}
+.qv2-x{position:absolute;top:50%;right:8px;transform:translateY(-50%);width:30px;height:30px;display:grid;place-items:center;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--faint);cursor:pointer;opacity:.75}
+.qrow .qv2-x{right:3px;width:26px;height:26px}
+.qv2-x svg{width:15px;height:15px}
+.qv2-x:hover,.qv2-x:focus-visible{opacity:1;background:var(--glass-2);color:var(--text);border-color:var(--border)}
+.qv2-alt.is-elim>.qopt{opacity:.5}
+.qv2-alt.is-elim>.qopt .tx,.qv2-alt.is-elim>.qopt .lt{text-decoration:line-through;text-decoration-thickness:2px}
+.qv2-alt.is-elim .qv2-x{color:var(--danger);opacity:1}
+.qv2-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent-hi);margin-left:2px}
+.qv2-nota{padding:0 18px 16px}
+.qv2-nota-t{min-height:84px;resize:vertical;font-size:14.5px;margin-top:4px}
+.qv2-nota-st{min-height:18px;margin:4px 0 0;font-size:12.5px;color:var(--muted)}
+.qv2-barra{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;margin-bottom:14px}
+.qv2-fz{display:flex;align-items:center;gap:6px}
+.qv2-fz-v{min-width:44px;text-align:center;font-size:13px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.qv2-aviso{flex-basis:100%;margin:0;font-size:12.5px}
+kbd{display:inline-block;min-width:1.6em;padding:1px 6px;border-radius:6px;border:1px solid var(--border-2);background:var(--glass-2);font:600 12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;text-align:center}
+.qv2-dlg{width:min(100%,480px)}
+.qv2-dlg .label{display:block;margin-top:12px}
+.qv2-dlg textarea{width:100%;resize:vertical}
+.qv2-cont{margin:4px 0 0;font-size:12px;text-align:right}
+.qv2-atalhos{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+.qv2-atalhos th{text-align:left;font-weight:400;padding:6px 12px 6px 0;white-space:nowrap}
+.qv2-atalhos td{padding:6px 0;color:var(--muted)}
+.qv2-atalhos tr+tr{border-top:1px solid var(--border)}
+/* modo foco: só as questões (o que vale só na aba Questões, via :has) */
+body.q-foco:has(#view .qb) .side,body.q-foco:has(#view .qb) .topbar,body.q-foco #view .qb .qhero{display:none}
+body.q-foco:has(#view .qb) .app{grid-template-columns:minmax(0,1fr);grid-template-rows:1fr;grid-template-areas:"main"}
+body.q-foco #view:has(.qb){max-width:900px;margin:0 auto;padding-top:calc(16px + env(safe-area-inset-top))}
+@media(max-width:900px){body.q-foco:has(#view .qb) .app{display:block}}
+/* ==== fim resolução v2 ==== */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
@@ -1469,7 +1526,8 @@ function renderSide() {
       <button class="nav-btn" data-act="import-backup" title="Importar backup" aria-label="Importar backup">${ICON.upload}<span class="nav-label">Importar backup</span></button>
     </div>
     <div class="sync-state" id="syncState" data-st="${SYNC.status}" role="status">${syncLabel()}</div>
-    ${SB.sess ? `<div class="acct"><span class="acct-mail" title="${esc(SB.sess.user.email || '')}">${esc(SB.sess.user.email || '')}</span><button class="linkbtn" data-act="logout">Sair</button></div>` : ''}`;
+    ${SB.sess ? `<div class="acct"><span class="acct-mail" title="${esc(SB.sess.user.email || '')}">${esc(SB.sess.user.email || '')}</span><button class="linkbtn" data-act="conta-abrir">Minha conta</button><button class="linkbtn" data-act="logout">Sair</button></div>` : ''}
+    ${contaLinksLegais('side-legal') /* conta/LGPD (Sprint 2) */}`;
 }
 
 function renderTop() {
@@ -1485,6 +1543,7 @@ function renderTop() {
     ${ed ? `<button class="icon-btn" data-act="ed-del" data-id="${esc(ed.id)}" aria-label="Excluir o edital ativo" title="Excluir este edital">${ICON.trash}</button>` : ''}
     <div class="grow"></div>
     <button class="icon-btn" data-act="theme" aria-label="${S.theme === 'light' ? 'Ativar modo escuro' : 'Ativar modo claro'}" aria-pressed="${S.theme === 'light'}" title="${S.theme === 'light' ? 'Modo escuro' : 'Modo claro'}">${S.theme === 'light' ? ICON.moon : ICON.sun}</button>
+    ${SB.sess ? `<button class="icon-btn conta-top" data-act="conta-abrir" aria-label="Minha conta" title="Minha conta">${ICON.user}</button>` : '' /* conta/LGPD (Sprint 2) */}
     ${SB.sess ? `<button class="icon-btn logout-top" data-act="logout" aria-label="Sair da conta" title="Sair da conta"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button>` : ''}`;
 }
 
@@ -2327,6 +2386,9 @@ const normTxt = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g
 async function loadBank() {
   qbState = 'loading';
   if (ui.tab === 'questoes') renderView();
+  /* ==== busca no servidor (Sprint 2): com a migração 0004 não baixa mais o banco inteiro ==== */
+  try { if (await qbsIniciar()) return; }
+  catch (e) { console.warn(e); qbState = 'err'; qbErr = ''; if (ui.tab === 'questoes') renderView(); return; }
   try {
     const [q, img] = await Promise.all([
       sbAll('questoes?select=id,src,area,banca,orgao,ano,cargo,prova,num,materia,tipo,ctx,enun,alts,gab,img,fonte&dono=is.null&order=ordem.asc.nullslast,id'),
@@ -2367,12 +2429,263 @@ async function seedBank() {
 }
 function seedCard() {
   if (qbState === 'err' && qbErr === 'tabelas') return `<section class="card view-anim"><h2 class="card-title">Falta criar o banco no Supabase</h2><p class="muted">As tabelas ainda não existem. No Supabase, abra SQL Editor, cole o arquivo <b>01_estrutura.sql</b> e clique em Run. Depois recarregue esta página.</p></section>`;
-  if (qbState !== 'ok' || QB.q.length) return '';
+  if (qbState !== 'ok' || qTemOficiais()) return '';   /* busca no servidor (Sprint 2) */
   return `<section class="card view-anim"><h2 class="card-title">O banco de questões está vazio</h2>
     <p class="muted">Clique abaixo para colocar as 611 questões oficiais (com gabarito e figuras) no seu banco do Supabase. Leva menos de um minuto e só precisa ser feito uma vez.</p>
     <p id="seedMsg" class="msg ${/Não|Só|Falta/.test(SEED.msg) ? 'msg-err' : 'msg-info'}" ${SEED.msg ? '' : 'hidden'}>${esc(SEED.msg)}</p>
     <button class="btn btn-primary" data-act="q-seed" ${SEED.busy ? 'disabled' : ''}>${SEED.busy ? 'Carregando…' : 'Carregar questões oficiais'}</button></section>`;
 }
+
+/* ==== busca no servidor (Sprint 2) ====
+   Com a migração 0004 a lista de questões vem paginada do servidor (rpc/buscar_questoes),
+   sem o gabarito das questões que o usuário ainda não respondeu; quem corrige é o servidor
+   (rpc/responder). Os filtros, os totais e o "desempenho por matéria" vêm de rpc/opcoes_filtros
+   e rpc/contar_questoes; as figuras são baixadas só para a página aberta.
+   Banco sem a migração 0004 (RPC ausente: 404/PGRST202): volta ao loadBank antigo (banco inteiro). */
+const QBS = {
+  on: false,            // modo servidor ligado (a RPC existe)
+  facetas: [],          // linhas de opcoes_filtros(): src, area, banca, prova, materia, ano, tipo, total, respondidas, acertadas
+  chave: null,          // filtros da lista em cache (JSON)
+  ger: 0,               // geração do cache: respostas de pedidos antigos são descartadas
+  total: null,          // contar_questoes() dos filtros atuais
+  paginas: [],          // paginas[k] = questões da página k
+  cursores: [null],     // cursores[k] = cursor para pedir a página k (undefined = não há)
+  carregando: null,     // página sendo pedida
+  erro: ''
+};
+const QBS_STATUS = { nao: 'nao_respondidas', erradas: 'erradas', certas: 'acertadas' };
+function qTemOficiais() { return QBS.on ? QBS.facetas.some(r => r.src === 'oficial') : QB.q.length > 0; }
+/* tenta ligar o modo servidor; devolve false se o banco ainda não tem a migração 0004 */
+async function qbsIniciar() {
+  if (SB.rpcAusente.has('opcoes_filtros')) return false;
+  try {
+    const fac = await sbRest('rpc/opcoes_filtros', { method: 'POST', body: {} });
+    QBS.on = true; QBS.facetas = Array.isArray(fac) ? fac : [];
+    QB = { q: [], img: QB.img || {} };
+    qbsInvalidar();
+    qbState = 'ok';
+    if (ui.tab === 'questoes') renderView();
+    return true;
+  } catch (e) {
+    if (rpcFaltando(e)) { SB.rpcAusente.add('opcoes_filtros'); return false; }
+    throw e;
+  }
+}
+function qbsFiltros() {
+  const f = ui.qf, o = {};
+  for (const k of ['area', 'banca', 'prova', 'materia']) if (f[k]) o[k] = f[k];
+  const t = String(f.q || '').trim(); if (t) o.texto = t.slice(0, 200);
+  if (QBS_STATUS[f.st]) o.status = QBS_STATUS[f.st];
+  if (f.fav) o.favoritas = true;
+  return o;
+}
+function qbsInvalidar() {
+  QBS.ger++; QBS.chave = null; QBS.total = null; QBS.paginas = []; QBS.cursores = [null]; QBS.carregando = null; QBS.erro = '';
+}
+const qbsNorm = x => ({ ...x, num: /^\d+$/.test(x.num || '') ? +x.num : (x.num || ''), ctx: x.ctx || '', img: Array.isArray(x.img) ? x.img : [], fonte: x.fonte || '', obs: x.obs || '', gab: x.gab || null });
+/* garante que a página aberta (ui.qpage) dos filtros atuais está carregada ou a caminho */
+function qbsGarantir() {
+  const chave = JSON.stringify(qbsFiltros());
+  if (chave !== QBS.chave) { qbsInvalidar(); QBS.chave = chave; }
+  if (ui.qpage > 0 && QBS.cursores[ui.qpage] === undefined) ui.qpage = Math.max(0, QBS.paginas.length - 1);
+  const k = ui.qpage;
+  if (!QBS.paginas[k] && QBS.carregando === null && !QBS.erro) qbsBuscarPagina(k);
+}
+async function qbsBuscarPagina(k) {
+  const ger = QBS.ger, filtros = qbsFiltros();
+  QBS.carregando = k; QBS.erro = '';
+  try {
+    const pedidos = [sbRest('rpc/buscar_questoes', { method: 'POST', body: { p_filtros: filtros, p_cursor: QBS.cursores[k], p_limite: QPER } })];
+    if (QBS.total === null) pedidos.push(sbRest('rpc/contar_questoes', { method: 'POST', body: { p_filtros: filtros } }));
+    const [linhas, total] = await Promise.all(pedidos);
+    const rows = (Array.isArray(linhas) ? linhas : []).map(qbsNorm);
+    await qbsImagens(rows);
+    if (ger !== QBS.ger) return;
+    QBS.paginas[k] = rows;
+    if (total !== undefined) QBS.total = +total || 0;
+    QBS.cursores[k + 1] = rows.length === QPER ? rows[rows.length - 1].proximo_cursor : undefined;
+    const ids = new Set(rows.map(q => q.id));
+    QB.q = QB.q.filter(q => !ids.has(q.id)).concat(rows);   // qFind/qCard trabalham com as questões já baixadas
+  } catch (e) {
+    if (ger !== QBS.ger) return;
+    console.warn(e); QBS.erro = 'Não consegui carregar as questões agora (verifique a internet).';
+  } finally { if (ger === QBS.ger) QBS.carregando = null; }
+  qbsRender();
+}
+/* figuras só das questões da página */
+async function qbsImagens(rows) {
+  const falta = [...new Set(rows.flatMap(q => q.img))].filter(id => !(id in QB.img));
+  try {
+    for (let i = 0; i < falta.length; i += 40) {
+      const part = await sbRest('imagens?select=id,dados&id=' + inList(falta.slice(i, i + 40)));
+      for (const im of part || []) QB.img[im.id] = im.dados;
+    }
+  } catch (e) { console.warn(e); }
+}
+/* atualiza a tela sem tirar o foco da busca enquanto a pessoa digita */
+function qbsRender() {
+  if (ui.tab !== 'questoes') return;
+  const box = document.getElementById('qbsRes'), a = document.activeElement;
+  if (box && a && a.closest && a.closest('.qtool')) {
+    box.outerHTML = qbsResultado();
+    const n = document.querySelector('.qfilter-foot [role="status"]'); if (n) n.innerHTML = qbsContagem();
+    return;
+  }
+  const y = window.scrollY; renderView(); window.scrollTo(0, y);
+}
+/* totais por matéria/área ficam desatualizados depois de responder: recarrega em segundo plano */
+function qbsAtualizarFacetas() {
+  if (!QBS.on) return;
+  debounce('qbsfac', async () => {
+    try { const fac = await sbRest('rpc/opcoes_filtros', { method: 'POST', body: {} }); if (Array.isArray(fac)) QBS.facetas = fac; }
+    catch (e) { console.warn(e); return; }
+    const a = document.activeElement;
+    if (ui.tab === 'questoes' && !(a && a.closest && a.closest('.qtool, .qcard'))) { const y = window.scrollY; renderView(); window.scrollTo(0, y); }
+  }, 1500);
+}
+/* depois que a sincronização grava questões próprias, a lista do servidor muda */
+function qbsDepoisDoPush(mudouQuestoes, mudouRespostas) {
+  if (!QBS.on) return;
+  if (mudouQuestoes) { qbsInvalidar(); if (ui.tab === 'questoes') qbsRender(); }
+  if (mudouQuestoes || mudouRespostas) qbsAtualizarFacetas();
+}
+function qbsOpcoes(field) {
+  const set = new Map();
+  for (const r of QBS.facetas) if (r[field] != null && r[field] !== '' && qMatch(r, ui.qf, field)) set.set(r[field], (set.get(r[field]) || 0) + (+r.total || 0));
+  return [...set.entries()].sort((a, b) => String(a[0]).localeCompare(String(b[0]), 'pt-BR'));
+}
+/* questão sem gabarito no navegador: quem corrige é o servidor (precisa de conexão) */
+async function qbsResponder(q, a) {
+  const id = q.id;
+  if (!SB.sess || SB.respondendo.has(id)) return;
+  SB.respondendo.add(id);
+  const b = document.querySelector('[data-act="q-answer"][data-id="' + CSS.escape(id) + '"]');
+  if (b) { b.disabled = true; b.textContent = 'Corrigindo…'; }
+  let feito = false;
+  try {
+    const r = await sbRest('rpc/responder', { method: 'POST', body: { p_questao_id: id, p_resposta: a, ...v2TempoParam(id) } });   /* resolução v2: tempo gasto */
+    if (!r || !r.gabarito) throw new Error('resposta vazia do servidor');
+    for (const x of QB.q) if (x.id === id) x.gab = r.gabarito;
+    const novo = { a, ok: !!r.correta, ts: Date.parse(r.respondida_em) || Date.now(), c: +r.acertos || 0, e: +r.erros || 0 };
+    S.qb.ans[id] = novo;
+    if (SYNC.pushed) SYNC.pushed.set('a:' + id, JSON.stringify(novo));   // o servidor já gravou
+    ui.qredo.delete(id); ui.qkeep.add(id); delete ui.qsel[id];
+    feito = true;
+    save();
+    qbsAtualizarFacetas();
+  } catch (e) {
+    console.warn(e);
+    toast(e && e.status ? 'Não foi possível corrigir esta questão agora. Tente de novo.' : 'Sem conexão: a correção é feita no servidor. Tente de novo quando a internet voltar.', 'err');
+  } finally { SB.respondendo.delete(id); }
+  const y = window.scrollY; renderView(); window.scrollTo(0, y);
+  if (feito) { const res = document.querySelector('#q-' + CSS.escape(id) + ' .qres'); if (res) res.setAttribute('tabindex', '-1'); }
+}
+function qbsContagem() {
+  const n = QBS.total;
+  return n === null ? `<b class="qfound">…</b> buscando questões` : `<b class="qfound">${n.toLocaleString('pt-BR')}</b> ${n === 1 ? 'questão encontrada' : 'questões encontradas'}`;
+}
+/* lista da página + paginação (região atualizada quando a página chega) */
+function qbsResultado() {
+  const k = ui.qpage, rows = QBS.paginas[k];
+  const minhas = new Set(S.qb.custom.map(q => q.id));
+  const vis = rows ? rows.filter(q => q.src !== 'minha' || minhas.has(q.id)) : null;   // própria excluída aqui some antes de sincronizar
+  const temProx = QBS.cursores[k + 1] !== undefined && (QBS.total === null || (k + 1) * QPER < QBS.total);
+  const pages = QBS.total !== null ? Math.max(1, Math.ceil(QBS.total / QPER)) : null;
+  const lista = vis ? (vis.length ? vis.map(qCard).join('') : `<section class="card qcard"><p class="empty">Nenhuma questão com esses filtros.</p></section>`)
+    : QBS.erro ? `<section class="card qcard"><p class="qwarn">${esc(QBS.erro)}</p><button type="button" class="btn btn-sm" data-act="q-retry">Tentar de novo</button></section>`
+    : `<section class="card qcard"><p class="empty">Carregando questões…</p></section>`;
+  const pager = k > 0 || temProx ? `<nav class="qpager" aria-label="Páginas">
+      <button type="button" class="btn btn-sm" data-act="q-page" data-p="${k - 1}" ${k ? '' : 'disabled'} aria-label="Página anterior">${ICON.left}<span class="hide-sm">Anterior</span></button>
+      <span class="qpg">${k + 1}${pages ? ` <span class="muted">de ${pages}</span>` : ''}</span>
+      <button type="button" class="btn btn-sm" data-act="q-page" data-p="${k + 1}" ${temProx ? '' : 'disabled'} aria-label="Próxima página"><span class="hide-sm">Próxima</span>${ICON.right}</button>
+    </nav>` : '';
+  return `<div id="qbsRes" aria-busy="${!rows && !QBS.erro}"><div id="qList">${lista}</div>${pager}</div>`;
+}
+function viewQuestoesServidor() {
+  qbsGarantir();
+  const f = ui.qf, fac = QBS.facetas;
+  const scope = fac.filter(r => qMatch(r, f));
+  let tot = 0, res = 0, ok = 0;
+  const byMat = new Map();
+  for (const r of scope) {
+    const m = byMat.get(r.materia) || { t: 0, r: 0, ok: 0 };
+    m.t += +r.total || 0; m.r += +r.respondidas || 0; m.ok += +r.acertadas || 0;
+    tot += +r.total || 0; res += +r.respondidas || 0; ok += +r.acertadas || 0;
+    byMat.set(r.materia, m);
+  }
+  const bad = res - ok;
+  const mats = [...byMat.entries()].sort((a, b) => b[1].r - a[1].r || b[1].t - a[1].t || String(a[0]).localeCompare(String(b[0]), 'pt-BR'));
+  const of = fac.filter(r => r.src === 'oficial');
+  const nOf = of.reduce((s, r) => s + (+r.total || 0), 0);
+  const provas = new Set(of.map(r => r.prova)).size;
+  const areas = [...new Set(fac.map(r => r.area).concat(S.qb.custom.map(q => q.area)))].filter(Boolean).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const im = ui.qimp;
+  const parsed = im.open ? parseQuestions(im.text) : null;
+  const nAct = [f.banca, f.prova, f.materia].filter(Boolean).length + (f.st !== 'todas' ? 1 : 0);
+  const w = n => tot ? (n / tot * 100).toFixed(2) : 0;
+  return `<div class="view-anim qb">
+    <section class="card qhero">
+      <div class="qhead">
+        <div>
+          <h1 class="qtitle">Banco de questões</h1>
+          <p class="muted">${plural(nOf, 'questão oficial', 'questões oficiais')} de ${plural(provas, 'prova', 'provas')}, gabarito definitivo${S.qb.custom.length ? ` · ${plural(S.qb.custom.length, 'questão sua', 'questões suas')}` : ''}</p>
+        </div>
+        <button type="button" class="btn" data-act="q-imp-toggle" aria-expanded="${im.open}">${ICON.plus} Adicionar questões</button>
+      </div>
+      <div class="qseg" role="group" aria-label="Área">
+        <button type="button" class="qseg-b" data-act="q-area" data-v="" aria-pressed="${!f.area}">Todas</button>
+        ${areas.map(a => `<button type="button" class="qseg-b" data-act="q-area" data-v="${esc(a)}" aria-pressed="${f.area === a}">${esc(a)}</button>`).join('')}
+      </div>
+      <div class="qperf">
+        <div class="qbig"><b>${res ? pct(ok, res) + '%' : '–'}</b><span>de acertos</span></div>
+        <div class="qprog">
+          <div class="qprog-bar" role="img" aria-label="${res} de ${tot} resolvidas: ${ok} certas e ${bad} erradas"><i class="g" style="width:${w(ok)}%"></i><i class="r" style="width:${w(bad)}%"></i></div>
+          <div class="qlegend"><span><i class="g"></i>${ok.toLocaleString('pt-BR')} certas</span><span><i class="r"></i>${bad.toLocaleString('pt-BR')} erradas</span><span><i></i>${(tot - res).toLocaleString('pt-BR')} por resolver</span></div>
+        </div>
+      </div>
+      ${mats.length > 1 ? `<details class="qmat"${ui.qmatOpen ? ' open' : ''} data-qmat><summary>Desempenho por matéria</summary>
+        <div class="qmat-list">${mats.map(([m, s]) => `<button type="button" class="qmat-row" data-act="q-mat" data-v="${esc(m)}" aria-pressed="${f.materia === m}">
+          <span class="qmat-n">${esc(m)}</span>
+          <span class="qbar" aria-hidden="true"><i class="g" style="width:${s.t ? s.ok / s.t * 100 : 0}%"></i><i class="r" style="width:${s.t ? (s.r - s.ok) / s.t * 100 : 0}%"></i></span>
+          <span class="qmat-v">${s.r ? pct(s.ok, s.r) + '%' : '–'} <span class="muted">${s.r}/${s.t}</span></span></button>`).join('')}</div>
+      </details>` : ''}
+    </section>
+    ${im.open ? `<section class="card" aria-labelledby="qiT">
+      <h2 class="card-title" id="qiT">Adicionar minhas questões</h2>
+      <div class="qimp-grid">
+        <div><label class="sr-only" for="qImpText">Questões para importar</label>
+          <textarea id="qImpText" class="input qimp-text" data-qimp="text" placeholder="Cole aqui as questões">${esc(im.text)}</textarea>
+          <div class="qimp-def">
+            <label for="qImpArea">Área padrão<input id="qImpArea" class="input" data-qimp="area" value="${esc(im.area)}" placeholder="Ex.: Engenharia Elétrica"></label>
+            <label for="qImpMat">Matéria padrão<input id="qImpMat" class="input" data-qimp="materia" value="${esc(im.materia)}" placeholder="Ex.: Circuitos elétricos"></label>
+          </div>
+          <div id="qImpStatus">${qImpStatus(parsed)}</div>
+          <div class="qactions"><button type="button" class="btn btn-primary" id="qImpSave" data-act="q-imp-save" ${parsed && parsed.out.length ? '' : 'disabled'}>${qImpSaveLabel(parsed)}</button>
+          <button type="button" class="btn btn-ghost" data-act="q-imp-toggle">Cancelar</button></div>
+        </div>
+        ${QIMP_HELP}
+      </div>
+    </section>` : ''}
+    <section class="card qtool" aria-label="Filtros">
+      <div class="qsearch">
+        <label class="sr-only" for="qfQ">Buscar no texto das questões</label>
+        <span class="qsearch-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
+        <input id="qfQ" class="input" type="search" data-qf="q" value="${esc(f.q)}" placeholder="Buscar no enunciado: transformador, habeas corpus…">
+        <button type="button" class="btn qfilt-tg" data-act="q-filt" aria-expanded="${ui.qfOpen}" aria-controls="qfBox">Filtros${nAct ? ` <span class="qcount">${nAct}</span>` : ''}</button>
+      </div>
+      <div class="qb-filters ${ui.qfOpen ? 'open' : ''}" id="qfBox">
+        ${qSel('qfBanca', 'Banca', 'banca', 'Todas')}
+        ${qSel('qfProva', 'Prova', 'prova', 'Todas')}
+        ${qSel('qfMat', 'Matéria', 'materia', 'Todas')}
+        <label for="qfSt">Situação<select id="qfSt" class="input" data-qf="st">${QSTATUS.map(([v, l]) => `<option value="${v}" ${f.st === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      </div>
+      <div class="qfilter-foot"><span class="muted" role="status">${qbsContagem()}</span>
+        ${f.area || f.banca || f.prova || f.materia || f.q || f.st !== 'todas' ? `<button type="button" class="btn btn-sm btn-ghost" data-act="q-clear">${ICON.x} Limpar filtros</button>` : ''}</div>
+    </section>
+    ${qbsResultado()}
+  </div>`;
+}
+/* ==== fim: busca no servidor (Sprint 2) ==== */
 
 function normQB(v) {
   const o = obj(v), ans = {};
@@ -2393,7 +2706,7 @@ function normQB(v) {
 
 function qAll() { return QB.q.concat(S.qb.custom); }
 function qText(q) { return q._t || (q._t = normTxt([q.ctx, q.enun, q.alts ? Object.values(q.alts).join(' ') : '', q.materia, q.orgao, q.cargo, q.banca, q.prova].join(' '))); }
-function qShown(q) { const a = S.qb.ans[q.id]; return a && !ui.qredo.has(q.id) ? a : null; }
+function qShown(q) { const a = S.qb.ans[q.id]; return a && !ui.qredo.has(q.id) && q.gab ? a : null; }   // sem gabarito (busca no servidor): mostra para responder
 function qMatch(q, f, skip) {
   if (skip !== 'area' && f.area && q.area !== f.area) return false;
   if (skip !== 'banca' && f.banca && q.banca !== f.banca) return false;
@@ -2414,6 +2727,7 @@ function qFiltered() {
   });
 }
 function qOptions(field) {
+  if (QBS.on) return qbsOpcoes(field);   /* busca no servidor (Sprint 2) */
   const set = new Map();
   for (const q of qAll()) if (qMatch(q, ui.qf, field)) set.set(q[field], (set.get(q[field]) || 0) + 1);
   return [...set.entries()].sort((a, b) => String(a[0]).localeCompare(String(b[0]), 'pt-BR'));
@@ -2430,6 +2744,7 @@ function qSel(id, label, field, all) {
 
 function qCard(q) {
   const ans = qShown(q);
+  v2CardInicio(q, ans);   /* resolução v2 */
   const sel = ans ? ans.a : (ui.qsel[q.id] || '');
   const imgs = (q.img || []).map(k => QB.img[k]).filter(s => typeof s === 'string' && s.startsWith('data:image/'));
   const isCeb = q.tipo === 'CE';
@@ -2442,17 +2757,18 @@ function qCard(q) {
     const inner = isCeb ? `${k === 'C' ? ICON.check : ICON.x}<span>${esc(t)}</span>`
       : imgOnly ? `<span class="lt">${k}</span>`
       : `<span class="lt">${k}</span><span class="tx">${esc(t)}</span>`;
-    return `<button type="button" class="qopt ${cls}" data-act="q-pick" data-id="${esc(q.id)}" data-l="${k}" aria-pressed="${sel === k}" ${ans ? 'disabled' : ''} aria-label="${isCeb ? esc(t) : 'Alternativa ' + k}">${inner}</button>`;
+    return v2Alt(q, k, `<button type="button" class="qopt ${cls}" data-act="q-pick" data-id="${esc(q.id)}" data-l="${k}" aria-pressed="${sel === k}" ${ans ? 'disabled' : ''} aria-label="${isCeb ? esc(t) : 'Alternativa ' + k}">${inner}</button>`, ans);   /* resolução v2: v2Alt */
   };
   const rec = S.qb.ans[q.id];
   const hist = rec && (rec.c + rec.e) > 0 ? `<span class="qhist">${rec.c} acerto${rec.c === 1 ? '' : 's'} · ${rec.e} erro${rec.e === 1 ? '' : 's'}</span>` : '';
   const state = ans ? (ans.ok ? 'is-ok' : 'is-bad') : '';
   const gabTxt = isCeb ? (q.gab === 'C' ? 'Certo' : 'Errado') : q.gab;
-  return `<article class="card qcard ${state}" id="q-${esc(q.id)}" aria-label="${isCeb ? 'Item' : 'Questão'} ${esc(q.num)} – ${esc(q.prova)}">
+  return `<article class="card qcard ${state}${V2.cur === q.id ? ' is-cur' : ''}" id="q-${esc(q.id)}" tabindex="-1" aria-label="${isCeb ? 'Item' : 'Questão'} ${esc(q.num)} – ${esc(q.prova)}">
     <header class="qc-head">
       <span class="qnum" aria-hidden="true">${q.num !== '' ? esc(q.num) : '•'}</span>
       <div class="qc-src"><b>${esc(q.banca)}${q.orgao ? ' · ' + esc(q.orgao) : ''}${q.ano ? ' · ' + esc(q.ano) : ''}</b><span>${esc(q.cargo || q.prova)}</span></div>
       <span class="chip chip-acc qc-mat">${esc(q.materia)}</span>
+      ${v2Estrela(q)}
     </header>
     <div class="qc-body">
       ${imgs.map(s => `<div class="qimg"><img src="${s}" alt="Trecho da prova original com o enunciado${isCeb ? ' e os itens' : ''} da questão" loading="lazy"></div>`).join('')}
@@ -2469,8 +2785,10 @@ function qCard(q) {
             : `<button type="button" class="btn btn-sm btn-primary" data-act="q-answer" data-id="${esc(q.id)}" ${sel ? '' : 'disabled'}>Responder</button>`}
       ${q.fonte && /^https:\/\//.test(q.fonte) ? `<a class="btn btn-sm btn-ghost" href="${esc(q.fonte)}" target="_blank" rel="noopener">${ICON.file} Prova original</a>` : ''}
       ${q.src === 'minha' ? `<button type="button" class="btn btn-sm btn-ghost" data-act="q-del" data-id="${esc(q.id)}">${ICON.trash} Excluir</button>` : ''}
+      ${v2Rodape(q)}
       ${hist}
     </footer>
+    ${v2Nota(q)}
   </article>`;
 }
 
@@ -2551,9 +2869,10 @@ function viewQuestoes() {
   if (qbState === 'loading') return `<section class="card view-anim"><p class="empty">Carregando o banco de questões…</p></section>`;
   const seed = seedCard();
   if (seed && !S.qb.custom.length) return seed;
-  return seed + viewQuestoesBase();
+  return seed + v2Barra() + viewQuestoesBase();   /* resolução v2: v2Barra */
 }
 function viewQuestoesBase() {
+  if (QBS.on) return viewQuestoesServidor();   /* busca no servidor (Sprint 2) */
   const f = ui.qf;
   const all = qAll();
   const list = qFiltered();
@@ -2667,6 +2986,8 @@ function qRerenderCard(id) {
 function qAnswer(id) {
   const q = qFind(id); const a = ui.qsel[id];
   if (!q || !a) return;
+  v2MarcarTempo(id);   /* resolução v2: tempo gasto */
+  if (!q.gab) { qbsResponder(q, a); return; }   /* busca no servidor (Sprint 2): gabarito só no servidor */
   const ok = a === q.gab;
   const anterior = S.qb.ans[id];
   const prev = anterior || { c: 0, e: 0 };
@@ -2674,6 +2995,7 @@ function qAnswer(id) {
   ui.qredo.delete(id); ui.qkeep.add(id); delete ui.qsel[id];
   save();
   qRegistrar(id, S.qb.ans[id], anterior);
+  qbsAtualizarFacetas();   /* busca no servidor (Sprint 2): atualiza o desempenho por matéria */
   const y = window.scrollY;
   renderView();
   window.scrollTo(0, y);
@@ -2692,7 +3014,7 @@ async function qRegistrar(id, tentativa, anterior) {
   const a = tentativa.a;
   SB.respondendo.add(id);   // a sincronização não envia esta resposta enquanto o servidor corrige
   try {
-    const r = await sbRest('rpc/responder', { method: 'POST', body: { p_questao_id: id, p_resposta: a } });
+    const r = await sbRest('rpc/responder', { method: 'POST', body: { p_questao_id: id, p_resposta: a, ...v2TempoParam(id) } });   /* resolução v2: p_tempo_ms */
     const cur = S.qb.ans[id];
     if (!r || cur !== tentativa) return;   // houve outra resposta depois: vale a mais nova
     const novo = { a, ok: !!r.correta, ts: Date.parse(r.respondida_em) || cur.ts, c: r.acertos, e: r.erros };
@@ -2708,6 +3030,379 @@ async function qRegistrar(id, tentativa, anterior) {
   }
 }
 const rpcFaltando = e => e && (e.status === 404 || /PGRST202/.test(e.message || ''));
+
+/* ==== resolução v2 (Sprint 2) ==== */
+/* Favoritos, anotação pessoal, eliminar alternativas, tempo por questão, atalhos,
+   tamanho da letra, modo foco e "Reportar erro". Tudo degrada sem quebrar a tela
+   quando o banco ainda não tem as tabelas/RPCs novas (o site é publicado antes do SQL). */
+const V2_KEY = 'estudosConcurso.v2.', V2_PREFS = 'estudosConcurso.v2prefs';
+const V2 = {
+  uid: null, carregadoPara: null,
+  fav: new Set(), favServ: new Set(), favBusy: new Set(),
+  notas: {},                 // id -> { t: texto, ts, pend: ainda não enviada }
+  elim: {},                  // id -> ['A', 'C'] alternativas riscadas (só neste aparelho)
+  notaAberta: new Set(), denunciadas: new Set(),
+  sem: { favoritos: false, anotacoes: false, denuncias: false },   // recurso indisponível no servidor
+  t0: new Map(), ultimaAcao: 0, tempo: new Map(),
+  cur: null,                 // questão "atual" para os atalhos
+  prefs: { fz: 0, foco: false }
+};
+const V2_MOTIVOS = [['gabarito_errado', 'Gabarito errado'], ['enunciado_errado', 'Enunciado ou alternativa com erro'], ['desatualizada', 'Desatualizada (lei ou norma mudou)'], ['anulada', 'Questão anulada pela banca'], ['outro', 'Outro problema']];
+const V2_STAR = on => `<svg viewBox="0 0 24 24" width="20" height="20" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg>`;
+const V2_FLAG = I('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', 'width="16" height="16"');
+// tabela/RPC inexistente: 404 do PostgREST (PGRST202 função, PGRST205 tabela) ou 42P01
+const v2Faltando = e => !!e && (e.status === 404 || /PGRST20[25]|42P01/.test(e.message || ''));
+
+try { V2.prefs = { ...V2.prefs, ...JSON.parse(localStorage.getItem(V2_PREFS) || '{}') }; } catch (e) {}
+V2.prefs.fz = Math.max(-2, Math.min(4, Math.round(+V2.prefs.fz || 0)));
+function v2AplicarPrefs() {
+  document.documentElement.style.setProperty('--q-escala', String(1 + V2.prefs.fz * 0.1));
+  document.body.classList.toggle('q-foco', !!V2.prefs.foco);
+  try { localStorage.setItem(V2_PREFS, JSON.stringify(V2.prefs)); } catch (e) {}
+}
+v2AplicarPrefs();
+
+/* cópia local (por usuário) das anotações e das alternativas riscadas */
+function v2Local(uid) {
+  if (V2.uid === uid) return;
+  V2.uid = uid; V2.notas = {}; V2.elim = {};
+  try {
+    const o = JSON.parse(localStorage.getItem(V2_KEY + uid) || '{}');
+    for (const [k, n] of Object.entries(obj(o.notas))) if (n && typeof n.t === 'string') V2.notas[k] = { t: n.t.slice(0, 5000), ts: +n.ts || 0, pend: !!n.pend };
+    for (const [k, l] of Object.entries(obj(o.elim))) if (Array.isArray(l)) V2.elim[k] = l.filter(x => /^[A-E]$/.test(x));
+  } catch (e) {}
+}
+function v2SalvarLocal() {
+  if (!V2.uid) return;
+  try { localStorage.setItem(V2_KEY + V2.uid, JSON.stringify({ notas: V2.notas, elim: V2.elim })); } catch (e) {}
+}
+function v2Limpar() { try { if (V2.uid) localStorage.removeItem(V2_KEY + V2.uid); } catch (e) {} }
+
+/* carrega favoritos e anotações do servidor uma vez por sessão */
+async function v2Carregar() {
+  if (!SB.sess || V2.carregadoPara === SB.sess.user.id) return;
+  const uid = SB.sess.user.id;
+  V2.carregadoPara = uid; v2Local(uid);
+  const [f, n] = await Promise.allSettled([sbAll('favoritos?select=questao_id'), sbAll('anotacoes?select=questao_id,texto,atualizado_em')]);
+  if (f.status === 'fulfilled') {
+    // estrela clicada antes de a lista chegar: vale o clique (o laço de v2FavSync confirma no servidor)
+    const serv = new Set(f.value.map(r => r.questao_id)), fav = new Set(serv);
+    for (const id of V2.favBusy) { if (V2.favServ.has(id)) serv.add(id); else serv.delete(id); if (V2.fav.has(id)) fav.add(id); else fav.delete(id); }
+    V2.favServ = serv; V2.fav = fav;
+  }
+  else if (v2Faltando(f.reason)) V2.sem.favoritos = true; else console.warn(f.reason);
+  if (n.status === 'fulfilled') {
+    for (const r of n.value) { const l = V2.notas[r.questao_id]; if (!l || !l.pend) V2.notas[r.questao_id] = { t: r.texto || '', ts: Date.parse(r.atualizado_em) || 0, pend: false }; }
+    for (const [k, l] of Object.entries(V2.notas)) if (!l.pend && !n.value.some(r => r.questao_id === k)) delete V2.notas[k];   // apagada em outro aparelho
+    v2SalvarLocal(); v2EnviarPendentes();
+  } else if (v2Faltando(n.reason)) { V2.sem.anotacoes = true; V2.sem.denuncias = true; }   // mesma migração (0005)
+  else console.warn(n.reason);
+  V2.pronto = true;
+  v2Atualizar();
+}
+/* redesenha as questões visíveis sem atrapalhar quem está digitando numa anotação */
+function v2Atualizar() {
+  if (ui.tab !== 'questoes') return;
+  const b = $('#qv2Barra'); if (b) b.outerHTML = v2Barra();
+  $$('#qList .qcard[id^="q-"]').forEach(c => { if (!c.contains(document.activeElement)) qRerenderCard(c.id.slice(2)); });
+}
+
+/* ---------- pedaços do cartão da questão (chamados por qCard) ---------- */
+function v2CardInicio(q, ans) {
+  if (!ans && !V2.t0.has(q.id)) V2.t0.set(q.id, Date.now());   // cronômetro começa quando a questão aparece
+}
+function v2Estrela(q) {
+  if (V2.sem.favoritos || !SB.sess) return '';
+  const on = V2.fav.has(q.id);
+  return `<button type="button" class="qv2-star${on ? ' on' : ''}" data-act="v2-fav" data-id="${esc(q.id)}" aria-pressed="${on}" aria-label="${on ? 'Remover dos favoritos' : 'Favoritar questão'}" title="${on ? 'Remover dos favoritos' : 'Favoritar'} (F)" aria-keyshortcuts="F">${V2_STAR(on)}</button>`;
+}
+/* alternativa com botão de riscar (não dá para pôr botão dentro de botão: usamos um invólucro) */
+function v2Alt(q, k, html, ans) {
+  if (q.tipo === 'CE' || ans) return html;
+  const on = (V2.elim[q.id] || []).includes(k);
+  return `<div class="qv2-alt${on ? ' is-elim' : ''}">${html}<button type="button" class="qv2-x" data-act="v2-elim" data-id="${esc(q.id)}" data-el="${k}" aria-pressed="${on}" aria-label="${on ? 'Desfazer eliminação da alternativa ' + k : 'Eliminar alternativa ' + k}" title="${on ? 'Desfazer eliminação' : 'Eliminar alternativa'} (Shift+${k})">${ICON.x}</button></div>`;
+}
+function v2Rodape(q) {
+  const n = V2.notas[q.id]; const tem = !!(n && n.t.trim()); const aberta = V2.notaAberta.has(q.id);
+  const den = V2.denunciadas.has(q.id);
+  return `<button type="button" class="btn btn-sm btn-ghost qv2-nbtn" data-act="v2-nota" data-id="${esc(q.id)}" aria-expanded="${aberta}" aria-controls="qn-${esc(q.id)}" aria-keyshortcuts="N">${ICON.note} Anotação${tem ? '<span class="qv2-dot" aria-label="(tem anotação)"></span>' : ''}</button>
+      ${V2.sem.denuncias || !SB.sess ? '' : `<button type="button" class="btn btn-sm btn-ghost" data-act="v2-reportar" data-id="${esc(q.id)}" ${den ? 'disabled' : ''}>${V2_FLAG} ${den ? 'Erro reportado' : 'Reportar erro'}</button>`}`;
+}
+function v2Nota(q) {
+  const n = V2.notas[q.id]; const id = esc(q.id);
+  const st = n && n.pend ? (V2.sem.anotacoes ? 'Salva só neste aparelho: o servidor ainda não guarda anotações.' : 'Salva neste aparelho; será enviada ao servidor.') : '';
+  return `<div class="qv2-nota" id="qn-${id}" ${V2.notaAberta.has(q.id) ? '' : 'hidden'}>
+      <label class="label" for="qnt-${id}">Minha anotação</label>
+      <textarea id="qnt-${id}" class="input qv2-nota-t" data-v2nota="${id}" maxlength="5000" rows="3" placeholder="Resumo, macete, onde errei… (salva sozinho)">${esc(n ? n.t : '')}</textarea>
+      <p class="qv2-nota-st" id="qns-${id}" role="status" aria-live="polite">${esc(st)}</p>
+    </div>`;
+}
+
+/* ---------- barra de preferências (acima da lista) ---------- */
+function v2Barra() {
+  if (SB.sess) { v2Local(SB.sess.user.id); if (V2.carregadoPara !== SB.sess.user.id) setTimeout(v2Carregar, 0); }
+  const s = V2.sem, falta = s.favoritos || s.anotacoes || s.denuncias;
+  return `<section class="card qv2-barra" id="qv2Barra" aria-label="Preferências de resolução">
+    <div class="qv2-fz" role="group" aria-label="Tamanho da letra das questões">
+      <button type="button" class="btn btn-sm" data-act="v2-fonte" data-d="-1" aria-label="Diminuir a letra" ${V2.prefs.fz <= -2 ? 'disabled' : ''}>A−</button>
+      <span class="qv2-fz-v" aria-live="polite">${Math.round(100 + V2.prefs.fz * 10)}%</span>
+      <button type="button" class="btn btn-sm" data-act="v2-fonte" data-d="1" aria-label="Aumentar a letra" ${V2.prefs.fz >= 4 ? 'disabled' : ''}>A+</button>
+    </div>
+    <button type="button" class="btn btn-sm" data-act="v2-foco" aria-pressed="${!!V2.prefs.foco}">${V2.prefs.foco ? 'Sair do modo foco' : 'Modo foco'}</button>
+    <button type="button" class="btn btn-sm btn-ghost" data-act="v2-ajuda" aria-keyshortcuts="?" aria-label="Atalhos de teclado">⌨ Atalhos <kbd>?</kbd></button>
+    ${falta ? `<p class="qv2-aviso muted">${[s.favoritos && 'favoritos', s.anotacoes && 'anotações sincronizadas', s.denuncias && 'reportar erro'].filter(Boolean).join(', ').replace(/^./, c => c.toUpperCase())}: disponível depois da atualização do servidor.</p>` : ''}
+  </section>`;
+}
+
+/* ---------- favoritos (atualização otimista; o servidor confirma) ---------- */
+function v2FavBotao(id) {
+  const b = document.querySelector(`[data-act="v2-fav"][data-id="${CSS.escape(id)}"]`);
+  if (!b) return;
+  const on = V2.fav.has(id);
+  b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+  b.setAttribute('aria-label', on ? 'Remover dos favoritos' : 'Favoritar questão');
+  b.title = (on ? 'Remover dos favoritos' : 'Favoritar') + ' (F)'; b.innerHTML = V2_STAR(on);
+}
+function v2Fav(id) {
+  if (V2.sem.favoritos || !SB.sess) return;
+  if (V2.fav.has(id)) V2.fav.delete(id); else V2.fav.add(id);
+  v2FavBotao(id);
+  v2FavSync(id);
+}
+async function v2FavSync(id) {
+  if (V2.favBusy.has(id)) return;   // o laço em andamento envia o estado mais novo
+  V2.favBusy.add(id);
+  const uid = SB.sess.user.id;
+  try {
+    while (V2.fav.has(id) !== V2.favServ.has(id)) {
+      if (V2.fav.has(id)) {
+        await sbRest('favoritos', { method: 'POST', body: { user_id: uid, questao_id: id }, prefer: 'resolution=ignore-duplicates,return=minimal' });
+        V2.favServ.add(id);
+      } else {
+        await sbRest(`favoritos?user_id=eq.${encodeURIComponent(uid)}&questao_id=eq.${encodeURIComponent(id)}`, { method: 'DELETE', prefer: 'return=minimal' });
+        V2.favServ.delete(id);
+      }
+    }
+  } catch (e) {
+    if (V2.favServ.has(id)) V2.fav.add(id); else V2.fav.delete(id);   // desfaz a mudança otimista
+    if (v2Faltando(e)) { V2.sem.favoritos = true; $$('.qv2-star').forEach(b => b.remove()); toast('Favoritos ainda não estão disponíveis neste servidor.', 'err'); v2Atualizar(); }
+    else { v2FavBotao(id); toast(/23503/.test(e.message || '') ? 'Esta questão ainda não foi enviada ao servidor. Tente de novo em instantes.' : 'Não foi possível salvar o favorito (sem conexão?). Tente de novo.', 'err'); }
+  } finally { V2.favBusy.delete(id); }
+}
+
+/* ---------- anotação pessoal (salva sozinha, com cópia local) ---------- */
+function v2NotaStatus(id, msg) { const el = document.getElementById('qns-' + id); if (el) el.textContent = msg; }
+function v2NotaDigitada(id, texto) {
+  V2.notas[id] = { t: texto.slice(0, 5000), ts: Date.now(), pend: true };
+  v2SalvarLocal();
+  v2NotaStatus(id, 'Salvando…');
+  debounce('v2n:' + id, () => v2NotaEnviar(id), 800);
+}
+async function v2NotaEnviar(id) {
+  const n = V2.notas[id]; if (!n || !n.pend) return;
+  if (V2.sem.anotacoes || !SB.sess) { v2NotaStatus(id, 'Salva só neste aparelho: o servidor ainda não guarda anotações.'); return; }
+  const t = n.t, uid = SB.sess.user.id;
+  try {
+    if (t.trim()) await sbRest('anotacoes?on_conflict=user_id,questao_id', { method: 'POST', body: { user_id: uid, questao_id: id, texto: t }, prefer: 'resolution=merge-duplicates,return=minimal' });
+    else await sbRest(`anotacoes?user_id=eq.${encodeURIComponent(uid)}&questao_id=eq.${encodeURIComponent(id)}`, { method: 'DELETE', prefer: 'return=minimal' });
+    const cur = V2.notas[id];
+    if (cur && cur.t === t) { cur.pend = false; if (!t.trim()) delete V2.notas[id]; v2SalvarLocal(); v2NotaStatus(id, 'Anotação salva.'); }
+  } catch (e) {
+    if (v2Faltando(e)) { V2.sem.anotacoes = true; V2.sem.denuncias = true; v2NotaStatus(id, 'Salva só neste aparelho: o servidor ainda não guarda anotações.'); }
+    else v2NotaStatus(id, 'Salva neste aparelho; será enviada ao servidor quando a conexão voltar.');
+  }
+}
+function v2EnviarPendentes() { for (const [k, n] of Object.entries(V2.notas)) if (n.pend) v2NotaEnviar(k); }
+window.addEventListener('online', () => { if (SB.sess && V2.carregadoPara) v2EnviarPendentes(); });
+function v2NotaAbrir(id, focar) {
+  V2.notaAberta.add(id);
+  const box = document.getElementById('qn-' + id); const btn = document.querySelector(`[data-act="v2-nota"][data-id="${CSS.escape(id)}"]`);
+  if (box) box.hidden = false; if (btn) btn.setAttribute('aria-expanded', 'true');
+  if (focar) { const t = document.getElementById('qnt-' + id); if (t) t.focus(); }
+}
+function v2NotaAlternar(id) {
+  if (V2.notaAberta.has(id)) {
+    V2.notaAberta.delete(id);
+    const box = document.getElementById('qn-' + id); if (box) box.hidden = true;
+    const btn = document.querySelector(`[data-act="v2-nota"][data-id="${CSS.escape(id)}"]`); if (btn) btn.setAttribute('aria-expanded', 'false');
+  } else v2NotaAbrir(id, true);
+}
+
+/* ---------- riscar alternativas (só neste aparelho) ---------- */
+function v2Elim(id, k) {
+  const q = qFind(id); if (!q || q.tipo === 'CE' || !(q.alts && q.alts[k]) || qShown(q)) return;
+  const l = new Set(V2.elim[id] || []);
+  if (l.has(k)) l.delete(k); else l.add(k);
+  if (l.size) V2.elim[id] = [...l].sort(); else delete V2.elim[id];
+  v2SalvarLocal();
+  qRerenderCard(id);
+}
+
+/* ---------- tempo por questão ----------
+   Conta desde que a questão apareceu ou desde a última resposta dada (o que for mais
+   recente): numa página com várias questões, resolvidas em sequência, isso mede
+   cada uma em vez de somar o tempo das anteriores. Teto de 3 h. */
+function v2MarcarTempo(id) {
+  const agora = Date.now(); const t0 = V2.t0.get(id);
+  if (t0) V2.tempo.set(id, Math.min(10800000, Math.max(0, agora - Math.max(t0, V2.ultimaAcao))));
+  V2.t0.delete(id); V2.ultimaAcao = agora;
+}
+function v2TempoParam(id) {
+  const ms = V2.tempo.get(id); V2.tempo.delete(id);
+  return Number.isFinite(ms) ? { p_tempo_ms: Math.round(ms) } : {};
+}
+
+/* ---------- diálogos acessíveis (foco preso, Esc fecha, foco volta) ---------- */
+function v2Dialogo(html, aoAbrir) {
+  const root = $('#dialog-root'); const antes = document.activeElement;
+  root.innerHTML = `<div class="overlay" data-v2dlg="bg">${html}</div>`;
+  const dlg = root.querySelector('[role=dialog]');
+  const focaveis = () => $$('button:not([disabled]),select,textarea,input,[href]', dlg).filter(x => !x.hidden);
+  const fechar = () => { root.innerHTML = ''; document.removeEventListener('keydown', tecla, true); if (antes && antes.isConnected) antes.focus({ preventScroll: true }); };
+  const tecla = e => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fechar(); return; }
+    if (e.key === 'Tab') {
+      const f = focaveis(); if (!f.length) return;
+      const i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+      else if (i < 0) { e.preventDefault(); f[0].focus(); }
+    }
+  };
+  document.addEventListener('keydown', tecla, true);
+  root.querySelector('[data-v2dlg=bg]').addEventListener('click', e => { if (e.target.dataset.v2dlg === 'bg') fechar(); });
+  $$('[data-v2dlg=fechar]', dlg).forEach(b => b.addEventListener('click', fechar));
+  if (aoAbrir) aoAbrir(dlg, fechar);
+  const f = dlg.querySelector('[autofocus]') || focaveis()[0]; if (f) f.focus();
+  return fechar;
+}
+const V2_ATALHOS = [['A – E', 'Escolher a alternativa'], ['C / E', 'Certo / Errado (itens Cebraspe)'], ['Shift + A – E', 'Riscar / desfazer alternativa'], ['Enter', 'Responder'], ['← / →', 'Questão anterior / próxima'], ['F', 'Favoritar'], ['N', 'Abrir a anotação'], ['?', 'Mostrar esta ajuda'], ['Esc', 'Fechar diálogo / sair do modo foco']];
+function v2Ajuda() {
+  v2Dialogo(`<div class="dialog qv2-dlg" role="dialog" aria-modal="true" aria-labelledby="v2AjT">
+    <h2 id="v2AjT">Atalhos de teclado</h2>
+    <p>Valem para a questão destacada na lista (a que você clicou por último). Não funcionam enquanto você digita.</p>
+    <table class="qv2-atalhos"><tbody>${V2_ATALHOS.map(([k, d]) => `<tr><th scope="row"><kbd>${esc(k)}</kbd></th><td>${esc(d)}</td></tr>`).join('')}</tbody></table>
+    <div class="actions"><button type="button" class="btn btn-primary" data-v2dlg="fechar" autofocus>Fechar</button></div>
+  </div>`);
+}
+
+/* ---------- Reportar erro ---------- */
+function v2Reportar(id) {
+  const q = qFind(id); if (!q || V2.sem.denuncias) return;
+  v2Dialogo(`<form class="dialog qv2-dlg" role="dialog" aria-modal="true" aria-labelledby="v2RpT" aria-describedby="v2RpD" novalidate>
+    <h2 id="v2RpT">Reportar erro na questão</h2>
+    <p id="v2RpD">${esc(q.banca)}${q.ano ? ' · ' + esc(q.ano) : ''} · questão ${esc(q.num)}. A moderação vai analisar.</p>
+    <label class="label" for="v2RpM">Motivo</label>
+    <select id="v2RpM" class="input" required autofocus>${V2_MOTIVOS.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select>
+    <label class="label" for="v2RpX">Detalhes <span class="muted">(opcional; obrigatório em “Outro problema”)</span></label>
+    <textarea id="v2RpX" class="input" rows="4" maxlength="1000" placeholder="Ex.: o gabarito definitivo da banca é a letra A."></textarea>
+    <p class="qv2-cont muted" id="v2RpC" aria-live="polite">0/1000</p>
+    <p class="msg msg-err" id="v2RpE" role="alert" hidden></p>
+    <div class="actions"><button type="button" class="btn" data-v2dlg="fechar">Cancelar</button><button type="submit" class="btn btn-primary" id="v2RpOk">Enviar</button></div>
+  </form>`, (dlg, fechar) => {
+    const x = dlg.querySelector('#v2RpX'), m = dlg.querySelector('#v2RpM'), er = dlg.querySelector('#v2RpE'), ok = dlg.querySelector('#v2RpOk');
+    const erro = msg => { er.textContent = msg; er.hidden = false; };
+    x.addEventListener('input', () => { dlg.querySelector('#v2RpC').textContent = x.value.length + '/1000'; });
+    dlg.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (ok.disabled) return;
+      const det = x.value.trim();
+      if (m.value === 'outro' && !det) { erro('Descreva o problema no campo de detalhes.'); x.focus(); return; }
+      ok.disabled = true; ok.textContent = 'Enviando…'; er.hidden = true;
+      try {
+        await sbRest('rpc/denunciar', { method: 'POST', body: { p_questao: id, p_motivo: m.value, p_detalhe: det } });
+        V2.denunciadas.add(id); fechar(); qRerenderCard(id);
+        toast('Obrigado! Seu relato foi enviado para a moderação.', 'ok');
+        return;
+      } catch (err) {
+        const s = String(err.message || '');
+        if (/ja_denunciada|23505/.test(s)) { V2.denunciadas.add(id); erro('Você já reportou esta questão e o relato ainda está em análise. Aguarde a resposta da moderação.'); }
+        else if (/limite_diario/.test(s)) erro('Você atingiu o limite de 20 relatos por dia. Tente de novo amanhã.');
+        else if (rpcFaltando(err)) { V2.sem.denuncias = true; erro('O envio de relatos ainda não está disponível: o servidor precisa ser atualizado. Tente mais tarde.'); }
+        else if (/P0002|23503/.test(s)) erro('Esta questão ainda não está no servidor (questões suas são enviadas na sincronização). Tente de novo em instantes.');
+        else if (!err.status) erro('Sem conexão com o servidor. Verifique a internet e tente de novo.');
+        else erro('Não foi possível enviar agora. Tente de novo em instantes.');
+      }
+      ok.disabled = false; ok.textContent = 'Enviar';
+      if (V2.sem.denuncias || V2.denunciadas.has(id)) { ok.hidden = true; v2Atualizar(); }
+    });
+  });
+}
+
+/* ---------- questão atual e atalhos de teclado ---------- */
+function v2Cards() { return $$('#qList .qcard[id^="q-"]'); }
+function v2CardAtual() {
+  const a = document.activeElement && document.activeElement.closest && document.activeElement.closest('#qList .qcard[id^="q-"]');
+  if (a) return a;
+  const c = V2.cur && document.getElementById('q-' + V2.cur);
+  return c && c.closest('#qList') ? c : v2Cards()[0] || null;
+}
+function v2Marcar(id) {
+  V2.cur = id;
+  v2Cards().forEach(c => c.classList.toggle('is-cur', c.id === 'q-' + id));
+}
+function v2Focar(card) {
+  if (!card) return;
+  v2Marcar(card.id.slice(2));
+  card.focus({ preventScroll: true });
+  card.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+function v2Navegar(d) {
+  const cs = v2Cards(); const cur = v2CardAtual(); if (!cs.length) return;
+  const i = cs.indexOf(cur) + d;
+  if (i >= 0 && i < cs.length) { v2Focar(cs[i]); return; }
+  const pg = $$('[data-act="q-page"]').find(b => !b.disabled && +b.dataset.p === ui.qpage + d);   // vira a página
+  if (!pg) return;
+  pg.click();
+  const n = v2Cards(); v2Focar(d > 0 ? n[0] : n[n.length - 1]);
+}
+document.addEventListener('focusin', e => { const c = e.target.closest && e.target.closest('#qList .qcard[id^="q-"]'); if (c && V2.cur !== c.id.slice(2)) v2Marcar(c.id.slice(2)); });
+document.addEventListener('pointerdown', e => { const c = e.target.closest && e.target.closest('#qList .qcard[id^="q-"]'); if (c) v2Marcar(c.id.slice(2)); });
+document.addEventListener('contextmenu', e => {   // botão direito / toque longo risca a alternativa
+  const b = e.target.closest && e.target.closest('.qv2-alt [data-act="q-pick"]');
+  if (!b || b.disabled) return;
+  e.preventDefault(); v2Elim(b.dataset.id, b.dataset.l);
+});
+document.addEventListener('keydown', e => {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || ui.tab !== 'questoes') return;
+  const t = e.target;
+  if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;   // digitando: atalhos desligados
+  if ($('#dialog-root').children.length || ui.drawer || document.getElementById('auth')) return;
+  if (e.key === 'Escape' && V2.prefs.foco) { e.preventDefault(); V2.prefs.foco = false; v2AplicarPrefs(); v2Atualizar(); return; }
+  if (e.key === '?') { e.preventDefault(); v2Ajuda(); return; }
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); v2Navegar(e.key === 'ArrowRight' ? 1 : -1); return; }
+  const card = v2CardAtual(); if (!card) return;
+  const id = card.id.slice(2); const q = qFind(id); if (!q) return;
+  const k = e.key.length === 1 ? e.key.toUpperCase() : e.key;
+  if (k === 'Enter') {
+    if (t && t.closest && t.closest('button,a') && !t.matches('[data-act="q-pick"]')) return;   // Enter num botão faz o que o botão faz
+    if (!ui.qsel[id] || qShown(q)) return;
+    e.preventDefault(); v2Marcar(id); qAnswer(id);
+    const c = document.getElementById('q-' + id); if (c) c.focus({ preventScroll: true });
+    return;
+  }
+  if (k === 'F') { e.preventDefault(); v2Fav(id); return; }
+  if (k === 'N') { e.preventDefault(); v2NotaAbrir(id, true); return; }
+  if (/^[A-E]$/.test(k)) {
+    const ok = q.tipo === 'CE' ? (k === 'C' || k === 'E') : !!(q.alts && q.alts[k]);
+    if (!ok || qShown(q)) return;
+    e.preventDefault();
+    if (e.shiftKey) { v2Elim(id, k); } else { ui.qsel[id] = k; qRerenderCard(id); }
+    const c = document.getElementById('q-' + id); if (c) { v2Marcar(id); c.focus({ preventScroll: true }); }
+  }
+});
+function v2Click(act, el) {
+  switch (act) {
+    case 'v2-fav': v2Fav(el.dataset.id); break;
+    case 'v2-nota': v2NotaAlternar(el.dataset.id); break;
+    case 'v2-elim': v2Elim(el.dataset.id, el.dataset.el); { const b = document.querySelector(`[data-act="v2-elim"][data-id="${CSS.escape(el.dataset.id)}"][data-el="${el.dataset.el}"]`); if (b) b.focus({ preventScroll: true }); } break;
+    case 'v2-reportar': v2Reportar(el.dataset.id); break;
+    case 'v2-ajuda': v2Ajuda(); break;
+    case 'v2-fonte': V2.prefs.fz = Math.max(-2, Math.min(4, V2.prefs.fz + (+el.dataset.d || 0))); v2AplicarPrefs(); v2Atualizar(); { const b = document.querySelector(`[data-act="v2-fonte"][data-d="${el.dataset.d}"]`); if (b && !b.disabled) b.focus({ preventScroll: true }); } break;
+    case 'v2-foco': V2.prefs.foco = !V2.prefs.foco; v2AplicarPrefs(); v2Atualizar(); { const b = $('[data-act="v2-foco"]'); if (b) b.focus({ preventScroll: true }); } break;
+  }
+}
+/* ==== fim resolução v2 ==== */
 
 function qImportSave() {
   const p = parseQuestions(ui.qimp.text);
@@ -2814,11 +3509,13 @@ function showAuth(msg, kind) {
     <p class="muted">${m === 'nova' ? 'Escolha a nova senha da sua conta.' : m === 'esqueci' ? 'Enviaremos um link para você criar uma nova senha.' : 'Seu progresso fica salvo na sua conta e aparece em qualquer dispositivo.'}</p>
     ${m !== 'nova' ? `<label class="label" for="authEmail">E-mail</label><input class="input" id="authEmail" type="email" autocomplete="email" required value="${esc(AUTH.email || '')}">` : ''}
     ${m !== 'esqueci' ? `<label class="label" for="authPass">${m === 'entrar' ? 'Senha' : 'Senha (mínimo 6 caracteres)'}</label><input class="input" id="authPass" type="password" autocomplete="${m === 'entrar' ? 'current-password' : 'new-password'}" minlength="6" required>` : ''}
+    ${m === 'criar' ? contaCheckboxTermos() /* conta/LGPD (Sprint 2) */ : ''}
     <p class="auth-msg ${AUTH.kind}" role="alert">${esc(AUTH.msg)}</p>
     <button class="btn btn-primary" type="submit" ${AUTH.busy ? 'disabled' : ''}>${AUTH.busy ? 'Aguarde…' : { entrar: 'Entrar', criar: 'Criar conta', esqueci: 'Enviar link', nova: 'Salvar nova senha' }[m]}</button>
     <div class="auth-links">
       ${m === 'entrar' ? `<button type="button" class="linkbtn" data-auth="criar">Criar conta</button><button type="button" class="linkbtn" data-auth="esqueci">Esqueci a senha</button>` : m === 'nova' ? '' : `<button type="button" class="linkbtn" data-auth="entrar">Já tenho conta: entrar</button>`}
     </div>
+    ${contaLinksLegais('auth-legal') /* conta/LGPD (Sprint 2) */}
   </form>`;
   el.querySelector('form').addEventListener('submit', authSubmit);
   el.querySelectorAll('[data-auth]').forEach(b => b.addEventListener('click', () => { const em = document.getElementById('authEmail'); if (em) AUTH.email = em.value; AUTH.mode = b.dataset.auth; AUTH.msg = ''; showAuth(); }));
@@ -2833,6 +3530,10 @@ async function authSubmit(e) {
   AUTH.email = email;
   if (em && !/^\S+@\S+\.\S+$/.test(email)) return showAuth('Digite um e-mail válido.', 'err');
   if (pw && pass.length < 6) return showAuth('A senha precisa ter pelo menos 6 caracteres.', 'err');
+  if (AUTH.mode === 'criar') {   /* conta/LGPD (Sprint 2): aceite obrigatório no cadastro */
+    const t = document.getElementById('authTermos'); AUTH.termos = !!(t && t.checked);
+    if (!AUTH.termos) return showAuth('Para criar a conta, aceite os Termos de uso e a Política de privacidade.', 'err');
+  }
   AUTH.busy = true; showAuth('', '');
   try {
     if (AUTH.mode === 'entrar') {
@@ -2840,6 +3541,7 @@ async function authSubmit(e) {
       AUTH.busy = false; hideAuth(); startSession();
     } else if (AUTH.mode === 'criar') {
       const j = await sbAuth('signup', { email, password: pass });
+      contaMarcarAceitePendente(email);   // conta/LGPD (Sprint 2): grava no perfil assim que houver sessão
       AUTH.busy = false;
       if (j.access_token) { sbSetSess(sessFrom(j)); hideAuth(); startSession(); toast('Conta criada.', 'ok'); }
       else { AUTH.mode = 'entrar'; showAuth('Conta criada. Abra o e-mail de confirmação que o Supabase enviou e depois entre aqui.', 'ok'); }
@@ -2874,7 +3576,7 @@ function syncLabel() {
 }
 function setSync(st) { SYNC.status = st; const el = document.getElementById('syncState'); if (el) { el.textContent = syncLabel(); el.dataset.st = st; } }
 function estadoDe(s) { return { profile: s.profile, theme: s.theme, activeId: s.activeId, editais: s.editais }; }
-function knownIds() { return qbState === 'ok' ? new Set([...QB.q.map(q => q.id), ...S.qb.custom.map(q => q.id)]) : null; }
+function knownIds() { return qbState === 'ok' && !QBS.on ? new Set([...QB.q.map(q => q.id), ...S.qb.custom.map(q => q.id)]) : null; }   // busca no servidor (Sprint 2): só parte das questões está na memória, então nenhuma resposta fica de fora
 function snapshotOf(s) {
   const m = new Map(), ok = knownIds();
   m.set('estado', canon(estadoDe(s)));
@@ -2892,6 +3594,7 @@ async function startSession() {
   if (dono && dono !== uid) { S = blank(); saveLocal(); }
   try { localStorage.setItem(DONO_KEY, uid); } catch (e) {}
   render();
+  contaVerificarTermos();   // conta/LGPD (Sprint 2): não bloqueia o carregamento
   setSync('connecting');
   await loadBank();
   await syncPull(true);
@@ -2978,6 +3681,7 @@ async function syncPush() {
     await sbRest('estado_usuario?on_conflict=user_id', { ...ups, body: { user_id: uid, dados: JSON.parse(cur.get('estado')), atualizado_em: S.updatedAt || 0 } });
     for (const id of fora) { const k = 'a:' + id; if (old.has(k)) cur.set(k, old.get(k)); else cur.delete(k); }  // ficam como o servidor confirmou (old é o mesmo mapa que qRegistrar atualiza)
     SYNC.pushed = cur;
+    qbsDepoisDoPush(upC.length + delC.length > 0, upA.length > 0);   /* busca no servidor (Sprint 2) */
     setSync('ok');
   } catch (e) {
     console.warn(e);
@@ -2996,8 +3700,224 @@ async function logout() {
   try { await fetch(SB_URL + '/auth/v1/logout', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB.sess.access_token } }); } catch (e) {}
   sbSetSess(null);
   try { localStorage.removeItem(KEY); localStorage.removeItem(DONO_KEY); } catch (e) {}
+  v2Limpar();   /* resolução v2: anotações locais saem junto com a conta */
   location.hash = ''; location.reload();
 }
+
+/* ==== conta/LGPD (Sprint 2) ==== */
+/* Aceite dos termos, "Minha conta", exportação dos dados e exclusão da conta.
+   Funciona também com banco antigo (sem a migração 0006): nada é bloqueado. */
+const TERMOS_VERSAO = '2026-12-18-rascunho';
+const TERMOS_PEND_KEY = 'estudosConcurso.termosPendentes';
+const CONTA = { perfil: null, prevFocus: null, onKey: null, ocupado: false };
+const PAPEL_ROTULO = { admin: 'Administrador', editor: 'Editor', professor: 'Professor', moderador: 'Moderador', suporte: 'Suporte', estudante: 'Estudante' };
+const contaLinksLegais = cls => `<p class="${cls}"><a href="termos.html" target="_blank" rel="noopener">Termos de uso</a> · <a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a></p>`;
+function contaCheckboxTermos() {
+  return `<label class="auth-check" for="authTermos"><input type="checkbox" id="authTermos" required ${AUTH.termos ? 'checked' : ''}>
+    <span>Li e aceito os <a href="termos.html" target="_blank" rel="noopener">Termos de uso</a> e a <a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade</a><span class="sr-only"> (abrem em nova aba)</span></span></label>`;
+}
+/* aceite feito no cadastro: fica guardado até existir sessão (o e-mail pode precisar de confirmação) */
+function contaMarcarAceitePendente(email) {
+  try { localStorage.setItem(TERMOS_PEND_KEY, JSON.stringify({ versao: TERMOS_VERSAO, email: String(email || '').toLowerCase(), em: new Date().toISOString() })); } catch (e) {}
+}
+function contaAceitePendente() {
+  try {
+    const p = JSON.parse(localStorage.getItem(TERMOS_PEND_KEY) || 'null');
+    return !!(p && p.versao === TERMOS_VERSAO && SB.sess && p.email === String(SB.sess.user.email || '').toLowerCase());
+  } catch (e) { return false; }
+}
+function contaLimparPendente() { try { localStorage.removeItem(TERMOS_PEND_KEY); } catch (e) {} }
+/* mensagem legível de um erro do PostgREST ("http 400 {...message...}") */
+function contaErroMsg(e) {
+  const m = String((e && e.message) || '');
+  try { const j = JSON.parse(m.slice(m.indexOf('{'))); if (j && j.message) return j.message; } catch (_) {}
+  return /^http \d/.test(m) || !m ? 'Não foi possível concluir agora. Tente de novo em instantes.' : m;
+}
+/* perfil (papel e termos). null = não deu para saber (banco antigo ou sem conexão) */
+async function contaCarregarPerfil() {
+  if (!SB.sess) return null;
+  for (const cols of ['papel,versao_termos,aceitou_termos_em', 'papel']) {
+    try {
+      const r = await sbRest('perfis?select=' + cols + '&user_id=eq.' + SB.sess.user.id);
+      return { ...((r && r[0]) || {}), temTermos: cols !== 'papel' };
+    } catch (e) { if (!e.status || e.status >= 500) return null; }   // 4xx: tenta sem as colunas novas
+  }
+  return null;
+}
+async function contaAceitar() {
+  try {
+    const r = await sbRest('rpc/aceitar_termos', { method: 'POST', body: { p_versao: TERMOS_VERSAO } });
+    CONTA.perfil = { ...(CONTA.perfil || {}), ...(r || {}), versao_termos: TERMOS_VERSAO };
+    contaLimparPendente();
+    return true;
+  } catch (e) {
+    if (rpcFaltando(e)) { contaLimparPendente(); return true; }   // banco sem a migração 0006: não bloqueia
+    console.warn(e); return false;
+  }
+}
+async function contaVerificarTermos() {
+  const p = await contaCarregarPerfil();
+  if (!SB.sess) return;
+  CONTA.perfil = p;
+  if (!p || !p.temTermos || p.versao_termos === TERMOS_VERSAO) return;
+  if (contaAceitePendente()) { await contaAceitar(); return; }
+  contaModalTermos(!!p.versao_termos);
+}
+
+/* ---------- diálogo genérico (foco preso, Esc fecha quando permitido) ---------- */
+function contaDialogo(html, { fechavel = true, foco } = {}) {
+  const root = $('#dialog-root');
+  if (!root.children.length || !CONTA.onKey) CONTA.prevFocus = document.activeElement;
+  if (CONTA.onKey) document.removeEventListener('keydown', CONTA.onKey, true);
+  root.innerHTML = `<div class="overlay" data-conta-bg="1">${html}</div>`;
+  CONTA.onKey = e => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (fechavel && !CONTA.ocupado) contaFechar(); }
+    if (e.key === 'Tab') {
+      const f = $$('button:not([disabled]), input:not([disabled]), a[href]', root);
+      if (!f.length) return;
+      const i = f.indexOf(document.activeElement);
+      e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+    }
+  };
+  document.addEventListener('keydown', CONTA.onKey, true);
+  if (fechavel) root.querySelector('[data-conta-bg]').addEventListener('click', e => { if (e.target.dataset.contaBg && !CONTA.ocupado) contaFechar(); });
+  const alvo = (foco && root.querySelector(foco)) || root.querySelector('h2');
+  if (alvo) { if (alvo.tagName === 'H2') alvo.tabIndex = -1; alvo.focus(); }
+}
+function contaFechar() {
+  if (CONTA.onKey) document.removeEventListener('keydown', CONTA.onKey, true);
+  CONTA.onKey = null; CONTA.ocupado = false;
+  $('#dialog-root').innerHTML = '';
+  const p = CONTA.prevFocus; CONTA.prevFocus = null;
+  if (p && p.isConnected) try { p.focus({ preventScroll: true }); } catch (e) {}
+}
+function contaMsg(txt, kind = '') { const m = $('#contaMsg'); if (m) { m.textContent = txt; m.className = 'conta-msg ' + kind; } }
+
+/* ---------- aceite para quem já tinha conta (ou quando a versão muda) ---------- */
+function contaModalTermos(atualizacao) {
+  contaDialogo(`<div class="dialog conta-dlg" role="dialog" aria-modal="true" aria-labelledby="contaT" aria-describedby="contaD" data-conta="termos">
+    <h2 id="contaT">${atualizacao ? 'Atualizamos os termos' : 'Termos de uso e privacidade'}</h2>
+    <p id="contaD">${atualizacao ? 'Os Termos de uso e a Política de privacidade mudaram.' : 'Para continuar usando sua conta, precisamos do seu aceite.'} Leia os documentos (abrem em nova aba) e confirme para continuar.</p>
+    ${contaLinksLegais('conta-links')}
+    <p class="muted" style="font-size:13px">Versão: ${esc(TERMOS_VERSAO)}</p>
+    <p class="conta-msg" id="contaMsg" role="alert"></p>
+    <div class="actions"><button class="btn" data-act="conta-termos-sair">Sair da conta</button><button class="btn btn-primary" data-act="conta-termos-aceitar">Li e aceito</button></div>
+  </div>`, { fechavel: false, foco: '[data-act="conta-termos-aceitar"]' });
+}
+
+/* ---------- Minha conta ---------- */
+async function contaAbrir() {
+  if (!SB.sess) return;
+  contaDialogo(`<div class="dialog conta-dlg" role="dialog" aria-modal="true" aria-labelledby="contaT"><h2 id="contaT">Minha conta</h2><p class="muted" role="status">Carregando…</p></div>`);
+  const p = await contaCarregarPerfil();
+  if (p) CONTA.perfil = p;
+  if (!$('#dialog-root [aria-labelledby="contaT"]')) return;   // fechado enquanto carregava
+  contaRenderPainel();
+}
+function contaRenderPainel() {
+  const p = CONTA.perfil || {};
+  const termos = p.versao_termos
+    ? `${esc(p.versao_termos)}${p.aceitou_termos_em ? ' — aceitos em ' + esc(new Date(p.aceitou_termos_em).toLocaleString('pt-BR')) : ''}`
+    : (p.temTermos ? 'Ainda não registrado' : 'Indisponível neste servidor');
+  contaDialogo(`<div class="dialog conta-dlg" role="dialog" aria-modal="true" aria-labelledby="contaT" data-conta="painel">
+    <h2 id="contaT">Minha conta</h2>
+    <dl class="conta-info">
+      <dt>E-mail</dt><dd id="contaEmail">${esc(SB.sess.user.email || '')}</dd>
+      <dt>Papel</dt><dd id="contaPapel">${esc(PAPEL_ROTULO[p.papel] || p.papel || '—')}</dd>
+      <dt>Termos aceitos</dt><dd id="contaTermos">${termos}</dd>
+    </dl>
+    ${contaLinksLegais('conta-links')}
+    <h3>Seus dados</h3>
+    <p>Baixe um arquivo (JSON) com tudo o que está ligado à sua conta no servidor: perfil, progresso, respostas, histórico, questões próprias, favoritos e anotações.</p>
+    <button class="btn" data-act="conta-baixar">${ICON.download} Baixar meus dados</button>
+    <h3>Excluir conta</h3>
+    <p>Apaga sua conta e todos os seus dados do servidor. Não pode ser desfeito.</p>
+    <button class="btn btn-danger" data-act="conta-excluir">${ICON.trash} Excluir minha conta</button>
+    <p class="conta-msg" id="contaMsg" role="status" aria-live="polite"></p>
+    <div class="actions"><button class="btn" data-act="conta-fechar">Fechar</button></div>
+  </div>`, { foco: '[data-act="conta-fechar"]' });
+}
+async function contaBaixarDados() {
+  if (CONTA.ocupado) return;
+  CONTA.ocupado = true; contaMsg('Gerando o arquivo…');
+  try {
+    if (SYNC.pushed && SYNC.status !== 'ok') await syncPush();   // envia o que falta antes de exportar
+    const dados = await sbRest('rpc/exportar_meus_dados', { method: 'POST', body: {} });
+    const url = URL.createObjectURL(new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = 'meus-dados-estudos-' + today() + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    contaMsg('Arquivo baixado: ' + a.download, 'ok');
+  } catch (e) {
+    if (rpcFaltando(e)) contaMsg('A exportação completa ainda não está disponível neste servidor. Use “Exportar backup” no menu para baixar o progresso salvo neste navegador.', 'err');
+    else { console.warn(e); contaMsg(contaErroMsg(e), 'err'); }
+  } finally { CONTA.ocupado = false; }
+}
+function contaExcluirDlg() {
+  contaDialogo(`<div class="dialog conta-dlg" role="dialog" aria-modal="true" aria-labelledby="contaT" aria-describedby="contaD" data-conta="excluir">
+    <h2 id="contaT">Excluir minha conta</h2>
+    <div id="contaD"><p>Isto apaga <b>definitivamente</b>, do servidor:</p>
+    <ul><li>sua conta e o e-mail de acesso;</li><li>seu progresso, editais, respostas e histórico de tentativas;</li><li>as questões que você adicionou, favoritos, anotações e denúncias.</li></ul>
+    <p style="margin-top:8px">Não é possível desfazer. Se quiser guardar uma cópia, baixe seus dados antes. Fica apenas um registro anônimo de que uma conta foi excluída (sem e-mail nem identificador).</p></div>
+    <label class="label" for="contaConf" style="display:block;margin-top:12px">Para confirmar, digite <b>EXCLUIR</b></label>
+    <input class="input" id="contaConf" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <p class="conta-msg" id="contaMsg" role="alert"></p>
+    <div class="actions"><button class="btn" data-act="conta-voltar">Voltar</button><button class="btn btn-danger" data-act="conta-excluir-ok" disabled>Excluir definitivamente</button></div>
+  </div>`, { foco: '#contaConf' });
+  const inp = $('#contaConf'), ok = $('[data-act="conta-excluir-ok"]');
+  inp.addEventListener('input', () => { ok.disabled = inp.value.trim() !== 'EXCLUIR'; });
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !ok.disabled) { e.preventDefault(); contaExcluir(); } });
+}
+async function contaExcluir() {
+  const inp = $('#contaConf');
+  if (CONTA.ocupado || !inp || inp.value.trim() !== 'EXCLUIR') return;
+  CONTA.ocupado = true; contaMsg('Excluindo…');
+  $$('#dialog-root button, #dialog-root input').forEach(b => { b.disabled = true; });
+  try {
+    await sbRest('rpc/excluir_minha_conta', { method: 'POST', body: { p_confirmacao: 'EXCLUIR' } });
+  } catch (e) {
+    CONTA.ocupado = false;
+    $$('#dialog-root button, #dialog-root input').forEach(b => { b.disabled = false; });
+    const okb = $('[data-act="conta-excluir-ok"]'); if (okb) okb.disabled = inp.value.trim() !== 'EXCLUIR';
+    if (rpcFaltando(e)) contaMsg('A exclusão pelo site ainda não está disponível neste servidor. Peça a exclusão pelo contato indicado na Política de privacidade.', 'err');
+    else contaMsg(contaErroMsg(e), 'err');   // ex.: "Você é o único administrador…"
+    return;
+  }
+  // conta apagada no servidor: limpa tudo deste navegador e volta para a tela de entrada
+  clearTimeout(SYNC.timer); SYNC.pushed = null; setSync('off');
+  contaFechar();
+  sbSetSess(null);
+  CONTA.perfil = null;
+  S = blank();
+  try { Object.keys(localStorage).filter(k => k.startsWith('estudosConcurso')).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  render();
+  AUTH.mode = 'entrar'; AUTH.email = '';
+  showAuth('Sua conta e seus dados foram excluídos.', 'ok');
+}
+document.addEventListener('click', async e => {
+  const el = e.target.closest('[data-act^="conta-"]');
+  if (!el || el.disabled) return;
+  switch (el.dataset.act) {
+    case 'conta-abrir': contaAbrir(); break;
+    case 'conta-fechar': contaFechar(); break;
+    case 'conta-baixar': contaBaixarDados(); break;
+    case 'conta-excluir': contaExcluirDlg(); break;
+    case 'conta-voltar': contaRenderPainel(); break;
+    case 'conta-excluir-ok': contaExcluir(); break;
+    case 'conta-termos-aceitar': {
+      if (CONTA.ocupado) break;
+      CONTA.ocupado = true; el.disabled = true; contaMsg('Salvando…');
+      const ok = await contaAceitar();
+      CONTA.ocupado = false; el.disabled = false;
+      if (ok) { contaFechar(); toast('Obrigado! Aceite registrado.', 'ok'); }
+      else contaMsg('Não foi possível registrar o aceite agora. Verifique a conexão e tente de novo.', 'err');
+      break;
+    }
+    case 'conta-termos-sair': contaFechar(); logout(); break;
+  }
+});
+/* ==== fim conta/LGPD ==== */
 
 /* =========================================================
    Eventos (delegação)
@@ -3006,6 +3926,7 @@ document.addEventListener('click', async e => {
   const el = e.target.closest('[data-act]');
   if (!el || el.disabled) return;
   const act = el.dataset.act;
+  if (act.startsWith('v2-')) { v2Click(act, el); return; }   /* resolução v2 */
   const ed = active();
   switch (act) {
     case 'tab': if (el.dataset.tab === 'registrar' && ui.tab === 'disciplinas') ui.reg.d = ui.disc; go(el.dataset.tab); break;
@@ -3035,6 +3956,7 @@ document.addEventListener('click', async e => {
     }
     case 'q-pick': { const id = el.dataset.id; ui.qsel[id] = el.dataset.l; qRerenderCard(id); const b = document.querySelector('#q-' + CSS.escape(id) + ' [data-l="' + el.dataset.l + '"]'); if (b) b.focus({ preventScroll: true }); break; }
     case 'q-answer': qAnswer(el.dataset.id); break;
+    case 'q-retry': QBS.erro = ''; renderView(); break;   /* busca no servidor (Sprint 2) */
     case 'q-redo': ui.qredo.add(el.dataset.id); delete ui.qsel[el.dataset.id]; qRerenderCard(el.dataset.id); break;
     case 'q-page': ui.qpage = Math.max(0, +el.dataset.p); ui.qkeep.clear(); renderView(); { const t = $('#qList'); if (t) t.scrollIntoView({ block: 'start' }); } break;
     case 'q-clear': ui.qf = { area: '', banca: '', prova: '', materia: '', st: 'todas', q: '' }; ui.qpage = 0; ui.qkeep.clear(); renderView(); break;
@@ -3135,6 +4057,7 @@ document.addEventListener('input', e => {
   const el = e.target;
   const ed = active();
   if (el.dataset.imp) { ui.imp[el.dataset.imp] = el.value; ui.imp.msg = null; if (el.dataset.imp === 'text') { ui.imp.cargo = ''; refreshImport(); } return; }
+  if (el.dataset.v2nota) { v2NotaDigitada(el.dataset.v2nota, el.value); return; }   /* resolução v2 */
   if (el.dataset.qimp) { ui.qimp[el.dataset.qimp] = el.value; if (el.dataset.qimp === 'text') debounce('qimp', qImpRefresh, 250); return; }
   if (el.dataset.qf === 'q') {
     ui.qf.q = el.value;
@@ -3233,7 +4156,8 @@ render();
 // gancho para testes automatizados
 window.__estudos = {
   get state() { return S; }, ui, parseEdital, registerStudy, deleteRecord, ensureGarden, buildGarden, render, save, validate,
-  setToday(d) { TODAY_OVERRIDE = d; checkDay(); }, today, amap, statsFor, pdfToText
+  setToday(d) { TODAY_OVERRIDE = d; checkDay(); }, today, amap, statsFor, pdfToText,
+  v2: V2   /* resolução v2 */
 };
 }
 </script>
