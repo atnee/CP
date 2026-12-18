@@ -9,19 +9,19 @@ Legenda — Prioridade: P0 crítico · P1 alta · P2 média · P3 futura. Impact
 | B-001 | Repo privado e dados fora do git | Tornar `atnee/cp` privado; mover `dados/questoes.json` e `supabase/02–06` para armazenamento privado | P0 | A | PP | Autorização do dono | Repo privado; nenhum gabarito acessível sem login; README atualizado | blocked (dono) |
 | B-002 | Migrações versionadas | Supabase CLI; `0001_base.sql` gerado do banco real | P0 | M | P | Dump do banco real | `supabase db reset` local recria o esquema igual ao de produção | todo |
 | B-003 | Ambiente de homologação | Segundo projeto Supabase + deploy de preview | P0 | M | P | B-002 | Deploy de cada PR em homologação | todo |
-| B-004 | CI | GitHub Actions: lint, testes unitários, pgTAP, E2E | P0 | M | P | B-002 | PR bloqueado se algum teste falhar | todo |
-| B-005 | E2E de regressão | Playwright cobrindo login, filtros, responder, importar, editais, sync | P0 | M | M | B-003 | Suíte verde contra homologação | todo |
-| B-006 | Testes de RLS | Transformar `supabase/tests/fase0_auditoria_rls.sql` em pgTAP com expectativas | P0 | A | P | B-002 | T1–T5 passam a falhar → corrigidos → verdes | todo |
-| B-010 | Papéis | `perfis.papel` + `tem_papel()`; fim da regra “1ª conta” | P0 | A | P | B-002 | Só `admin` carrega oficiais; teste pgTAP | todo |
-| B-011 | Corrigir sequestro de IDs (S-03) | Restrição de `id` para questões de usuário; upsert oficial seguro | P1 | M | PP | — | T4 não reproduz | todo |
-| B-012 | Limites de armazenamento | `check` em `estado_usuario`; cota de questões próprias | P1 | M | PP | — | T5 rejeitado | todo |
-| B-013 | Higiene de front-end | Remover Tailwind CDN; empacotar pdf.js; CSP | P1 | M | P | B-050 ou isolado | Nenhum script de terceiro sem SRI; Lighthouse sem regressão | todo |
+| B-004 | CI | GitHub Actions: lint, testes unitários, pgTAP, E2E | P0 | M | P | B-002 | PR bloqueado se algum teste falhar | doing (CI no PR; falta deploy de preview) |
+| B-005 | E2E de regressão | Playwright cobrindo login, filtros, responder, importar, editais, sync | P0 | M | M | B-003 | Suíte verde contra homologação | done (5 testes, Supabase simulado) |
+| B-006 | Testes de RLS | Transformar `supabase/tests/fase0_auditoria_rls.sql` em pgTAP com expectativas | P0 | A | P | B-002 | T1–T5 passam a falhar → corrigidos → verdes | done (sem pgTAP: SQL com asserções, roda em qualquer Postgres) |
+| B-010 | Papéis | `perfis.papel` + `tem_papel()`; fim da regra “1ª conta” | P0 | A | P | B-002 | Só `admin` carrega oficiais; teste pgTAP | done (migração 0002, falta aplicar) |
+| B-011 | Corrigir sequestro de IDs (S-03) | Restrição de `id` para questões de usuário; upsert oficial seguro | P1 | M | PP | — | T4 não reproduz | done (migração 0002, falta aplicar) |
+| B-012 | Limites de armazenamento | `check` em `estado_usuario`; cota de questões próprias | P1 | M | PP | — | T5 rejeitado | done (migração 0002, falta aplicar) |
+| B-013 | Higiene de front-end | Remover Tailwind CDN; empacotar pdf.js; CSP | P1 | M | P | B-050 ou isolado | Nenhum script de terceiro sem SRI; Lighthouse sem regressão | done |
 | B-014 | Auth endurecida | Senha ≥10 + vazadas, CAPTCHA, MFA staff | P1 | A | P | B-010 | Cadastro exige CAPTCHA; admin sem MFA não acessa painel | todo |
 | B-020 | Taxonomia normalizada | Tabelas de referência e árvore de assuntos; migrar 611 questões | P1 | A | M | B-002 | Todas as questões com `disciplina_id`; filtros por FK | todo |
-| B-021 | Situação, origem e licença | Colunas novas com padrões | P0 | A | PP | B-002 | Toda questão tem `origem` e `licenca`; publicação exige licença ≠ `a_validar` | todo |
+| B-021 | Situação, origem e licença | Colunas novas com padrões | P0 | A | PP | B-002 | Toda questão tem `origem` e `licenca`; publicação exige licença ≠ `a_validar` | done (colunas; validação das licenças pendente) |
 | B-022 | Imagens no Storage | Migrar `imagens` → bucket privado com URL assinada ou CDN | P1 | M | P | B-002 | Payload inicial da tela de questões < 200 KB | todo |
 | B-030 | RPC de busca | `buscar_questoes(filtros, cursor, limite)` sem gabarito, FTS português | P0 | A | M | B-020 | p95 < 300 ms com 100 mil questões sintéticas em homologação | todo |
-| B-031 | RPC responder + tentativas | Correção no servidor, tempo, histórico | P0 | A | P | B-002 | T2 não reproduz; cada tentativa registrada | todo |
+| B-031 | RPC responder + tentativas | Correção no servidor, tempo, histórico | P0 | A | P | B-002 | T2 não reproduz; cada tentativa registrada | done (migração 0002 + app, falta aplicar) |
 | B-032 | App usa RPCs | Substituir `loadBank` e sync de respostas | P0 | A | M | B-030, B-031 | E2E verde; sem download do banco inteiro | todo |
 | B-033 | Revogar select direto | Conteúdo oficial só por RPC | P0 | A | PP | B-032 | T1 não reproduz | todo |
 | B-040 | Favoritos | Marcar/desmarcar, filtro | P1 | M | P | B-030 | Persiste entre dispositivos | todo |

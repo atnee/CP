@@ -1,6 +1,6 @@
 # 09 — Plano de testes
 
-Estado atual: **nenhum teste automatizado e nenhum CI.** Na Fase 0 foi criado o primeiro roteiro reproduzível de segurança (`supabase/tests/fase0_auditoria_rls.sql`), executado em Postgres 16 local em 18/12/2026 (resultados em 03).
+Estado atual (Sprint 1): `supabase/tests/run.sh` (17 verificações de autorização/RPC em Postgres) e `tests/e2e/app.test.mjs` (5 fluxos com Supabase simulado), rodando no CI (`.github/workflows/ci.yml`). Os testes de banco usam SQL com asserções em vez de pgTAP, para não depender de extensão. O roteiro histórico da Fase 0 é `supabase/tests/fase0_auditoria_rls.sql`.
 
 ## 1. Pirâmide e ferramentas
 

@@ -62,7 +62,7 @@ TRI/Rasch e análise de qualidade das questões (quando houver ≥ 200–500 res
 | 5–6 | Fase 3 |
 | 7–8 | Fase 4 |
 
-## Proposta de implementação da próxima etapa (aguardando autorização)
+## Sprint 1 da Fase 1 (aprovado em 18/12/2026, entregue no PR #1)
 
 **Fase 1, Sprint 1 — Fundamentos e segurança imediata (≈ 10–13 PD), em PRs pequenos:**
 

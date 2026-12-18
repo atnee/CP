@@ -9,7 +9,9 @@ psql -d <banco_local> -f supabase/01_estrutura.sql
 psql -d <banco_local> -f supabase/tests/fase0_auditoria_rls.sql
 ```
 
-## 1. Resultados dos testes (18/12/2026)
+## 1. Resultados dos testes (18/12/2026, antes da migração 0002)
+
+> Atualização Sprint 1: S-02, S-03, S-04 e S-06 corrigidos pela migração `20261218000002_seguranca.sql` e S-07 pela remoção do Tailwind CDN, pdf.js local e CSP (verificado por `supabase/tests/run.sh` e pelos testes E2E). S-01 continua aberto até a RPC de busca. A correção só vale em produção depois que a migração for aplicada.
 
 | Teste | Resultado observado | Achado |
 |---|---|---|
