@@ -273,4 +273,10 @@ do $$ declare j jsonb; begin
   exception when insufficient_privilege then null; end;
   raise notice 'ok  anônimo vê planos_publicos (sem campos internos) e nada mais';
 end $$;
+do $$ begin
+  if (select prosrc from pg_proc where proname = 'cobrar_questao') not like '%pg_advisory_xact_lock(hashtext(''cota:''%' then
+    raise exception 'FALHA: cobrar_questao deve travar por usuário antes de registrar uso'; end if;
+  raise notice 'ok  cobrança trava por usuário antes de registrar uso (sem impasse entre responder e sincronização)';
+end $$;
+
 rollback;

@@ -250,6 +250,10 @@ create or replace function public.cobrar_questao(p_questao text) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
   if auth.uid() is null then raise exception 'Faça login.' using errcode = '42501'; end if;
+  -- trava por usuário ANTES de qualquer registro de uso: responder() e a sincronização
+  -- da mesma conta passam a travar sempre na mesma ordem (sem impasse entre aparelhos).
+  -- A trava é reentrante na mesma transação e solta no commit.
+  perform pg_advisory_xact_lock(hashtext('cota:' || auth.uid()::text));
   insert into public.uso_questoes_dia (user_id, dia, questao_id)
   values (auth.uid(), public.dia_cota(), p_questao)
   on conflict do nothing;
