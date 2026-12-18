@@ -3749,11 +3749,11 @@ async function startSession() {
   let dono = null; try { dono = localStorage.getItem(DONO_KEY); } catch (e) {}
   if (dono && dono !== uid) { S = blank(); saveLocal(); }
   try { localStorage.setItem(DONO_KEY, uid); } catch (e) {}
+  desLimpar();   /* desempenho Sprint 4: limpa antes de desenhar, senão o pedido feito pelo render() é descartado */
   render();
   contaVerificarTermos();   // conta/LGPD (Sprint 2): não bloqueia o carregamento
   planoLimpar(); planoCarregar();   /* planos Sprint 3: não bloqueia; sem a 0009, degrada */
   revLimpar(); revCarregarResumo();   /* revisão Sprint 4: não bloqueia; sem a 0011, a aba some */
-  desLimpar();   /* desempenho Sprint 4: dados de outra conta não ficam em memória */
   setSync('connecting');
   await loadBank();
   await syncPull(true);
@@ -4865,7 +4865,7 @@ S = load();
 {
   const h = /access_token=|error_description=/.test(location.hash) ? '' : location.hash.slice(1);
   ui.tab = TABS.some(t => t.id === h) ? h : 'dashboard';
-  if (!S.editais.length && ui.tab !== 'editais' && ui.tab !== 'questoes' && ui.tab !== 'revisao' /* revisão Sprint 4 */) ui.tab = 'dashboard';
+  if (!S.editais.length && ui.tab !== 'editais' && ui.tab !== 'questoes' && ui.tab !== 'revisao' && ui.tab !== 'desempenho' /* Sprint 4 */) ui.tab = 'dashboard';
 }
 render();
 (async () => {

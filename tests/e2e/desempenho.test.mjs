@@ -129,6 +129,17 @@ test('desempenho: datas em Brasília mesmo com o navegador em outro fuso', async
   await ctx.close();
 });
 
+test('desempenho: recarregar a página mantém a aba, mesmo sem edital', async () => {
+  const { page, ctx, est, problemas } = await abrirDes();
+  await page.waitForSelector('#desKpis');
+  assert.equal(await page.evaluate(() => window.__estudos.state.editais.length), 0);
+  await page.reload();
+  await page.waitForSelector('#desKpis');
+  assert.match(page.url(), /#desempenho$/);
+  assert.deepEqual(problemas, []);
+  await ctx.close();
+});
+
 test('desempenho: nova resposta faz o painel pedir os números de novo', async () => {
   const { page, ctx, est, fake, problemas } = await abrirDes();
   await page.waitForSelector('#desKpis');
