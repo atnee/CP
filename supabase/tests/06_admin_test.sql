@@ -279,4 +279,13 @@ do $$ declare f text; begin
   raise notice 'ok  grants: só authenticated (checagem de papel dentro)';
 end $$;
 
+
+-- trava compartilhada: troca de papel e exclusão de conta de admin usam a mesma chave
+do $$ begin
+  if (select prosrc from pg_proc where proname = 'admin_definir_papel') not like '%hashtext(''excluir_admin'')%'
+     or (select prosrc from pg_proc where proname = 'excluir_minha_conta') not like '%hashtext(''excluir_admin'')%' then
+    raise exception 'FALHA: admin_definir_papel e excluir_minha_conta devem usar a mesma trava';
+  end if;
+  raise notice 'ok  troca de papel e exclusão de admin compartilham a trava excluir_admin';
+end $$;
 rollback;

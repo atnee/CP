@@ -270,8 +270,9 @@ begin
   if p_user is null or not exists (select 1 from auth.users where id = p_user) then
     raise exception 'Usuário não encontrado.' using errcode = 'P0002';
   end if;
-  -- serializa trocas de papel: duas rebaixas simultâneas não deixam o site sem admin
-  perform pg_advisory_xact_lock(hashtextextended('admin_definir_papel', 0));
+  -- serializa trocas de papel E exclusões de conta de admin (mesma trava que
+  -- excluir_minha_conta usa na 0007): nenhuma combinação simultânea deixa o site sem admin
+  perform pg_advisory_xact_lock(hashtext('excluir_admin'));
   insert into public.perfis (user_id) values (p_user) on conflict (user_id) do nothing;
   select papel into v_antes from public.perfis where user_id = p_user for update;
   if v_antes = p_papel then
