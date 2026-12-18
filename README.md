@@ -18,7 +18,7 @@ Arquivos em `supabase/migrations/` são aplicados **em ordem**, depois do `01_es
 ## Testes
 
 - Banco: `PGHOST=... PGUSER=postgres bash supabase/tests/run.sh` (Postgres local, nunca o Supabase real).
-- Site: `npm install --no-save playwright && npx playwright install chromium && node --test tests/e2e/app.test.mjs`.
+- Site: `npm install --no-save playwright && npx playwright install chromium && node --test tests/e2e/*.test.mjs`.
 - O GitHub Actions roda os dois em cada pull request.
 
 Documentação do projeto: pasta `docs/` (comece por `docs/14_STATUS_IMPLEMENTACAO.md`).
