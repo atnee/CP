@@ -71,6 +71,8 @@ test('anotação: salva sozinha (com espera), guarda cópia local e reaparece', 
   await page.type(ta, 'Lembrar: art. 5º', { delay: 15 });
   assert.ok(await esperar(() => est.notas.get('fgv-t-1') === 'Lembrar: art. 5º', 4000), 'enviou ao servidor');
   assert.equal(chamadas(fake, '/rest/v1/anotacoes', 'POST').length, 1, 'uma gravação só, depois de parar de digitar');
+  // o servidor (simulado) registra antes de o navegador processar a resposta: espera a confirmação local
+  await page.waitForFunction(uid => JSON.parse(localStorage.getItem('estudosConcurso.v2.' + uid) || '{}').notas?.['fgv-t-1']?.pend === false, UID);
   assert.match(await page.locator('#qns-fgv-t-1').innerText(), /salva/i);
   const local = await page.evaluate(uid => JSON.parse(localStorage.getItem('estudosConcurso.v2.' + uid)).notas['fgv-t-1'], UID);
   assert.equal(local.t, 'Lembrar: art. 5º'); assert.equal(local.pend, false);

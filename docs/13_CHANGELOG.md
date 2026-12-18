@@ -2,6 +2,14 @@
 
 Formato: data · fase · o que mudou · arquivos · migrações · testes.
 
+## 18/12/2026 — Fase 1 · Sprint 3 + Fase 2 (planos)
+
+- **O que foi implementado:** correção dos 6 achados da revisão do Sprint 2 (anotações serializadas, comentário após responder via `detalhes_questao`, cache atualizado após sincronizar, filtro "Só favoritas", trava contra exclusão simultânea do último admin, exportação espera a sincronização). Painel administrativo v1 em `admin.html` (denúncias, usuários e papéis, auditoria, indicadores). Planos e cotas no servidor (`planos`, `assinaturas`, `configuracoes`, `uso_diario`, `plano_atual`, cota diária em `responder()`), com `cobranca_ativa = false` (beta liberado) e preços vazios.
+- **Arquivos:** `index.html`, `admin.html`; migrações 0007–0009; testes `05`–`07` do banco; E2E `correcoes`, `admin`, `planos`; README; docs.
+- **Migrações necessárias (depois do site publicado):** `20261218000007_correcoes.sql`, `20261218000008_admin.sql`, `20261218000009_planos.sql`.
+- **Testes:** banco 8/8 arquivos ok; E2E 56/56.
+- **Limitações:** não testado no Supabase real; sincronização acima da cota: `sincronizar_respostas_v2` grava o que cabe e o navegador guarda as pendentes para os dias seguintes; só `questoes_por_dia` é aplicado; planos são editados por RPC (sem tela ainda); sem provedor de pagamento.
+
 ## 18/12/2026 — Fase 1 · Sprint 2 (busca, resolução v2, conta/LGPD)
 
 - **O que foi implementado:** busca no servidor (`buscar_questoes`, `contar_questoes`, `opcoes_filtros`) com texto em português sem acento, filtros, status, favoritas e paginação por cursor; gabarito de oficial só depois de responder; select direto em `questoes` restrito à própria conta (fecha S-01). Favoritos, anotações, eliminar alternativas, tempo por questão, atalhos de teclado, fonte, modo foco e "Reportar erro" (`denuncias` + `denunciar()`, limite 20/dia e 1 aberta por questão). Conta/LGPD: aceite versionado dos termos, "Baixar meus dados", "Excluir minha conta", `logs_auditoria`, `exclusoes_conta`, páginas `termos.html` e `privacidade.html` (rascunhos).

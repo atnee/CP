@@ -1,6 +1,6 @@
 # 14 — Status de implementação (memória do projeto)
 
-**Última atualização:** 18/12/2026 · **Fase atual:** Fase 1, Sprint 2 (Sprint 1 mesclado e migração 0002 aplicada em produção).
+**Última atualização:** 18/12/2026 · **Fase atual:** Fase 1 Sprint 3 + Fase 2 iniciada (migrações até 0006 aplicadas em produção; 0007–0009 no PR do Sprint 3).
 
 ## Contexto técnico em uma página
 
@@ -9,6 +9,7 @@
 - Tabelas: `questoes` (611 oficiais: 338 ME FGV, 273 CE Cebraspe; 344 Direito, 267 Eng. Elétrica; 225 só com imagem), `imagens` (96, base64), `respostas` (última tentativa), `estado_usuario` (jsonb com editais e perfil).
 - Admin: `perfis.papel = admin` (a 1ª conta virou admin no backfill da 0002).
 - Sprint 2: questões oficiais só por RPC (`buscar_questoes`); `favoritos`, `anotacoes`, `denuncias`, `logs_auditoria`, `exclusoes_conta`; RPCs `exportar_meus_dados`, `excluir_minha_conta`, `aceitar_termos`. Versão dos termos: `TERMOS_VERSAO` em index.html = `#versao` em termos/privacidade.
+- Sprint 3: `admin.html` (painel separado, RPCs `admin_*` com checagem de papel); planos em `planos`/`assinaturas`/`configuracoes` (`cobranca_ativa` false = beta ilimitado); `plano_atual()`; cota em `responder()`.
 - Testes: `supabase/tests/run.sh` (banco, Postgres local/CI) e `tests/e2e/*.test.mjs` (infra comum em `_infra.mjs`) (Playwright com Supabase simulado). CI em `.github/workflows/ci.yml`.
 - Migrações: base = `supabase/01_estrutura.sql` (até haver dump do banco real); novas em `supabase/migrations/` (aplicar no SQL Editor, em ordem).
 - Papéis: `perfis.papel` (admin, editor, professor, moderador, suporte, estudante). Correção de respostas: RPC `responder()`; histórico em `tentativas`.
@@ -41,4 +42,4 @@ D-01/S-05 repo público com dados · D-02/S-01 gabaritos legíveis (resolvido no
 
 ## Próxima etapa recomendada
 
-Fase 1, Sprint 3: imagens no Storage (B-022), taxonomia normalizada (B-020), tela de moderação de denúncias (B-045), modularização com Vite (B-050). Depois, Fase 2: planos/cotas no servidor e Asaas.
+Sprint 4: tela de planos/configurações no admin;  caderno de erros e revisão espaçada (FSRS); imagens no Storage; taxonomia normalizada. Pagamento (Asaas) depende da conta do dono.
