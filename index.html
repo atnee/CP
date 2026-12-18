@@ -582,6 +582,51 @@ details.fmt pre{background:var(--input-bg);border:1px solid var(--border);border
   .qmat-n{white-space:normal}
   .qmat-row .qbar{grid-column:1/-1;grid-row:2}
 }
+/* ==== resolução v2 (Sprint 2) ==== */
+.qtext{font-size:calc(16.5px * var(--q-escala,1))}
+.qctx{font-size:calc(14.5px * var(--q-escala,1))}
+.qopt{font-size:calc(15.5px * var(--q-escala,1))}
+.qcard{scroll-margin-top:220px}
+.qcard:focus{outline:none}
+.qcard:focus-visible,.qcard.is-cur:focus{box-shadow:0 0 0 3px var(--focus)}
+.qcard.is-cur{box-shadow:0 0 0 2px var(--accent-soft)}
+.qc-head{grid-template-columns:auto minmax(0,1fr) auto auto}
+.qv2-star{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer}
+.qv2-star:hover{background:var(--glass-2);color:var(--text)}
+.qv2-star.on{color:#f5b301}
+.qv2-alt{position:relative;display:flex}
+.qv2-alt>.qopt{padding-right:46px}
+.qrow .qv2-alt>.qopt{padding-right:34px}
+.qv2-x{position:absolute;top:50%;right:8px;transform:translateY(-50%);width:30px;height:30px;display:grid;place-items:center;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--faint);cursor:pointer;opacity:.75}
+.qrow .qv2-x{right:3px;width:26px;height:26px}
+.qv2-x svg{width:15px;height:15px}
+.qv2-x:hover,.qv2-x:focus-visible{opacity:1;background:var(--glass-2);color:var(--text);border-color:var(--border)}
+.qv2-alt.is-elim>.qopt{opacity:.5}
+.qv2-alt.is-elim>.qopt .tx,.qv2-alt.is-elim>.qopt .lt{text-decoration:line-through;text-decoration-thickness:2px}
+.qv2-alt.is-elim .qv2-x{color:var(--danger);opacity:1}
+.qv2-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent-hi);margin-left:2px}
+.qv2-nota{padding:0 18px 16px}
+.qv2-nota-t{min-height:84px;resize:vertical;font-size:14.5px;margin-top:4px}
+.qv2-nota-st{min-height:18px;margin:4px 0 0;font-size:12.5px;color:var(--muted)}
+.qv2-barra{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;margin-bottom:14px}
+.qv2-fz{display:flex;align-items:center;gap:6px}
+.qv2-fz-v{min-width:44px;text-align:center;font-size:13px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.qv2-aviso{flex-basis:100%;margin:0;font-size:12.5px}
+kbd{display:inline-block;min-width:1.6em;padding:1px 6px;border-radius:6px;border:1px solid var(--border-2);background:var(--glass-2);font:600 12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;text-align:center}
+.qv2-dlg{width:min(100%,480px)}
+.qv2-dlg .label{display:block;margin-top:12px}
+.qv2-dlg textarea{width:100%;resize:vertical}
+.qv2-cont{margin:4px 0 0;font-size:12px;text-align:right}
+.qv2-atalhos{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+.qv2-atalhos th{text-align:left;font-weight:400;padding:6px 12px 6px 0;white-space:nowrap}
+.qv2-atalhos td{padding:6px 0;color:var(--muted)}
+.qv2-atalhos tr+tr{border-top:1px solid var(--border)}
+/* modo foco: só as questões (o que vale só na aba Questões, via :has) */
+body.q-foco:has(#view .qb) .side,body.q-foco:has(#view .qb) .topbar,body.q-foco #view .qb .qhero{display:none}
+body.q-foco:has(#view .qb) .app{grid-template-columns:minmax(0,1fr);grid-template-rows:1fr;grid-template-areas:"main"}
+body.q-foco #view:has(.qb){max-width:900px;margin:0 auto;padding-top:calc(16px + env(safe-area-inset-top))}
+@media(max-width:900px){body.q-foco:has(#view .qb) .app{display:block}}
+/* ==== fim resolução v2 ==== */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
@@ -2430,6 +2475,7 @@ function qSel(id, label, field, all) {
 
 function qCard(q) {
   const ans = qShown(q);
+  v2CardInicio(q, ans);   /* resolução v2 */
   const sel = ans ? ans.a : (ui.qsel[q.id] || '');
   const imgs = (q.img || []).map(k => QB.img[k]).filter(s => typeof s === 'string' && s.startsWith('data:image/'));
   const isCeb = q.tipo === 'CE';
@@ -2442,17 +2488,18 @@ function qCard(q) {
     const inner = isCeb ? `${k === 'C' ? ICON.check : ICON.x}<span>${esc(t)}</span>`
       : imgOnly ? `<span class="lt">${k}</span>`
       : `<span class="lt">${k}</span><span class="tx">${esc(t)}</span>`;
-    return `<button type="button" class="qopt ${cls}" data-act="q-pick" data-id="${esc(q.id)}" data-l="${k}" aria-pressed="${sel === k}" ${ans ? 'disabled' : ''} aria-label="${isCeb ? esc(t) : 'Alternativa ' + k}">${inner}</button>`;
+    return v2Alt(q, k, `<button type="button" class="qopt ${cls}" data-act="q-pick" data-id="${esc(q.id)}" data-l="${k}" aria-pressed="${sel === k}" ${ans ? 'disabled' : ''} aria-label="${isCeb ? esc(t) : 'Alternativa ' + k}">${inner}</button>`, ans);   /* resolução v2: v2Alt */
   };
   const rec = S.qb.ans[q.id];
   const hist = rec && (rec.c + rec.e) > 0 ? `<span class="qhist">${rec.c} acerto${rec.c === 1 ? '' : 's'} · ${rec.e} erro${rec.e === 1 ? '' : 's'}</span>` : '';
   const state = ans ? (ans.ok ? 'is-ok' : 'is-bad') : '';
   const gabTxt = isCeb ? (q.gab === 'C' ? 'Certo' : 'Errado') : q.gab;
-  return `<article class="card qcard ${state}" id="q-${esc(q.id)}" aria-label="${isCeb ? 'Item' : 'Questão'} ${esc(q.num)} – ${esc(q.prova)}">
+  return `<article class="card qcard ${state}${V2.cur === q.id ? ' is-cur' : ''}" id="q-${esc(q.id)}" tabindex="-1" aria-label="${isCeb ? 'Item' : 'Questão'} ${esc(q.num)} – ${esc(q.prova)}">
     <header class="qc-head">
       <span class="qnum" aria-hidden="true">${q.num !== '' ? esc(q.num) : '•'}</span>
       <div class="qc-src"><b>${esc(q.banca)}${q.orgao ? ' · ' + esc(q.orgao) : ''}${q.ano ? ' · ' + esc(q.ano) : ''}</b><span>${esc(q.cargo || q.prova)}</span></div>
       <span class="chip chip-acc qc-mat">${esc(q.materia)}</span>
+      ${v2Estrela(q)}
     </header>
     <div class="qc-body">
       ${imgs.map(s => `<div class="qimg"><img src="${s}" alt="Trecho da prova original com o enunciado${isCeb ? ' e os itens' : ''} da questão" loading="lazy"></div>`).join('')}
@@ -2469,8 +2516,10 @@ function qCard(q) {
             : `<button type="button" class="btn btn-sm btn-primary" data-act="q-answer" data-id="${esc(q.id)}" ${sel ? '' : 'disabled'}>Responder</button>`}
       ${q.fonte && /^https:\/\//.test(q.fonte) ? `<a class="btn btn-sm btn-ghost" href="${esc(q.fonte)}" target="_blank" rel="noopener">${ICON.file} Prova original</a>` : ''}
       ${q.src === 'minha' ? `<button type="button" class="btn btn-sm btn-ghost" data-act="q-del" data-id="${esc(q.id)}">${ICON.trash} Excluir</button>` : ''}
+      ${v2Rodape(q)}
       ${hist}
     </footer>
+    ${v2Nota(q)}
   </article>`;
 }
 
@@ -2551,7 +2600,7 @@ function viewQuestoes() {
   if (qbState === 'loading') return `<section class="card view-anim"><p class="empty">Carregando o banco de questões…</p></section>`;
   const seed = seedCard();
   if (seed && !S.qb.custom.length) return seed;
-  return seed + viewQuestoesBase();
+  return seed + v2Barra() + viewQuestoesBase();   /* resolução v2: v2Barra */
 }
 function viewQuestoesBase() {
   const f = ui.qf;
@@ -2668,6 +2717,7 @@ function qAnswer(id) {
   const q = qFind(id); const a = ui.qsel[id];
   if (!q || !a) return;
   const ok = a === q.gab;
+  v2MarcarTempo(id);   /* resolução v2: tempo gasto */
   const anterior = S.qb.ans[id];
   const prev = anterior || { c: 0, e: 0 };
   S.qb.ans[id] = { a, ok, ts: Date.now(), c: prev.c + (ok ? 1 : 0), e: prev.e + (ok ? 0 : 1) };
@@ -2692,7 +2742,7 @@ async function qRegistrar(id, tentativa, anterior) {
   const a = tentativa.a;
   SB.respondendo.add(id);   // a sincronização não envia esta resposta enquanto o servidor corrige
   try {
-    const r = await sbRest('rpc/responder', { method: 'POST', body: { p_questao_id: id, p_resposta: a } });
+    const r = await sbRest('rpc/responder', { method: 'POST', body: { p_questao_id: id, p_resposta: a, ...v2TempoParam(id) } });   /* resolução v2: p_tempo_ms */
     const cur = S.qb.ans[id];
     if (!r || cur !== tentativa) return;   // houve outra resposta depois: vale a mais nova
     const novo = { a, ok: !!r.correta, ts: Date.parse(r.respondida_em) || cur.ts, c: r.acertos, e: r.erros };
@@ -2708,6 +2758,379 @@ async function qRegistrar(id, tentativa, anterior) {
   }
 }
 const rpcFaltando = e => e && (e.status === 404 || /PGRST202/.test(e.message || ''));
+
+/* ==== resolução v2 (Sprint 2) ==== */
+/* Favoritos, anotação pessoal, eliminar alternativas, tempo por questão, atalhos,
+   tamanho da letra, modo foco e "Reportar erro". Tudo degrada sem quebrar a tela
+   quando o banco ainda não tem as tabelas/RPCs novas (o site é publicado antes do SQL). */
+const V2_KEY = 'estudosConcurso.v2.', V2_PREFS = 'estudosConcurso.v2prefs';
+const V2 = {
+  uid: null, carregadoPara: null,
+  fav: new Set(), favServ: new Set(), favBusy: new Set(),
+  notas: {},                 // id -> { t: texto, ts, pend: ainda não enviada }
+  elim: {},                  // id -> ['A', 'C'] alternativas riscadas (só neste aparelho)
+  notaAberta: new Set(), denunciadas: new Set(),
+  sem: { favoritos: false, anotacoes: false, denuncias: false },   // recurso indisponível no servidor
+  t0: new Map(), ultimaAcao: 0, tempo: new Map(),
+  cur: null,                 // questão "atual" para os atalhos
+  prefs: { fz: 0, foco: false }
+};
+const V2_MOTIVOS = [['gabarito_errado', 'Gabarito errado'], ['enunciado_errado', 'Enunciado ou alternativa com erro'], ['desatualizada', 'Desatualizada (lei ou norma mudou)'], ['anulada', 'Questão anulada pela banca'], ['outro', 'Outro problema']];
+const V2_STAR = on => `<svg viewBox="0 0 24 24" width="20" height="20" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg>`;
+const V2_FLAG = I('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', 'width="16" height="16"');
+// tabela/RPC inexistente: 404 do PostgREST (PGRST202 função, PGRST205 tabela) ou 42P01
+const v2Faltando = e => !!e && (e.status === 404 || /PGRST20[25]|42P01/.test(e.message || ''));
+
+try { V2.prefs = { ...V2.prefs, ...JSON.parse(localStorage.getItem(V2_PREFS) || '{}') }; } catch (e) {}
+V2.prefs.fz = Math.max(-2, Math.min(4, Math.round(+V2.prefs.fz || 0)));
+function v2AplicarPrefs() {
+  document.documentElement.style.setProperty('--q-escala', String(1 + V2.prefs.fz * 0.1));
+  document.body.classList.toggle('q-foco', !!V2.prefs.foco);
+  try { localStorage.setItem(V2_PREFS, JSON.stringify(V2.prefs)); } catch (e) {}
+}
+v2AplicarPrefs();
+
+/* cópia local (por usuário) das anotações e das alternativas riscadas */
+function v2Local(uid) {
+  if (V2.uid === uid) return;
+  V2.uid = uid; V2.notas = {}; V2.elim = {};
+  try {
+    const o = JSON.parse(localStorage.getItem(V2_KEY + uid) || '{}');
+    for (const [k, n] of Object.entries(obj(o.notas))) if (n && typeof n.t === 'string') V2.notas[k] = { t: n.t.slice(0, 5000), ts: +n.ts || 0, pend: !!n.pend };
+    for (const [k, l] of Object.entries(obj(o.elim))) if (Array.isArray(l)) V2.elim[k] = l.filter(x => /^[A-E]$/.test(x));
+  } catch (e) {}
+}
+function v2SalvarLocal() {
+  if (!V2.uid) return;
+  try { localStorage.setItem(V2_KEY + V2.uid, JSON.stringify({ notas: V2.notas, elim: V2.elim })); } catch (e) {}
+}
+function v2Limpar() { try { if (V2.uid) localStorage.removeItem(V2_KEY + V2.uid); } catch (e) {} }
+
+/* carrega favoritos e anotações do servidor uma vez por sessão */
+async function v2Carregar() {
+  if (!SB.sess || V2.carregadoPara === SB.sess.user.id) return;
+  const uid = SB.sess.user.id;
+  V2.carregadoPara = uid; v2Local(uid);
+  const [f, n] = await Promise.allSettled([sbAll('favoritos?select=questao_id'), sbAll('anotacoes?select=questao_id,texto,atualizado_em')]);
+  if (f.status === 'fulfilled') {
+    // estrela clicada antes de a lista chegar: vale o clique (o laço de v2FavSync confirma no servidor)
+    const serv = new Set(f.value.map(r => r.questao_id)), fav = new Set(serv);
+    for (const id of V2.favBusy) { if (V2.favServ.has(id)) serv.add(id); else serv.delete(id); if (V2.fav.has(id)) fav.add(id); else fav.delete(id); }
+    V2.favServ = serv; V2.fav = fav;
+  }
+  else if (v2Faltando(f.reason)) V2.sem.favoritos = true; else console.warn(f.reason);
+  if (n.status === 'fulfilled') {
+    for (const r of n.value) { const l = V2.notas[r.questao_id]; if (!l || !l.pend) V2.notas[r.questao_id] = { t: r.texto || '', ts: Date.parse(r.atualizado_em) || 0, pend: false }; }
+    for (const [k, l] of Object.entries(V2.notas)) if (!l.pend && !n.value.some(r => r.questao_id === k)) delete V2.notas[k];   // apagada em outro aparelho
+    v2SalvarLocal(); v2EnviarPendentes();
+  } else if (v2Faltando(n.reason)) { V2.sem.anotacoes = true; V2.sem.denuncias = true; }   // mesma migração (0005)
+  else console.warn(n.reason);
+  V2.pronto = true;
+  v2Atualizar();
+}
+/* redesenha as questões visíveis sem atrapalhar quem está digitando numa anotação */
+function v2Atualizar() {
+  if (ui.tab !== 'questoes') return;
+  const b = $('#qv2Barra'); if (b) b.outerHTML = v2Barra();
+  $$('#qList .qcard[id^="q-"]').forEach(c => { if (!c.contains(document.activeElement)) qRerenderCard(c.id.slice(2)); });
+}
+
+/* ---------- pedaços do cartão da questão (chamados por qCard) ---------- */
+function v2CardInicio(q, ans) {
+  if (!ans && !V2.t0.has(q.id)) V2.t0.set(q.id, Date.now());   // cronômetro começa quando a questão aparece
+}
+function v2Estrela(q) {
+  if (V2.sem.favoritos || !SB.sess) return '';
+  const on = V2.fav.has(q.id);
+  return `<button type="button" class="qv2-star${on ? ' on' : ''}" data-act="v2-fav" data-id="${esc(q.id)}" aria-pressed="${on}" aria-label="${on ? 'Remover dos favoritos' : 'Favoritar questão'}" title="${on ? 'Remover dos favoritos' : 'Favoritar'} (F)" aria-keyshortcuts="F">${V2_STAR(on)}</button>`;
+}
+/* alternativa com botão de riscar (não dá para pôr botão dentro de botão: usamos um invólucro) */
+function v2Alt(q, k, html, ans) {
+  if (q.tipo === 'CE' || ans) return html;
+  const on = (V2.elim[q.id] || []).includes(k);
+  return `<div class="qv2-alt${on ? ' is-elim' : ''}">${html}<button type="button" class="qv2-x" data-act="v2-elim" data-id="${esc(q.id)}" data-el="${k}" aria-pressed="${on}" aria-label="${on ? 'Desfazer eliminação da alternativa ' + k : 'Eliminar alternativa ' + k}" title="${on ? 'Desfazer eliminação' : 'Eliminar alternativa'} (Shift+${k})">${ICON.x}</button></div>`;
+}
+function v2Rodape(q) {
+  const n = V2.notas[q.id]; const tem = !!(n && n.t.trim()); const aberta = V2.notaAberta.has(q.id);
+  const den = V2.denunciadas.has(q.id);
+  return `<button type="button" class="btn btn-sm btn-ghost qv2-nbtn" data-act="v2-nota" data-id="${esc(q.id)}" aria-expanded="${aberta}" aria-controls="qn-${esc(q.id)}" aria-keyshortcuts="N">${ICON.note} Anotação${tem ? '<span class="qv2-dot" aria-label="(tem anotação)"></span>' : ''}</button>
+      ${V2.sem.denuncias || !SB.sess ? '' : `<button type="button" class="btn btn-sm btn-ghost" data-act="v2-reportar" data-id="${esc(q.id)}" ${den ? 'disabled' : ''}>${V2_FLAG} ${den ? 'Erro reportado' : 'Reportar erro'}</button>`}`;
+}
+function v2Nota(q) {
+  const n = V2.notas[q.id]; const id = esc(q.id);
+  const st = n && n.pend ? (V2.sem.anotacoes ? 'Salva só neste aparelho: o servidor ainda não guarda anotações.' : 'Salva neste aparelho; será enviada ao servidor.') : '';
+  return `<div class="qv2-nota" id="qn-${id}" ${V2.notaAberta.has(q.id) ? '' : 'hidden'}>
+      <label class="label" for="qnt-${id}">Minha anotação</label>
+      <textarea id="qnt-${id}" class="input qv2-nota-t" data-v2nota="${id}" maxlength="5000" rows="3" placeholder="Resumo, macete, onde errei… (salva sozinho)">${esc(n ? n.t : '')}</textarea>
+      <p class="qv2-nota-st" id="qns-${id}" role="status" aria-live="polite">${esc(st)}</p>
+    </div>`;
+}
+
+/* ---------- barra de preferências (acima da lista) ---------- */
+function v2Barra() {
+  if (SB.sess) { v2Local(SB.sess.user.id); if (V2.carregadoPara !== SB.sess.user.id) setTimeout(v2Carregar, 0); }
+  const s = V2.sem, falta = s.favoritos || s.anotacoes || s.denuncias;
+  return `<section class="card qv2-barra" id="qv2Barra" aria-label="Preferências de resolução">
+    <div class="qv2-fz" role="group" aria-label="Tamanho da letra das questões">
+      <button type="button" class="btn btn-sm" data-act="v2-fonte" data-d="-1" aria-label="Diminuir a letra" ${V2.prefs.fz <= -2 ? 'disabled' : ''}>A−</button>
+      <span class="qv2-fz-v" aria-live="polite">${Math.round(100 + V2.prefs.fz * 10)}%</span>
+      <button type="button" class="btn btn-sm" data-act="v2-fonte" data-d="1" aria-label="Aumentar a letra" ${V2.prefs.fz >= 4 ? 'disabled' : ''}>A+</button>
+    </div>
+    <button type="button" class="btn btn-sm" data-act="v2-foco" aria-pressed="${!!V2.prefs.foco}">${V2.prefs.foco ? 'Sair do modo foco' : 'Modo foco'}</button>
+    <button type="button" class="btn btn-sm btn-ghost" data-act="v2-ajuda" aria-keyshortcuts="?" aria-label="Atalhos de teclado">⌨ Atalhos <kbd>?</kbd></button>
+    ${falta ? `<p class="qv2-aviso muted">${[s.favoritos && 'favoritos', s.anotacoes && 'anotações sincronizadas', s.denuncias && 'reportar erro'].filter(Boolean).join(', ').replace(/^./, c => c.toUpperCase())}: disponível depois da atualização do servidor.</p>` : ''}
+  </section>`;
+}
+
+/* ---------- favoritos (atualização otimista; o servidor confirma) ---------- */
+function v2FavBotao(id) {
+  const b = document.querySelector(`[data-act="v2-fav"][data-id="${CSS.escape(id)}"]`);
+  if (!b) return;
+  const on = V2.fav.has(id);
+  b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+  b.setAttribute('aria-label', on ? 'Remover dos favoritos' : 'Favoritar questão');
+  b.title = (on ? 'Remover dos favoritos' : 'Favoritar') + ' (F)'; b.innerHTML = V2_STAR(on);
+}
+function v2Fav(id) {
+  if (V2.sem.favoritos || !SB.sess) return;
+  if (V2.fav.has(id)) V2.fav.delete(id); else V2.fav.add(id);
+  v2FavBotao(id);
+  v2FavSync(id);
+}
+async function v2FavSync(id) {
+  if (V2.favBusy.has(id)) return;   // o laço em andamento envia o estado mais novo
+  V2.favBusy.add(id);
+  const uid = SB.sess.user.id;
+  try {
+    while (V2.fav.has(id) !== V2.favServ.has(id)) {
+      if (V2.fav.has(id)) {
+        await sbRest('favoritos', { method: 'POST', body: { user_id: uid, questao_id: id }, prefer: 'resolution=ignore-duplicates,return=minimal' });
+        V2.favServ.add(id);
+      } else {
+        await sbRest(`favoritos?user_id=eq.${encodeURIComponent(uid)}&questao_id=eq.${encodeURIComponent(id)}`, { method: 'DELETE', prefer: 'return=minimal' });
+        V2.favServ.delete(id);
+      }
+    }
+  } catch (e) {
+    if (V2.favServ.has(id)) V2.fav.add(id); else V2.fav.delete(id);   // desfaz a mudança otimista
+    if (v2Faltando(e)) { V2.sem.favoritos = true; $$('.qv2-star').forEach(b => b.remove()); toast('Favoritos ainda não estão disponíveis neste servidor.', 'err'); v2Atualizar(); }
+    else { v2FavBotao(id); toast(/23503/.test(e.message || '') ? 'Esta questão ainda não foi enviada ao servidor. Tente de novo em instantes.' : 'Não foi possível salvar o favorito (sem conexão?). Tente de novo.', 'err'); }
+  } finally { V2.favBusy.delete(id); }
+}
+
+/* ---------- anotação pessoal (salva sozinha, com cópia local) ---------- */
+function v2NotaStatus(id, msg) { const el = document.getElementById('qns-' + id); if (el) el.textContent = msg; }
+function v2NotaDigitada(id, texto) {
+  V2.notas[id] = { t: texto.slice(0, 5000), ts: Date.now(), pend: true };
+  v2SalvarLocal();
+  v2NotaStatus(id, 'Salvando…');
+  debounce('v2n:' + id, () => v2NotaEnviar(id), 800);
+}
+async function v2NotaEnviar(id) {
+  const n = V2.notas[id]; if (!n || !n.pend) return;
+  if (V2.sem.anotacoes || !SB.sess) { v2NotaStatus(id, 'Salva só neste aparelho: o servidor ainda não guarda anotações.'); return; }
+  const t = n.t, uid = SB.sess.user.id;
+  try {
+    if (t.trim()) await sbRest('anotacoes?on_conflict=user_id,questao_id', { method: 'POST', body: { user_id: uid, questao_id: id, texto: t }, prefer: 'resolution=merge-duplicates,return=minimal' });
+    else await sbRest(`anotacoes?user_id=eq.${encodeURIComponent(uid)}&questao_id=eq.${encodeURIComponent(id)}`, { method: 'DELETE', prefer: 'return=minimal' });
+    const cur = V2.notas[id];
+    if (cur && cur.t === t) { cur.pend = false; if (!t.trim()) delete V2.notas[id]; v2SalvarLocal(); v2NotaStatus(id, 'Anotação salva.'); }
+  } catch (e) {
+    if (v2Faltando(e)) { V2.sem.anotacoes = true; V2.sem.denuncias = true; v2NotaStatus(id, 'Salva só neste aparelho: o servidor ainda não guarda anotações.'); }
+    else v2NotaStatus(id, 'Salva neste aparelho; será enviada ao servidor quando a conexão voltar.');
+  }
+}
+function v2EnviarPendentes() { for (const [k, n] of Object.entries(V2.notas)) if (n.pend) v2NotaEnviar(k); }
+window.addEventListener('online', () => { if (SB.sess && V2.carregadoPara) v2EnviarPendentes(); });
+function v2NotaAbrir(id, focar) {
+  V2.notaAberta.add(id);
+  const box = document.getElementById('qn-' + id); const btn = document.querySelector(`[data-act="v2-nota"][data-id="${CSS.escape(id)}"]`);
+  if (box) box.hidden = false; if (btn) btn.setAttribute('aria-expanded', 'true');
+  if (focar) { const t = document.getElementById('qnt-' + id); if (t) t.focus(); }
+}
+function v2NotaAlternar(id) {
+  if (V2.notaAberta.has(id)) {
+    V2.notaAberta.delete(id);
+    const box = document.getElementById('qn-' + id); if (box) box.hidden = true;
+    const btn = document.querySelector(`[data-act="v2-nota"][data-id="${CSS.escape(id)}"]`); if (btn) btn.setAttribute('aria-expanded', 'false');
+  } else v2NotaAbrir(id, true);
+}
+
+/* ---------- riscar alternativas (só neste aparelho) ---------- */
+function v2Elim(id, k) {
+  const q = qFind(id); if (!q || q.tipo === 'CE' || !(q.alts && q.alts[k]) || qShown(q)) return;
+  const l = new Set(V2.elim[id] || []);
+  if (l.has(k)) l.delete(k); else l.add(k);
+  if (l.size) V2.elim[id] = [...l].sort(); else delete V2.elim[id];
+  v2SalvarLocal();
+  qRerenderCard(id);
+}
+
+/* ---------- tempo por questão ----------
+   Conta desde que a questão apareceu ou desde a última resposta dada (o que for mais
+   recente): numa página com várias questões, resolvidas em sequência, isso mede
+   cada uma em vez de somar o tempo das anteriores. Teto de 3 h. */
+function v2MarcarTempo(id) {
+  const agora = Date.now(); const t0 = V2.t0.get(id);
+  if (t0) V2.tempo.set(id, Math.min(10800000, Math.max(0, agora - Math.max(t0, V2.ultimaAcao))));
+  V2.t0.delete(id); V2.ultimaAcao = agora;
+}
+function v2TempoParam(id) {
+  const ms = V2.tempo.get(id); V2.tempo.delete(id);
+  return Number.isFinite(ms) ? { p_tempo_ms: Math.round(ms) } : {};
+}
+
+/* ---------- diálogos acessíveis (foco preso, Esc fecha, foco volta) ---------- */
+function v2Dialogo(html, aoAbrir) {
+  const root = $('#dialog-root'); const antes = document.activeElement;
+  root.innerHTML = `<div class="overlay" data-v2dlg="bg">${html}</div>`;
+  const dlg = root.querySelector('[role=dialog]');
+  const focaveis = () => $$('button:not([disabled]),select,textarea,input,[href]', dlg).filter(x => !x.hidden);
+  const fechar = () => { root.innerHTML = ''; document.removeEventListener('keydown', tecla, true); if (antes && antes.isConnected) antes.focus({ preventScroll: true }); };
+  const tecla = e => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fechar(); return; }
+    if (e.key === 'Tab') {
+      const f = focaveis(); if (!f.length) return;
+      const i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+      else if (i < 0) { e.preventDefault(); f[0].focus(); }
+    }
+  };
+  document.addEventListener('keydown', tecla, true);
+  root.querySelector('[data-v2dlg=bg]').addEventListener('click', e => { if (e.target.dataset.v2dlg === 'bg') fechar(); });
+  $$('[data-v2dlg=fechar]', dlg).forEach(b => b.addEventListener('click', fechar));
+  if (aoAbrir) aoAbrir(dlg, fechar);
+  const f = dlg.querySelector('[autofocus]') || focaveis()[0]; if (f) f.focus();
+  return fechar;
+}
+const V2_ATALHOS = [['A – E', 'Escolher a alternativa'], ['C / E', 'Certo / Errado (itens Cebraspe)'], ['Shift + A – E', 'Riscar / desfazer alternativa'], ['Enter', 'Responder'], ['← / →', 'Questão anterior / próxima'], ['F', 'Favoritar'], ['N', 'Abrir a anotação'], ['?', 'Mostrar esta ajuda'], ['Esc', 'Fechar diálogo / sair do modo foco']];
+function v2Ajuda() {
+  v2Dialogo(`<div class="dialog qv2-dlg" role="dialog" aria-modal="true" aria-labelledby="v2AjT">
+    <h2 id="v2AjT">Atalhos de teclado</h2>
+    <p>Valem para a questão destacada na lista (a que você clicou por último). Não funcionam enquanto você digita.</p>
+    <table class="qv2-atalhos"><tbody>${V2_ATALHOS.map(([k, d]) => `<tr><th scope="row"><kbd>${esc(k)}</kbd></th><td>${esc(d)}</td></tr>`).join('')}</tbody></table>
+    <div class="actions"><button type="button" class="btn btn-primary" data-v2dlg="fechar" autofocus>Fechar</button></div>
+  </div>`);
+}
+
+/* ---------- Reportar erro ---------- */
+function v2Reportar(id) {
+  const q = qFind(id); if (!q || V2.sem.denuncias) return;
+  v2Dialogo(`<form class="dialog qv2-dlg" role="dialog" aria-modal="true" aria-labelledby="v2RpT" aria-describedby="v2RpD" novalidate>
+    <h2 id="v2RpT">Reportar erro na questão</h2>
+    <p id="v2RpD">${esc(q.banca)}${q.ano ? ' · ' + esc(q.ano) : ''} · questão ${esc(q.num)}. A moderação vai analisar.</p>
+    <label class="label" for="v2RpM">Motivo</label>
+    <select id="v2RpM" class="input" required autofocus>${V2_MOTIVOS.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select>
+    <label class="label" for="v2RpX">Detalhes <span class="muted">(opcional; obrigatório em “Outro problema”)</span></label>
+    <textarea id="v2RpX" class="input" rows="4" maxlength="1000" placeholder="Ex.: o gabarito definitivo da banca é a letra A."></textarea>
+    <p class="qv2-cont muted" id="v2RpC" aria-live="polite">0/1000</p>
+    <p class="msg msg-err" id="v2RpE" role="alert" hidden></p>
+    <div class="actions"><button type="button" class="btn" data-v2dlg="fechar">Cancelar</button><button type="submit" class="btn btn-primary" id="v2RpOk">Enviar</button></div>
+  </form>`, (dlg, fechar) => {
+    const x = dlg.querySelector('#v2RpX'), m = dlg.querySelector('#v2RpM'), er = dlg.querySelector('#v2RpE'), ok = dlg.querySelector('#v2RpOk');
+    const erro = msg => { er.textContent = msg; er.hidden = false; };
+    x.addEventListener('input', () => { dlg.querySelector('#v2RpC').textContent = x.value.length + '/1000'; });
+    dlg.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (ok.disabled) return;
+      const det = x.value.trim();
+      if (m.value === 'outro' && !det) { erro('Descreva o problema no campo de detalhes.'); x.focus(); return; }
+      ok.disabled = true; ok.textContent = 'Enviando…'; er.hidden = true;
+      try {
+        await sbRest('rpc/denunciar', { method: 'POST', body: { p_questao: id, p_motivo: m.value, p_detalhe: det } });
+        V2.denunciadas.add(id); fechar(); qRerenderCard(id);
+        toast('Obrigado! Seu relato foi enviado para a moderação.', 'ok');
+        return;
+      } catch (err) {
+        const s = String(err.message || '');
+        if (/ja_denunciada|23505/.test(s)) { V2.denunciadas.add(id); erro('Você já reportou esta questão e o relato ainda está em análise. Aguarde a resposta da moderação.'); }
+        else if (/limite_diario/.test(s)) erro('Você atingiu o limite de 20 relatos por dia. Tente de novo amanhã.');
+        else if (rpcFaltando(err)) { V2.sem.denuncias = true; erro('O envio de relatos ainda não está disponível: o servidor precisa ser atualizado. Tente mais tarde.'); }
+        else if (/P0002|23503/.test(s)) erro('Esta questão ainda não está no servidor (questões suas são enviadas na sincronização). Tente de novo em instantes.');
+        else if (!err.status) erro('Sem conexão com o servidor. Verifique a internet e tente de novo.');
+        else erro('Não foi possível enviar agora. Tente de novo em instantes.');
+      }
+      ok.disabled = false; ok.textContent = 'Enviar';
+      if (V2.sem.denuncias || V2.denunciadas.has(id)) { ok.hidden = true; v2Atualizar(); }
+    });
+  });
+}
+
+/* ---------- questão atual e atalhos de teclado ---------- */
+function v2Cards() { return $$('#qList .qcard[id^="q-"]'); }
+function v2CardAtual() {
+  const a = document.activeElement && document.activeElement.closest && document.activeElement.closest('#qList .qcard[id^="q-"]');
+  if (a) return a;
+  const c = V2.cur && document.getElementById('q-' + V2.cur);
+  return c && c.closest('#qList') ? c : v2Cards()[0] || null;
+}
+function v2Marcar(id) {
+  V2.cur = id;
+  v2Cards().forEach(c => c.classList.toggle('is-cur', c.id === 'q-' + id));
+}
+function v2Focar(card) {
+  if (!card) return;
+  v2Marcar(card.id.slice(2));
+  card.focus({ preventScroll: true });
+  card.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+function v2Navegar(d) {
+  const cs = v2Cards(); const cur = v2CardAtual(); if (!cs.length) return;
+  const i = cs.indexOf(cur) + d;
+  if (i >= 0 && i < cs.length) { v2Focar(cs[i]); return; }
+  const pg = $$('[data-act="q-page"]').find(b => !b.disabled && +b.dataset.p === ui.qpage + d);   // vira a página
+  if (!pg) return;
+  pg.click();
+  const n = v2Cards(); v2Focar(d > 0 ? n[0] : n[n.length - 1]);
+}
+document.addEventListener('focusin', e => { const c = e.target.closest && e.target.closest('#qList .qcard[id^="q-"]'); if (c && V2.cur !== c.id.slice(2)) v2Marcar(c.id.slice(2)); });
+document.addEventListener('pointerdown', e => { const c = e.target.closest && e.target.closest('#qList .qcard[id^="q-"]'); if (c) v2Marcar(c.id.slice(2)); });
+document.addEventListener('contextmenu', e => {   // botão direito / toque longo risca a alternativa
+  const b = e.target.closest && e.target.closest('.qv2-alt [data-act="q-pick"]');
+  if (!b || b.disabled) return;
+  e.preventDefault(); v2Elim(b.dataset.id, b.dataset.l);
+});
+document.addEventListener('keydown', e => {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || ui.tab !== 'questoes') return;
+  const t = e.target;
+  if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;   // digitando: atalhos desligados
+  if ($('#dialog-root').children.length || ui.drawer || document.getElementById('auth')) return;
+  if (e.key === 'Escape' && V2.prefs.foco) { e.preventDefault(); V2.prefs.foco = false; v2AplicarPrefs(); v2Atualizar(); return; }
+  if (e.key === '?') { e.preventDefault(); v2Ajuda(); return; }
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); v2Navegar(e.key === 'ArrowRight' ? 1 : -1); return; }
+  const card = v2CardAtual(); if (!card) return;
+  const id = card.id.slice(2); const q = qFind(id); if (!q) return;
+  const k = e.key.length === 1 ? e.key.toUpperCase() : e.key;
+  if (k === 'Enter') {
+    if (t && t.closest && t.closest('button,a') && !t.matches('[data-act="q-pick"]')) return;   // Enter num botão faz o que o botão faz
+    if (!ui.qsel[id] || qShown(q)) return;
+    e.preventDefault(); v2Marcar(id); qAnswer(id);
+    const c = document.getElementById('q-' + id); if (c) c.focus({ preventScroll: true });
+    return;
+  }
+  if (k === 'F') { e.preventDefault(); v2Fav(id); return; }
+  if (k === 'N') { e.preventDefault(); v2NotaAbrir(id, true); return; }
+  if (/^[A-E]$/.test(k)) {
+    const ok = q.tipo === 'CE' ? (k === 'C' || k === 'E') : !!(q.alts && q.alts[k]);
+    if (!ok || qShown(q)) return;
+    e.preventDefault();
+    if (e.shiftKey) { v2Elim(id, k); } else { ui.qsel[id] = k; qRerenderCard(id); }
+    const c = document.getElementById('q-' + id); if (c) { v2Marcar(id); c.focus({ preventScroll: true }); }
+  }
+});
+function v2Click(act, el) {
+  switch (act) {
+    case 'v2-fav': v2Fav(el.dataset.id); break;
+    case 'v2-nota': v2NotaAlternar(el.dataset.id); break;
+    case 'v2-elim': v2Elim(el.dataset.id, el.dataset.el); { const b = document.querySelector(`[data-act="v2-elim"][data-id="${CSS.escape(el.dataset.id)}"][data-el="${el.dataset.el}"]`); if (b) b.focus({ preventScroll: true }); } break;
+    case 'v2-reportar': v2Reportar(el.dataset.id); break;
+    case 'v2-ajuda': v2Ajuda(); break;
+    case 'v2-fonte': V2.prefs.fz = Math.max(-2, Math.min(4, V2.prefs.fz + (+el.dataset.d || 0))); v2AplicarPrefs(); v2Atualizar(); { const b = document.querySelector(`[data-act="v2-fonte"][data-d="${el.dataset.d}"]`); if (b && !b.disabled) b.focus({ preventScroll: true }); } break;
+    case 'v2-foco': V2.prefs.foco = !V2.prefs.foco; v2AplicarPrefs(); v2Atualizar(); { const b = $('[data-act="v2-foco"]'); if (b) b.focus({ preventScroll: true }); } break;
+  }
+}
+/* ==== fim resolução v2 ==== */
 
 function qImportSave() {
   const p = parseQuestions(ui.qimp.text);
@@ -2996,6 +3419,7 @@ async function logout() {
   try { await fetch(SB_URL + '/auth/v1/logout', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB.sess.access_token } }); } catch (e) {}
   sbSetSess(null);
   try { localStorage.removeItem(KEY); localStorage.removeItem(DONO_KEY); } catch (e) {}
+  v2Limpar();   /* resolução v2: anotações locais saem junto com a conta */
   location.hash = ''; location.reload();
 }
 
@@ -3006,6 +3430,7 @@ document.addEventListener('click', async e => {
   const el = e.target.closest('[data-act]');
   if (!el || el.disabled) return;
   const act = el.dataset.act;
+  if (act.startsWith('v2-')) { v2Click(act, el); return; }   /* resolução v2 */
   const ed = active();
   switch (act) {
     case 'tab': if (el.dataset.tab === 'registrar' && ui.tab === 'disciplinas') ui.reg.d = ui.disc; go(el.dataset.tab); break;
@@ -3135,6 +3560,7 @@ document.addEventListener('input', e => {
   const el = e.target;
   const ed = active();
   if (el.dataset.imp) { ui.imp[el.dataset.imp] = el.value; ui.imp.msg = null; if (el.dataset.imp === 'text') { ui.imp.cargo = ''; refreshImport(); } return; }
+  if (el.dataset.v2nota) { v2NotaDigitada(el.dataset.v2nota, el.value); return; }   /* resolução v2 */
   if (el.dataset.qimp) { ui.qimp[el.dataset.qimp] = el.value; if (el.dataset.qimp === 'text') debounce('qimp', qImpRefresh, 250); return; }
   if (el.dataset.qf === 'q') {
     ui.qf.q = el.value;
@@ -3233,7 +3659,8 @@ render();
 // gancho para testes automatizados
 window.__estudos = {
   get state() { return S; }, ui, parseEdital, registerStudy, deleteRecord, ensureGarden, buildGarden, render, save, validate,
-  setToday(d) { TODAY_OVERRIDE = d; checkDay(); }, today, amap, statsFor, pdfToText
+  setToday(d) { TODAY_OVERRIDE = d; checkDay(); }, today, amap, statsFor, pdfToText,
+  v2: V2   /* resolução v2 */
 };
 }
 </script>
