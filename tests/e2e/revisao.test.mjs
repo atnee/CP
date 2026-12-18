@@ -126,6 +126,40 @@ test('revisão: "Revisar hoje" mostra uma questão por vez e responde pelo servi
   await ctx.close();
 });
 
+test('revisão: anotação e favorito do servidor aparecem na sessão sem passar por Questões', async () => {
+  const pessoal = async ({ route, p, m, json }) => {
+    if (p === '/rest/v1/anotacoes' && m === 'GET') { await json(route, 200, [{ questao_id: 'fgv-t-1', texto: 'nota antiga do servidor', atualizado_em: new Date().toISOString() }]); return true; }
+    if (p === '/rest/v1/favoritos' && m === 'GET') { await json(route, 200, [{ questao_id: 'fgv-t-1' }]); return true; }
+    return undefined;
+  };
+  const { page, ctx, fake, problemas } = await abrir({ extras: [pessoal, revExtras({ devidas: ['fgv-t-1'] })] });
+  await irPara(page, 'revisao');
+  await page.click('[data-act="rev-iniciar"]');
+  await page.locator('#revSessao #q-fgv-t-1').waitFor();
+  await page.click('#revSessao [data-act="v2-nota"][data-id="fgv-t-1"]');
+  assert.equal(await page.inputValue('#qn-fgv-t-1 textarea'), 'nota antiga do servidor', 'anotação carregada antes de mostrar o cartão');
+  assert.equal(fake.db.chamadas.filter(c => c.p === '/rest/v1/anotacoes' && c.m === 'POST').length, 0, 'não sobrescreve a anotação do servidor');
+  assert.deepEqual(problemas, []);
+  await ctx.close();
+});
+
+test('revisão: resposta na aba Questões atualiza resumo e caderno ao voltar para Revisão', async () => {
+  const { page, ctx, fake, problemas } = await abrir({ extras: [revExtras({ devidas: [] })] });
+  await irPara(page, 'revisao');
+  await page.locator('[data-rev="resumo"]').waitFor();
+  const r0 = chamadas(fake, 'resumo_erros').length, c0 = chamadas(fake, 'caderno_erros').length;
+  await irPara(page, 'questoes');
+  await page.click('[data-act="q-pick"][data-id="fgv-t-1"][data-l="A"]');
+  await page.click('[data-act="q-answer"][data-id="fgv-t-1"]');
+  assert.ok(await esperar(() => chamadas(fake, 'responder').length === 1));
+  await page.locator('#q-fgv-t-1 .qres').waitFor();
+  await irPara(page, 'revisao');
+  assert.ok(await esperar(() => chamadas(fake, 'resumo_erros').length > r0), 'resumo pedido de novo');
+  assert.ok(await esperar(() => chamadas(fake, 'caderno_erros').length > c0), 'caderno pedido de novo');
+  assert.deepEqual(problemas, []);
+  await ctx.close();
+});
+
 test('revisão: banco sem a migração 0011 esconde a aba e não quebra', async () => {
   const { page, ctx, fake, problemas } = await abrir();
   assert.ok(await esperar(() => chamadas(fake, 'resumo_erros').length >= 1));

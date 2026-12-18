@@ -2194,6 +2194,8 @@ function render() {
 }
 function go(tab, opts = {}) {
   if (!TABS.some(t => t.id === tab)) tab = 'dashboard';
+  if (tab === 'revisao' && ui.tab !== 'revisao' && typeof REV !== 'undefined') REV.velho = true;   // cartões vencem com o tempo
+  if (tab === 'desempenho' && ui.tab !== 'desempenho' && typeof DES !== 'undefined') DES.chave = null;
   ui.tab = tab;
   ui.drawer = null;
   if (tab !== 'registrar') ui.reg.msg = null;
@@ -2652,6 +2654,7 @@ async function qbsResponder(q, a) {
     feito = true;
     save();
     qbsAtualizarFacetas();
+    estudoMudou();
     qbsRecarregarQuestao(q);   /* correções Sprint 3: traz o comentário (obs) liberado pela resposta */
   } catch (e) {
     if (planoErroLimite(e)) planoAvisarLimite(); else {   /* planos Sprint 3: limite diário do plano */
@@ -3148,7 +3151,7 @@ async function qRegistrar(id, tentativa, anterior) {
     const novo = { a, ok: !!r.correta, ts: Date.parse(r.respondida_em) || cur.ts, c: r.acertos, e: r.erros };
     S.qb.ans[id] = novo;
     if (SYNC.pushed) SYNC.pushed.set('a:' + id, JSON.stringify(novo));
-    saveLocal();
+    saveLocal(); estudoMudou();
     if (novo.ok !== cur.ok) { const y = window.scrollY; renderView(); window.scrollTo(0, y); }
   } catch (e) {
     if (planoErroLimite(e)) {   /* planos Sprint 3: o servidor recusou (limite do plano); a resposta não conta */
@@ -3216,8 +3219,13 @@ function v2SalvarLocal() {
 function v2Limpar() { try { if (V2.uid) localStorage.removeItem(V2_KEY + V2.uid); } catch (e) {} }
 
 /* carrega favoritos e anotações do servidor uma vez por sessão */
-async function v2Carregar() {
-  if (!SB.sess || V2.carregadoPara === SB.sess.user.id) return;
+function v2Carregar() {   // devolve a carga em andamento, para quem precisa esperar (revisão)
+  if (!SB.sess) return Promise.resolve();
+  if (V2.carregadoPara === SB.sess.user.id) return V2.carga || Promise.resolve();
+  V2.carga = v2CarregarAgora().catch(e => console.warn(e));
+  return V2.carga;
+}
+async function v2CarregarAgora() {
   const uid = SB.sess.user.id;
   V2.carregadoPara = uid; v2Local(uid);
   const [f, n] = await Promise.allSettled([sbAll('favoritos?select=questao_id'), sbAll('anotacoes?select=questao_id,texto,atualizado_em')]);
@@ -4183,7 +4191,10 @@ ICON.revisao = I('<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4.5V9h4.5"/><pa
 const REV_MOTIVOS = [['nao_sabia', 'Não sabia o conteúdo'], ['confundi_conceito', 'Confundi conceitos'], ['interpretacao', 'Erro de interpretação'],
   ['distracao', 'Distração'], ['pegadinha', 'Pegadinha da banca'], ['tempo', 'Falta de tempo'], ['outro', 'Outro']];
 const REV_ESTADO = { nova: 'Nova', aprendendo: 'Aprendendo', revisao: 'Em revisão', reaprendendo: 'Reaprendendo' };
+/* revisão Sprint 4: depois de uma resposta gravada no servidor, resumo, caderno e desempenho ficam velhos */
+function estudoMudou() { if (typeof REV !== 'undefined') REV.velho = true; if (typeof DES !== 'undefined') DES.chave = null; }
 const REV = {
+  velho: false,            // há respostas novas: recarregar resumo e caderno ao abrir a aba
   ausente: false,          // banco sem a migração 0011
   resumo: null,            // linhas de resumo_erros()
   resumoErro: '', carregandoResumo: null,
@@ -4251,6 +4262,7 @@ async function revIniciar() {
   if (REV.carregandoFila) return;
   REV.carregandoFila = true; revRender();
   try {
+    if (SB.sess) { v2Local(SB.sess.user.id); await v2Carregar(); }   // anotações e favoritos antes de mostrar os cartões
     const linhas = await sbRest('rpc/revisoes_hoje', { method: 'POST', body: { p_limite: 20 } });
     const rows = (Array.isArray(linhas) ? linhas : []).map(qbsNorm);
     await qbsImagens(rows);
@@ -4349,6 +4361,7 @@ function revViewSessao() {
 function viewRevisao() {
   if (!SB.sess) return `<div class="view-anim"><section class="card"><h1 class="card-title">Revisão</h1><p class="muted">Entre na sua conta para usar o caderno de erros e a revisão espaçada.</p></section></div>`;
   if (REV.ausente) return `<div class="view-anim"><section class="card" data-rev="indisponivel"><h1 class="card-title">Revisão</h1><p class="muted">O caderno de erros e a revisão espaçada ainda não estão disponíveis no servidor. Suas respostas continuam sendo registradas normalmente.</p></section></div>`;
+  if (REV.velho && !(REV.fila && REV.fila.length)) { REV.velho = false; REV.resumoErro = ''; revCarregarResumo(); if (REV.cad && !REV.cad.carregando) REV.cad = null; }
   if (REV.resumo === null && !REV.resumoErro) revCarregarResumo();
   if (!REV.cad) revCarregarCaderno();
   const n = revDevidas();
@@ -4422,7 +4435,9 @@ document.addEventListener('change', e => {
 const DES = { dias: 30, dados: null, chave: null, carregando: null, erro: '', ausente: false, tabela: false, grupo: 'materia' };
 const DES_PERIODOS = [7, 30, 90];
 function desLimpar() { DES.dados = null; DES.chave = null; DES.carregando = null; DES.erro = ''; DES.ausente = false; }
-function desPeriodo() { const ate = today(); return { p_de: addDays(ate, -(DES.dias - 1)), p_ate: ate }; }
+/* o banco agrupa por dia em America/Sao_Paulo: o período usa a mesma data */
+function hojeBR() { if (TODAY_OVERRIDE) return TODAY_OVERRIDE; try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch (e) { return today(); } }
+function desPeriodo() { const ate = hojeBR(); return { p_de: addDays(ate, -(DES.dias - 1)), p_ate: ate }; }
 function desGarantir() {
   if (DES.ausente || !SB.sess) return;
   const per = desPeriodo(), chave = per.p_de + '|' + per.p_ate;

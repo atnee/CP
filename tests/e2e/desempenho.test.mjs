@@ -100,7 +100,9 @@ test('desempenho: KPIs de 1ª tentativa x repetições, calendário e grupos do 
 test('desempenho: seletor de período pede ao servidor as datas certas', async () => {
   const { page, ctx, est, problemas } = await abrirDes();
   await page.waitForSelector('#desKpis');
-  const hoje = await page.evaluate(() => window.__estudos.today());
+  // o banco agrupa por dia de Brasília: o período usa a data de lá, não a do navegador
+  const hoje = await page.evaluate(() => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()));
+  assert.equal(est.pedidos[0].p_ate, hoje);
   await page.click('[data-act="des-periodo"][data-v="7"]');
   assert.ok(await esperar(() => est.pedidos.length === 2));
   assert.deepEqual(est.pedidos[1], { p_de: addDias(hoje, -6), p_ate: hoje });
@@ -114,6 +116,29 @@ test('desempenho: seletor de período pede ao servidor as datas certas', async (
   // voltar para um período já visto pede de novo (dados podem ter mudado), sem erros
   await page.click('[data-act="des-periodo"][data-v="30"]');
   assert.ok(await esperar(() => est.pedidos.length === 4));
+  assert.deepEqual(problemas, []);
+  await ctx.close();
+});
+
+test('desempenho: datas em Brasília mesmo com o navegador em outro fuso', async () => {
+  const { page, ctx, est, problemas } = await abrirDes({}, { contexto: { timezoneId: 'Pacific/Kiritimati' } });
+  await page.waitForSelector('#desKpis');
+  const br = await page.evaluate(() => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()));
+  assert.equal(est.pedidos[0].p_ate, br);
+  assert.deepEqual(problemas, []);
+  await ctx.close();
+});
+
+test('desempenho: nova resposta faz o painel pedir os números de novo', async () => {
+  const { page, ctx, est, fake, problemas } = await abrirDes();
+  await page.waitForSelector('#desKpis');
+  const n0 = est.pedidos.length;
+  await irPara(page, 'questoes');
+  await page.click('[data-act="q-pick"][data-id="fgv-t-1"][data-l="B"]');
+  await page.click('[data-act="q-answer"][data-id="fgv-t-1"]');
+  await page.locator('#q-fgv-t-1 .qres').waitFor();
+  await irPara(page, 'desempenho');
+  assert.ok(await esperar(() => est.pedidos.length > n0), 'pediu meu_desempenho de novo');
   assert.deepEqual(problemas, []);
   await ctx.close();
 });
