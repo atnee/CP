@@ -87,6 +87,22 @@ test('revisão: motivo do erro e observação são gravados pelo definir_motivo_
   await ctx.close();
 });
 
+test('revisão: observação salva durante uma gravação lenta não se perde', async () => {
+  let lenta = true;
+  const devagar = async ({ p }) => { if (p === '/rest/v1/rpc/definir_motivo_erro' && lenta) { lenta = false; await new Promise(r => setTimeout(r, 800)); } return undefined; };
+  const { page, ctx, fake, problemas } = await abrir({ extras: [devagar, revExtras({ devidas: [] })] });
+  await irPara(page, 'revisao');
+  await page.locator('#rvm-fgv-t-1').waitFor();
+  await page.selectOption('#rvm-fgv-t-1', 'pegadinha');          // começa a 1ª gravação (lenta)
+  await page.fill('#rvn-fgv-t-1', 'texto novo');
+  await page.click('[data-act="rev-salvar"][data-id="fgv-t-1"]');  // enquanto a 1ª não terminou
+  assert.ok(await esperar(() => chamadas(fake, 'definir_motivo_erro').length === 2), 'grava de novo ao terminar a 1ª');
+  assert.equal(chamadas(fake, 'definir_motivo_erro')[1].body.p_nota, 'texto novo');
+  await page.locator('#rvs-fgv-t-1', { hasText: 'Salvo.' }).waitFor();
+  assert.deepEqual(problemas, []);
+  await ctx.close();
+});
+
 test('revisão: "Revisar hoje" mostra uma questão por vez e responde pelo servidor', async () => {
   const { page, ctx, fake, problemas } = await abrir({ extras: [revExtras({ devidas: ['fgv-t-1', 'ceb-t-1'] })] });
   // já respondida antes (errada) na aba Questões: na revisão aparece de novo para responder

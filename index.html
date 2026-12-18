@@ -4202,10 +4202,11 @@ const REV = {
   fila: null, i: 0, carregandoFila: false,
   cad: null,               // { ger, itens, cursor, total, cont, carregando, erro }
   f: { materia: '', motivo: '', recorrentes: false, acertada_depois: false },
-  salvando: new Set()
+  salvando: new Set(),
+  denovo: new Set()        // edição feita enquanto o motivo era gravado
 };
 function revDisponivel() { return !!(SB.sess && !REV.ausente); }
-function revLimpar() { REV.ausente = false; REV.resumo = null; REV.resumoErro = ''; REV.sessao.clear(); REV.fila = null; REV.i = 0; REV.cad = null; }
+function revLimpar() { REV.ausente = false; REV.resumo = null; REV.resumoErro = ''; REV.sessao.clear(); REV.denovo.clear(); REV.fila = null; REV.i = 0; REV.cad = null; }
 function revSemMigracao() {
   REV.ausente = true;
   renderSide();
@@ -4306,7 +4307,7 @@ function revMotivoForm(id, motivo, nota) {
     </div><p class="rev-st" id="rvs-${k}" role="status" aria-live="polite"></p>`;
 }
 async function revSalvarMotivo(id) {
-  if (REV.salvando.has(id)) return;
+  if (REV.salvando.has(id)) { REV.denovo.add(id); const st0 = document.getElementById('rvs-' + id); if (st0) st0.textContent = 'Salvando…'; return; }   // grava de novo ao terminar, com o texto mais recente
   const sel = document.getElementById('rvm-' + id), txt = document.getElementById('rvn-' + id), st = document.getElementById('rvs-' + id);
   if (!sel) return;
   const motivo = sel.value || null, nota = txt ? txt.value.trim().slice(0, 500) : '';
@@ -4315,11 +4316,14 @@ async function revSalvarMotivo(id) {
     const r = await sbRest('rpc/definir_motivo_erro', { method: 'POST', body: { p_questao: id, p_motivo: motivo, p_nota: nota || null } });
     for (const it of (REV.cad && REV.cad.itens) || []) if (it.questao_id === id) { it.motivo_erro = r ? r.motivo_erro : motivo; it.nota_motivo = r ? r.nota_motivo : nota; }
     for (const it of REV.fila || []) if (it.id === id) { it.motivo_erro = r ? r.motivo_erro : motivo; it.nota_motivo = r ? r.nota_motivo : nota; }
-    if (st) st.textContent = 'Salvo.';
+    if (st && !REV.denovo.has(id)) st.textContent = 'Salvo.';
   } catch (e) {
     console.warn(e);
     if (st) st.textContent = e && e.status === 404 && !rpcFaltando(e) ? 'Esta questão não está no caderno.' : 'Não foi possível salvar agora. Tente de novo.';
-  } finally { REV.salvando.delete(id); }
+  } finally {
+    REV.salvando.delete(id);
+    if (REV.denovo.delete(id)) revSalvarMotivo(id);
+  }
 }
 const revData = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }); };
 function revQuando(it) {

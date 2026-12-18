@@ -223,6 +223,20 @@ do $$ declare r record; n int := 0; begin
   raise notice 'ok  resumo_erros por matéria: total, recorrentes, acertadas depois, dominadas e vencidas';
 end $$;
 
+-- questão sem matéria: o rótulo 'Sem matéria' do resumo também funciona como filtro do caderno
+reset role;
+update public.questoes set materia = null where id = 'rv-3';
+set local role authenticated;
+do $$ declare j jsonb; begin
+  if not exists (select 1 from public.resumo_erros() r where r.materia = 'Sem matéria') then raise exception 'FALHA: resumo sem o rótulo Sem matéria'; end if;
+  j := public.caderno_erros('{"materia": "Sem matéria"}');
+  if (j->>'total')::int <> 1 or j->'itens'->0->>'questao_id' <> 'rv-3' then raise exception 'FALHA: filtro Sem matéria %', j; end if;
+  raise notice 'ok  filtro "Sem matéria" do caderno bate com o resumo';
+end $$;
+reset role;
+update public.questoes set materia = 'Administrativo' where id = 'rv-3';
+set local role authenticated;
+
 -- ------------------------------------------------------------ 6) exportação
 do $$ declare j jsonb; begin
   j := public.exportar_meus_dados();

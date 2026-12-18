@@ -362,7 +362,7 @@ begin
     select rv as r, q as q from public.revisoes rv join public.questoes q on q.id = rv.questao_id
      where rv.user_id = v_uid
        and ((q.dono is null and q.situacao not in ('rascunho', 'em_revisao')) or q.dono = v_uid)
-       and (v_mat is null or q.materia = v_mat)
+       and (v_mat is null or coalesce(nullif(q.materia, ''), 'Sem matéria') = v_mat)   -- mesmo rótulo de resumo_erros()
        and (v_area is null or q.area = v_area)
        and (v_banca is null or q.banca = v_banca)
        and (v_mot is null or (v_mot = 'sem_motivo' and rv.motivo_erro is null) or rv.motivo_erro = v_mot)
