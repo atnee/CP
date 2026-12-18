@@ -2327,6 +2327,9 @@ const normTxt = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g
 async function loadBank() {
   qbState = 'loading';
   if (ui.tab === 'questoes') renderView();
+  /* ==== busca no servidor (Sprint 2): com a migração 0004 não baixa mais o banco inteiro ==== */
+  try { if (await qbsIniciar()) return; }
+  catch (e) { console.warn(e); qbState = 'err'; qbErr = ''; if (ui.tab === 'questoes') renderView(); return; }
   try {
     const [q, img] = await Promise.all([
       sbAll('questoes?select=id,src,area,banca,orgao,ano,cargo,prova,num,materia,tipo,ctx,enun,alts,gab,img,fonte&dono=is.null&order=ordem.asc.nullslast,id'),
@@ -2367,12 +2370,263 @@ async function seedBank() {
 }
 function seedCard() {
   if (qbState === 'err' && qbErr === 'tabelas') return `<section class="card view-anim"><h2 class="card-title">Falta criar o banco no Supabase</h2><p class="muted">As tabelas ainda não existem. No Supabase, abra SQL Editor, cole o arquivo <b>01_estrutura.sql</b> e clique em Run. Depois recarregue esta página.</p></section>`;
-  if (qbState !== 'ok' || QB.q.length) return '';
+  if (qbState !== 'ok' || qTemOficiais()) return '';   /* busca no servidor (Sprint 2) */
   return `<section class="card view-anim"><h2 class="card-title">O banco de questões está vazio</h2>
     <p class="muted">Clique abaixo para colocar as 611 questões oficiais (com gabarito e figuras) no seu banco do Supabase. Leva menos de um minuto e só precisa ser feito uma vez.</p>
     <p id="seedMsg" class="msg ${/Não|Só|Falta/.test(SEED.msg) ? 'msg-err' : 'msg-info'}" ${SEED.msg ? '' : 'hidden'}>${esc(SEED.msg)}</p>
     <button class="btn btn-primary" data-act="q-seed" ${SEED.busy ? 'disabled' : ''}>${SEED.busy ? 'Carregando…' : 'Carregar questões oficiais'}</button></section>`;
 }
+
+/* ==== busca no servidor (Sprint 2) ====
+   Com a migração 0004 a lista de questões vem paginada do servidor (rpc/buscar_questoes),
+   sem o gabarito das questões que o usuário ainda não respondeu; quem corrige é o servidor
+   (rpc/responder). Os filtros, os totais e o "desempenho por matéria" vêm de rpc/opcoes_filtros
+   e rpc/contar_questoes; as figuras são baixadas só para a página aberta.
+   Banco sem a migração 0004 (RPC ausente: 404/PGRST202): volta ao loadBank antigo (banco inteiro). */
+const QBS = {
+  on: false,            // modo servidor ligado (a RPC existe)
+  facetas: [],          // linhas de opcoes_filtros(): src, area, banca, prova, materia, ano, tipo, total, respondidas, acertadas
+  chave: null,          // filtros da lista em cache (JSON)
+  ger: 0,               // geração do cache: respostas de pedidos antigos são descartadas
+  total: null,          // contar_questoes() dos filtros atuais
+  paginas: [],          // paginas[k] = questões da página k
+  cursores: [null],     // cursores[k] = cursor para pedir a página k (undefined = não há)
+  carregando: null,     // página sendo pedida
+  erro: ''
+};
+const QBS_STATUS = { nao: 'nao_respondidas', erradas: 'erradas', certas: 'acertadas' };
+function qTemOficiais() { return QBS.on ? QBS.facetas.some(r => r.src === 'oficial') : QB.q.length > 0; }
+/* tenta ligar o modo servidor; devolve false se o banco ainda não tem a migração 0004 */
+async function qbsIniciar() {
+  if (SB.rpcAusente.has('opcoes_filtros')) return false;
+  try {
+    const fac = await sbRest('rpc/opcoes_filtros', { method: 'POST', body: {} });
+    QBS.on = true; QBS.facetas = Array.isArray(fac) ? fac : [];
+    QB = { q: [], img: QB.img || {} };
+    qbsInvalidar();
+    qbState = 'ok';
+    if (ui.tab === 'questoes') renderView();
+    return true;
+  } catch (e) {
+    if (rpcFaltando(e)) { SB.rpcAusente.add('opcoes_filtros'); return false; }
+    throw e;
+  }
+}
+function qbsFiltros() {
+  const f = ui.qf, o = {};
+  for (const k of ['area', 'banca', 'prova', 'materia']) if (f[k]) o[k] = f[k];
+  const t = String(f.q || '').trim(); if (t) o.texto = t.slice(0, 200);
+  if (QBS_STATUS[f.st]) o.status = QBS_STATUS[f.st];
+  if (f.fav) o.favoritas = true;
+  return o;
+}
+function qbsInvalidar() {
+  QBS.ger++; QBS.chave = null; QBS.total = null; QBS.paginas = []; QBS.cursores = [null]; QBS.carregando = null; QBS.erro = '';
+}
+const qbsNorm = x => ({ ...x, num: /^\d+$/.test(x.num || '') ? +x.num : (x.num || ''), ctx: x.ctx || '', img: Array.isArray(x.img) ? x.img : [], fonte: x.fonte || '', obs: x.obs || '', gab: x.gab || null });
+/* garante que a página aberta (ui.qpage) dos filtros atuais está carregada ou a caminho */
+function qbsGarantir() {
+  const chave = JSON.stringify(qbsFiltros());
+  if (chave !== QBS.chave) { qbsInvalidar(); QBS.chave = chave; }
+  if (ui.qpage > 0 && QBS.cursores[ui.qpage] === undefined) ui.qpage = Math.max(0, QBS.paginas.length - 1);
+  const k = ui.qpage;
+  if (!QBS.paginas[k] && QBS.carregando === null && !QBS.erro) qbsBuscarPagina(k);
+}
+async function qbsBuscarPagina(k) {
+  const ger = QBS.ger, filtros = qbsFiltros();
+  QBS.carregando = k; QBS.erro = '';
+  try {
+    const pedidos = [sbRest('rpc/buscar_questoes', { method: 'POST', body: { p_filtros: filtros, p_cursor: QBS.cursores[k], p_limite: QPER } })];
+    if (QBS.total === null) pedidos.push(sbRest('rpc/contar_questoes', { method: 'POST', body: { p_filtros: filtros } }));
+    const [linhas, total] = await Promise.all(pedidos);
+    const rows = (Array.isArray(linhas) ? linhas : []).map(qbsNorm);
+    await qbsImagens(rows);
+    if (ger !== QBS.ger) return;
+    QBS.paginas[k] = rows;
+    if (total !== undefined) QBS.total = +total || 0;
+    QBS.cursores[k + 1] = rows.length === QPER ? rows[rows.length - 1].proximo_cursor : undefined;
+    const ids = new Set(rows.map(q => q.id));
+    QB.q = QB.q.filter(q => !ids.has(q.id)).concat(rows);   // qFind/qCard trabalham com as questões já baixadas
+  } catch (e) {
+    if (ger !== QBS.ger) return;
+    console.warn(e); QBS.erro = 'Não consegui carregar as questões agora (verifique a internet).';
+  } finally { if (ger === QBS.ger) QBS.carregando = null; }
+  qbsRender();
+}
+/* figuras só das questões da página */
+async function qbsImagens(rows) {
+  const falta = [...new Set(rows.flatMap(q => q.img))].filter(id => !(id in QB.img));
+  try {
+    for (let i = 0; i < falta.length; i += 40) {
+      const part = await sbRest('imagens?select=id,dados&id=' + inList(falta.slice(i, i + 40)));
+      for (const im of part || []) QB.img[im.id] = im.dados;
+    }
+  } catch (e) { console.warn(e); }
+}
+/* atualiza a tela sem tirar o foco da busca enquanto a pessoa digita */
+function qbsRender() {
+  if (ui.tab !== 'questoes') return;
+  const box = document.getElementById('qbsRes'), a = document.activeElement;
+  if (box && a && a.closest && a.closest('.qtool')) {
+    box.outerHTML = qbsResultado();
+    const n = document.querySelector('.qfilter-foot [role="status"]'); if (n) n.innerHTML = qbsContagem();
+    return;
+  }
+  const y = window.scrollY; renderView(); window.scrollTo(0, y);
+}
+/* totais por matéria/área ficam desatualizados depois de responder: recarrega em segundo plano */
+function qbsAtualizarFacetas() {
+  if (!QBS.on) return;
+  debounce('qbsfac', async () => {
+    try { const fac = await sbRest('rpc/opcoes_filtros', { method: 'POST', body: {} }); if (Array.isArray(fac)) QBS.facetas = fac; }
+    catch (e) { console.warn(e); return; }
+    const a = document.activeElement;
+    if (ui.tab === 'questoes' && !(a && a.closest && a.closest('.qtool, .qcard'))) { const y = window.scrollY; renderView(); window.scrollTo(0, y); }
+  }, 1500);
+}
+/* depois que a sincronização grava questões próprias, a lista do servidor muda */
+function qbsDepoisDoPush(mudouQuestoes, mudouRespostas) {
+  if (!QBS.on) return;
+  if (mudouQuestoes) { qbsInvalidar(); if (ui.tab === 'questoes') qbsRender(); }
+  if (mudouQuestoes || mudouRespostas) qbsAtualizarFacetas();
+}
+function qbsOpcoes(field) {
+  const set = new Map();
+  for (const r of QBS.facetas) if (r[field] != null && r[field] !== '' && qMatch(r, ui.qf, field)) set.set(r[field], (set.get(r[field]) || 0) + (+r.total || 0));
+  return [...set.entries()].sort((a, b) => String(a[0]).localeCompare(String(b[0]), 'pt-BR'));
+}
+/* questão sem gabarito no navegador: quem corrige é o servidor (precisa de conexão) */
+async function qbsResponder(q, a) {
+  const id = q.id;
+  if (!SB.sess || SB.respondendo.has(id)) return;
+  SB.respondendo.add(id);
+  const b = document.querySelector('[data-act="q-answer"][data-id="' + CSS.escape(id) + '"]');
+  if (b) { b.disabled = true; b.textContent = 'Corrigindo…'; }
+  let feito = false;
+  try {
+    const r = await sbRest('rpc/responder', { method: 'POST', body: { p_questao_id: id, p_resposta: a } });
+    if (!r || !r.gabarito) throw new Error('resposta vazia do servidor');
+    for (const x of QB.q) if (x.id === id) x.gab = r.gabarito;
+    const novo = { a, ok: !!r.correta, ts: Date.parse(r.respondida_em) || Date.now(), c: +r.acertos || 0, e: +r.erros || 0 };
+    S.qb.ans[id] = novo;
+    if (SYNC.pushed) SYNC.pushed.set('a:' + id, JSON.stringify(novo));   // o servidor já gravou
+    ui.qredo.delete(id); ui.qkeep.add(id); delete ui.qsel[id];
+    feito = true;
+    save();
+    qbsAtualizarFacetas();
+  } catch (e) {
+    console.warn(e);
+    toast(e && e.status ? 'Não foi possível corrigir esta questão agora. Tente de novo.' : 'Sem conexão: a correção é feita no servidor. Tente de novo quando a internet voltar.', 'err');
+  } finally { SB.respondendo.delete(id); }
+  const y = window.scrollY; renderView(); window.scrollTo(0, y);
+  if (feito) { const res = document.querySelector('#q-' + CSS.escape(id) + ' .qres'); if (res) res.setAttribute('tabindex', '-1'); }
+}
+function qbsContagem() {
+  const n = QBS.total;
+  return n === null ? `<b class="qfound">…</b> buscando questões` : `<b class="qfound">${n.toLocaleString('pt-BR')}</b> ${n === 1 ? 'questão encontrada' : 'questões encontradas'}`;
+}
+/* lista da página + paginação (região atualizada quando a página chega) */
+function qbsResultado() {
+  const k = ui.qpage, rows = QBS.paginas[k];
+  const minhas = new Set(S.qb.custom.map(q => q.id));
+  const vis = rows ? rows.filter(q => q.src !== 'minha' || minhas.has(q.id)) : null;   // própria excluída aqui some antes de sincronizar
+  const temProx = QBS.cursores[k + 1] !== undefined && (QBS.total === null || (k + 1) * QPER < QBS.total);
+  const pages = QBS.total !== null ? Math.max(1, Math.ceil(QBS.total / QPER)) : null;
+  const lista = vis ? (vis.length ? vis.map(qCard).join('') : `<section class="card qcard"><p class="empty">Nenhuma questão com esses filtros.</p></section>`)
+    : QBS.erro ? `<section class="card qcard"><p class="qwarn">${esc(QBS.erro)}</p><button type="button" class="btn btn-sm" data-act="q-retry">Tentar de novo</button></section>`
+    : `<section class="card qcard"><p class="empty">Carregando questões…</p></section>`;
+  const pager = k > 0 || temProx ? `<nav class="qpager" aria-label="Páginas">
+      <button type="button" class="btn btn-sm" data-act="q-page" data-p="${k - 1}" ${k ? '' : 'disabled'} aria-label="Página anterior">${ICON.left}<span class="hide-sm">Anterior</span></button>
+      <span class="qpg">${k + 1}${pages ? ` <span class="muted">de ${pages}</span>` : ''}</span>
+      <button type="button" class="btn btn-sm" data-act="q-page" data-p="${k + 1}" ${temProx ? '' : 'disabled'} aria-label="Próxima página"><span class="hide-sm">Próxima</span>${ICON.right}</button>
+    </nav>` : '';
+  return `<div id="qbsRes" aria-busy="${!rows && !QBS.erro}"><div id="qList">${lista}</div>${pager}</div>`;
+}
+function viewQuestoesServidor() {
+  qbsGarantir();
+  const f = ui.qf, fac = QBS.facetas;
+  const scope = fac.filter(r => qMatch(r, f));
+  let tot = 0, res = 0, ok = 0;
+  const byMat = new Map();
+  for (const r of scope) {
+    const m = byMat.get(r.materia) || { t: 0, r: 0, ok: 0 };
+    m.t += +r.total || 0; m.r += +r.respondidas || 0; m.ok += +r.acertadas || 0;
+    tot += +r.total || 0; res += +r.respondidas || 0; ok += +r.acertadas || 0;
+    byMat.set(r.materia, m);
+  }
+  const bad = res - ok;
+  const mats = [...byMat.entries()].sort((a, b) => b[1].r - a[1].r || b[1].t - a[1].t || String(a[0]).localeCompare(String(b[0]), 'pt-BR'));
+  const of = fac.filter(r => r.src === 'oficial');
+  const nOf = of.reduce((s, r) => s + (+r.total || 0), 0);
+  const provas = new Set(of.map(r => r.prova)).size;
+  const areas = [...new Set(fac.map(r => r.area).concat(S.qb.custom.map(q => q.area)))].filter(Boolean).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const im = ui.qimp;
+  const parsed = im.open ? parseQuestions(im.text) : null;
+  const nAct = [f.banca, f.prova, f.materia].filter(Boolean).length + (f.st !== 'todas' ? 1 : 0);
+  const w = n => tot ? (n / tot * 100).toFixed(2) : 0;
+  return `<div class="view-anim qb">
+    <section class="card qhero">
+      <div class="qhead">
+        <div>
+          <h1 class="qtitle">Banco de questões</h1>
+          <p class="muted">${plural(nOf, 'questão oficial', 'questões oficiais')} de ${plural(provas, 'prova', 'provas')}, gabarito definitivo${S.qb.custom.length ? ` · ${plural(S.qb.custom.length, 'questão sua', 'questões suas')}` : ''}</p>
+        </div>
+        <button type="button" class="btn" data-act="q-imp-toggle" aria-expanded="${im.open}">${ICON.plus} Adicionar questões</button>
+      </div>
+      <div class="qseg" role="group" aria-label="Área">
+        <button type="button" class="qseg-b" data-act="q-area" data-v="" aria-pressed="${!f.area}">Todas</button>
+        ${areas.map(a => `<button type="button" class="qseg-b" data-act="q-area" data-v="${esc(a)}" aria-pressed="${f.area === a}">${esc(a)}</button>`).join('')}
+      </div>
+      <div class="qperf">
+        <div class="qbig"><b>${res ? pct(ok, res) + '%' : '–'}</b><span>de acertos</span></div>
+        <div class="qprog">
+          <div class="qprog-bar" role="img" aria-label="${res} de ${tot} resolvidas: ${ok} certas e ${bad} erradas"><i class="g" style="width:${w(ok)}%"></i><i class="r" style="width:${w(bad)}%"></i></div>
+          <div class="qlegend"><span><i class="g"></i>${ok.toLocaleString('pt-BR')} certas</span><span><i class="r"></i>${bad.toLocaleString('pt-BR')} erradas</span><span><i></i>${(tot - res).toLocaleString('pt-BR')} por resolver</span></div>
+        </div>
+      </div>
+      ${mats.length > 1 ? `<details class="qmat"${ui.qmatOpen ? ' open' : ''} data-qmat><summary>Desempenho por matéria</summary>
+        <div class="qmat-list">${mats.map(([m, s]) => `<button type="button" class="qmat-row" data-act="q-mat" data-v="${esc(m)}" aria-pressed="${f.materia === m}">
+          <span class="qmat-n">${esc(m)}</span>
+          <span class="qbar" aria-hidden="true"><i class="g" style="width:${s.t ? s.ok / s.t * 100 : 0}%"></i><i class="r" style="width:${s.t ? (s.r - s.ok) / s.t * 100 : 0}%"></i></span>
+          <span class="qmat-v">${s.r ? pct(s.ok, s.r) + '%' : '–'} <span class="muted">${s.r}/${s.t}</span></span></button>`).join('')}</div>
+      </details>` : ''}
+    </section>
+    ${im.open ? `<section class="card" aria-labelledby="qiT">
+      <h2 class="card-title" id="qiT">Adicionar minhas questões</h2>
+      <div class="qimp-grid">
+        <div><label class="sr-only" for="qImpText">Questões para importar</label>
+          <textarea id="qImpText" class="input qimp-text" data-qimp="text" placeholder="Cole aqui as questões">${esc(im.text)}</textarea>
+          <div class="qimp-def">
+            <label for="qImpArea">Área padrão<input id="qImpArea" class="input" data-qimp="area" value="${esc(im.area)}" placeholder="Ex.: Engenharia Elétrica"></label>
+            <label for="qImpMat">Matéria padrão<input id="qImpMat" class="input" data-qimp="materia" value="${esc(im.materia)}" placeholder="Ex.: Circuitos elétricos"></label>
+          </div>
+          <div id="qImpStatus">${qImpStatus(parsed)}</div>
+          <div class="qactions"><button type="button" class="btn btn-primary" id="qImpSave" data-act="q-imp-save" ${parsed && parsed.out.length ? '' : 'disabled'}>${qImpSaveLabel(parsed)}</button>
+          <button type="button" class="btn btn-ghost" data-act="q-imp-toggle">Cancelar</button></div>
+        </div>
+        ${QIMP_HELP}
+      </div>
+    </section>` : ''}
+    <section class="card qtool" aria-label="Filtros">
+      <div class="qsearch">
+        <label class="sr-only" for="qfQ">Buscar no texto das questões</label>
+        <span class="qsearch-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
+        <input id="qfQ" class="input" type="search" data-qf="q" value="${esc(f.q)}" placeholder="Buscar no enunciado: transformador, habeas corpus…">
+        <button type="button" class="btn qfilt-tg" data-act="q-filt" aria-expanded="${ui.qfOpen}" aria-controls="qfBox">Filtros${nAct ? ` <span class="qcount">${nAct}</span>` : ''}</button>
+      </div>
+      <div class="qb-filters ${ui.qfOpen ? 'open' : ''}" id="qfBox">
+        ${qSel('qfBanca', 'Banca', 'banca', 'Todas')}
+        ${qSel('qfProva', 'Prova', 'prova', 'Todas')}
+        ${qSel('qfMat', 'Matéria', 'materia', 'Todas')}
+        <label for="qfSt">Situação<select id="qfSt" class="input" data-qf="st">${QSTATUS.map(([v, l]) => `<option value="${v}" ${f.st === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      </div>
+      <div class="qfilter-foot"><span class="muted" role="status">${qbsContagem()}</span>
+        ${f.area || f.banca || f.prova || f.materia || f.q || f.st !== 'todas' ? `<button type="button" class="btn btn-sm btn-ghost" data-act="q-clear">${ICON.x} Limpar filtros</button>` : ''}</div>
+    </section>
+    ${qbsResultado()}
+  </div>`;
+}
+/* ==== fim: busca no servidor (Sprint 2) ==== */
 
 function normQB(v) {
   const o = obj(v), ans = {};
@@ -2393,7 +2647,7 @@ function normQB(v) {
 
 function qAll() { return QB.q.concat(S.qb.custom); }
 function qText(q) { return q._t || (q._t = normTxt([q.ctx, q.enun, q.alts ? Object.values(q.alts).join(' ') : '', q.materia, q.orgao, q.cargo, q.banca, q.prova].join(' '))); }
-function qShown(q) { const a = S.qb.ans[q.id]; return a && !ui.qredo.has(q.id) ? a : null; }
+function qShown(q) { const a = S.qb.ans[q.id]; return a && !ui.qredo.has(q.id) && q.gab ? a : null; }   // sem gabarito (busca no servidor): mostra para responder
 function qMatch(q, f, skip) {
   if (skip !== 'area' && f.area && q.area !== f.area) return false;
   if (skip !== 'banca' && f.banca && q.banca !== f.banca) return false;
@@ -2414,6 +2668,7 @@ function qFiltered() {
   });
 }
 function qOptions(field) {
+  if (QBS.on) return qbsOpcoes(field);   /* busca no servidor (Sprint 2) */
   const set = new Map();
   for (const q of qAll()) if (qMatch(q, ui.qf, field)) set.set(q[field], (set.get(q[field]) || 0) + 1);
   return [...set.entries()].sort((a, b) => String(a[0]).localeCompare(String(b[0]), 'pt-BR'));
@@ -2554,6 +2809,7 @@ function viewQuestoes() {
   return seed + viewQuestoesBase();
 }
 function viewQuestoesBase() {
+  if (QBS.on) return viewQuestoesServidor();   /* busca no servidor (Sprint 2) */
   const f = ui.qf;
   const all = qAll();
   const list = qFiltered();
@@ -2667,6 +2923,7 @@ function qRerenderCard(id) {
 function qAnswer(id) {
   const q = qFind(id); const a = ui.qsel[id];
   if (!q || !a) return;
+  if (!q.gab) { qbsResponder(q, a); return; }   /* busca no servidor (Sprint 2): gabarito só no servidor */
   const ok = a === q.gab;
   const anterior = S.qb.ans[id];
   const prev = anterior || { c: 0, e: 0 };
@@ -2674,6 +2931,7 @@ function qAnswer(id) {
   ui.qredo.delete(id); ui.qkeep.add(id); delete ui.qsel[id];
   save();
   qRegistrar(id, S.qb.ans[id], anterior);
+  qbsAtualizarFacetas();   /* busca no servidor (Sprint 2): atualiza o desempenho por matéria */
   const y = window.scrollY;
   renderView();
   window.scrollTo(0, y);
@@ -2874,7 +3132,7 @@ function syncLabel() {
 }
 function setSync(st) { SYNC.status = st; const el = document.getElementById('syncState'); if (el) { el.textContent = syncLabel(); el.dataset.st = st; } }
 function estadoDe(s) { return { profile: s.profile, theme: s.theme, activeId: s.activeId, editais: s.editais }; }
-function knownIds() { return qbState === 'ok' ? new Set([...QB.q.map(q => q.id), ...S.qb.custom.map(q => q.id)]) : null; }
+function knownIds() { return qbState === 'ok' && !QBS.on ? new Set([...QB.q.map(q => q.id), ...S.qb.custom.map(q => q.id)]) : null; }   // busca no servidor (Sprint 2): só parte das questões está na memória, então nenhuma resposta fica de fora
 function snapshotOf(s) {
   const m = new Map(), ok = knownIds();
   m.set('estado', canon(estadoDe(s)));
@@ -2978,6 +3236,7 @@ async function syncPush() {
     await sbRest('estado_usuario?on_conflict=user_id', { ...ups, body: { user_id: uid, dados: JSON.parse(cur.get('estado')), atualizado_em: S.updatedAt || 0 } });
     for (const id of fora) { const k = 'a:' + id; if (old.has(k)) cur.set(k, old.get(k)); else cur.delete(k); }  // ficam como o servidor confirmou (old é o mesmo mapa que qRegistrar atualiza)
     SYNC.pushed = cur;
+    qbsDepoisDoPush(upC.length + delC.length > 0, upA.length > 0);   /* busca no servidor (Sprint 2) */
     setSync('ok');
   } catch (e) {
     console.warn(e);
@@ -3035,6 +3294,7 @@ document.addEventListener('click', async e => {
     }
     case 'q-pick': { const id = el.dataset.id; ui.qsel[id] = el.dataset.l; qRerenderCard(id); const b = document.querySelector('#q-' + CSS.escape(id) + ' [data-l="' + el.dataset.l + '"]'); if (b) b.focus({ preventScroll: true }); break; }
     case 'q-answer': qAnswer(el.dataset.id); break;
+    case 'q-retry': QBS.erro = ''; renderView(); break;   /* busca no servidor (Sprint 2) */
     case 'q-redo': ui.qredo.add(el.dataset.id); delete ui.qsel[el.dataset.id]; qRerenderCard(el.dataset.id); break;
     case 'q-page': ui.qpage = Math.max(0, +el.dataset.p); ui.qkeep.clear(); renderView(); { const t = $('#qList'); if (t) t.scrollIntoView({ block: 'start' }); } break;
     case 'q-clear': ui.qf = { area: '', banca: '', prova: '', materia: '', st: 'todas', q: '' }; ui.qpage = 0; ui.qkeep.clear(); renderView(); break;

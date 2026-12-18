@@ -138,9 +138,13 @@ do $$ begin
     raise exception 'FALHA: carga sobrescreveu questão de usuário';
   exception when unique_violation then raise notice 'ok  carga oficial não sobrescreve questão de usuário'; end;
 end $$;
+do $$ begin
+  if (select origem from public.questoes where id = 'fgv-oab-2027-dir-1') is distinct from 'oficial_publica' then raise exception 'FALHA: origem não registrada'; end if;
+end $$;
 select pg_temp.como('00000000-0000-0000-0000-00000000000b');
 do $$ begin
-  if (select origem from public.questoes where id = 'fgv-oab-2027-dir-1') <> 'oficial_publica' then raise exception 'FALHA: origem não registrada'; end if;
+  -- desde a 0004 as oficiais chegam à conta comum só pela RPC de busca
+  if not exists (select 1 from public.buscar_questoes('{}', null, 50) where id = 'fgv-oab-2027-dir-1') then raise exception 'FALHA: oficial nova não visível'; end if;
   raise notice 'ok  admin carrega oficiais com origem/licença registradas e visíveis a todos';
 end $$;
 
@@ -163,11 +167,13 @@ do $$ begin
 end $$;
 reset role;
 
--- PENDENTE (próximo PR, B-030/B-033): conta comum ainda lê o gabarito por select direto.
+-- S-01 (fechado na migração 0004): conta comum não lê o gabarito por select direto.
+-- Os demais casos (RPC de busca, gabarito após responder) estão em 02_busca_test.sql.
 set role authenticated; select pg_temp.como('00000000-0000-0000-0000-00000000000b');
 do $$ begin
   if exists (select 1 from public.questoes where gab is not null and src = 'oficial') then
-    raise notice 'PENDENTE  S-01: gabarito ainda legível por select (fecha com a RPC de busca)';
+    raise exception 'FALHA: S-01 gabarito das oficiais legível por select';
   end if;
+  raise notice 'ok  S-01: gabarito das oficiais não é legível por select';
 end $$;
 reset role;
