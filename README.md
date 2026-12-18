@@ -19,6 +19,7 @@ Arquivos em `supabase/migrations/` são aplicados **em ordem**, depois do `01_es
 - `20261218000005_estudo.sql`: resolução v2 — anotação pessoal por questão (`anotacoes`), "Reportar erro" (`denuncias` + RPC `denunciar()`, com limite de 20 por dia e 1 em aberto por questão; moderadores, editores e admins leem e resolvem). O tempo por questão usa o parâmetro opcional `p_tempo_ms` que `responder()` já tem desde a 0002. O site funciona antes desta migração: os recursos novos ficam ocultos com um aviso.
 
 - `20261218000006_conta.sql`: conta e LGPD — aceite dos termos (versão e data no perfil), "Baixar meus dados" (`exportar_meus_dados`), "Excluir minha conta" (`excluir_minha_conta`, exige digitar EXCLUIR; o único admin não pode se excluir), registro anônimo de exclusões e log de auditoria (`logs_auditoria`, só admin/suporte leem). Não depende das migrações 0004/0005.
+- `20261218000009_planos.sql`: planos e cotas (Sprint 3) — tabelas `planos` (Grátis, Premium, Premium IA; limites e preços editáveis, preços nulos até o dono definir), `assinaturas` (uma vigente por conta; cliente só lê as próprias), `configuracoes` (`cobranca_ativa` = false: beta gratuito, tudo liberado), `uso_diario`; `plano_atual()`, `planos_publicos()`; `responder()` passa a contar a cota `questoes_por_dia` (cada questão oficial uma vez por dia); RPCs de admin auditadas (`admin_planos`, `admin_salvar_plano`, `admin_conceder_plano`, `admin_definir_configuracao`). Nenhum provedor de pagamento ainda. Depende da 0006 (auditoria).
 
 ## Termos de uso e privacidade
 
