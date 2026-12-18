@@ -1,0 +1,7 @@
+# Observação: no GitHub Pages de projeto (atnee.github.io/CP/) este arquivo fica em /CP/robots.txt
+# e os buscadores só leem robots.txt na raiz do domínio. Ele passa a valer com domínio próprio.
+User-agent: *
+Allow: /
+Disallow: /admin.html
+
+Sitemap: https://atnee.github.io/CP/sitemap.xml

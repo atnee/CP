@@ -26,6 +26,12 @@ Arquivos em `supabase/migrations/` são aplicados **em ordem**, depois do `01_es
 - `20261218000011_revisao.sql`: caderno de erros e revisão espaçada (Sprint 4) — tabela `revisoes` (um cartão por questão errada; cliente só lê os próprios), agenda FSRS-5 com os parâmetros padrão (retenção 0,9; errou = Again, acertou = Good), gatilho em `tentativas` (errar cria/atualiza o cartão, acertar depois avança; acerto de primeira não entra) com carga inicial das tentativas antigas; RPCs `revisoes_hoje`, `caderno_erros`, `resumo_erros`, `definir_motivo_erro`; `exportar_meus_dados` passa a incluir `revisoes`. Rode depois da 0009. Sem ela, a aba Revisão fica oculta.
 - `20261218000012_desempenho.sql`: painel de desempenho (Sprint 4) — RPC `meu_desempenho(p_de, p_ate)` calcula no servidor, a partir de `tentativas`, o acerto em 1ª tentativa x repetições (com intervalo de Wilson 95%), evolução diária, calendário de 17 semanas, matérias/bancas/áreas do pior para o melhor (aviso de amostra < 10), tempo (teto de 10 min por resposta), sequência de dias e comparação com o período anterior. Dias no horário de Brasília. Depende só da 0002. Sem ela, a aba Desempenho mostra um aviso e um resumo local.
 
+## Página inicial (landing) e onboarding (Sprint 5)
+
+- `inicio.html`: página de apresentação estática (sem fontes nem scripts externos), com os recursos que já existem, como funciona, planos (lidos ao vivo de `planos_publicos`; se falhar, mostra "Preço em definição"), perguntas frequentes e link para criar conta no `index.html`. A tela de login do app tem o link "Conhecer a plataforma".
+- `sitemap.xml` e `robots.txt` na raiz. No GitHub Pages de projeto (`atnee.github.io/CP/`) os buscadores não leem `/CP/robots.txt`; ele passa a valer com domínio próprio. O sitemap pode ser enviado direto no Search Console.
+- Onboarding no `index.html`: na primeira entrada de uma conta sem respostas e sem editais aparece "Primeiros passos" (área de interesse, meta diária de questões salva no perfil e atalho para Questões já filtrada). Concluir ou dispensar grava uma marca por usuário neste navegador. Não precisa de migração.
+
 ## Termos de uso e privacidade
 
 - `termos.html` e `privacidade.html`: **rascunhos** (versão `2026-12-18-rascunho`, `noindex`) com campos entre colchetes a preencher na revisão jurídica. Ao trocar a versão, atualize também `TERMOS_VERSAO` no `index.html`: o site pede novo aceite a quem aceitou a versão anterior.

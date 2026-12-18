@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- landing page (Sprint 5): página estática, sem fontes ou scripts externos; só lê rpc/planos_publicos (liberada para anon na 0009) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://wdrmgxennmrtgjbldznz.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Estudos para concursos — questões corrigidas, caderno de erros e revisão espaçada</title>
+<meta name="description" content="Plataforma de estudos para concursos públicos em fase de testes (beta): questões de provas anteriores com fonte, filtros, caderno de erros com revisão espaçada, painel de desempenho e importação de edital em PDF. Gratuita durante os testes.">
+<link rel="canonical" href="https://atnee.github.io/CP/inicio.html">
+<meta name="theme-color" content="#0b1230">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Estudos para concursos">
+<meta property="og:title" content="Estudos para concursos — questões corrigidas, caderno de erros e revisão espaçada">
+<meta property="og:description" content="Resolva questões de provas anteriores, revise seus erros na hora certa e acompanhe o desempenho. Em fase de testes e gratuita durante o beta.">
+<meta property="og:url" content="https://atnee.github.io/CP/inicio.html">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Estudos para concursos",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Web",
+  "inLanguage": "pt-BR",
+  "url": "https://atnee.github.io/CP/",
+  "description": "Plataforma web de estudos para concursos públicos: questões de provas anteriores com correção no servidor e filtros, favoritos, anotações e tempo por questão, caderno de erros com revisão espaçada (FSRS), painel de desempenho e importação de edital em PDF.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BRL", "description": "Gratuito durante a fase de testes (beta)." }
+}
+</script>
+<script type="application/ld+json" id="faqJsonLd">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    { "@type": "Question", "name": "A plataforma já está pronta?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Não. Ela está em fase de testes (beta): os recursos descritos nesta página já funcionam, mas podem mudar, ter falhas e ganhar ajustes a partir do retorno de quem usa." } },
+    { "@type": "Question", "name": "Quanto custa?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Durante a fase de testes o uso é gratuito e tudo fica liberado. Os planos Grátis, Premium e Premium IA estão previstos, mas os preços ainda não foram definidos. Nenhuma cobrança será feita sem aviso prévio." } },
+    { "@type": "Question", "name": "De onde vêm as questões?",
+      "acceptedAnswer": { "@type": "Answer", "text": "De provas públicas de concursos anteriores, com a fonte (banca, órgão, ano e prova) indicada em cada questão. Por enquanto o banco cobre Direito e Engenharia Elétrica, de provas da FGV e do Cebraspe. Você também pode cadastrar suas próprias questões." } },
+    { "@type": "Question", "name": "Há recursos com inteligência artificial?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Ainda não. Um assistente de estudos com IA está nos planos para depois do beta, no plano Premium IA. Hoje nenhuma correção ou recomendação é feita por IA." } },
+    { "@type": "Question", "name": "Como meus dados são tratados?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Seu progresso fica salvo na sua conta. Você pode baixar seus dados e excluir a conta a qualquer momento em Minha conta. Os Termos de uso e a Política de privacidade ainda são rascunhos pendentes de revisão jurídica." } },
+    { "@type": "Question", "name": "Como falo com o suporte?",
+      "acceptedAnswer": { "@type": "Answer", "text": "O canal de suporte ainda está em definição. Para apontar um erro em uma questão, use o botão Reportar erro na própria questão." } }
+  ]
+}
+</script>
+<style>
+/* landing page (Sprint 5): mesmos tokens de cor do index.html (escuro/claro), sem fonte externa */
+:root{
+  color-scheme:dark;
+  --bg-a:#0d1640;--bg-b:#0a1233;--bg-c:#060a22;
+  --panel:#121a45;--panel-2:#17205a;--border:rgba(255,255,255,.15);--border-2:rgba(255,255,255,.26);
+  --text:#eef1ff;--muted:#aab2d8;
+  --accent:#7c3aed;--accent-hi:#8b5cf6;--accent-soft:rgba(124,58,237,.22);--accent-text:#c4b5fd;--on-accent:#ffffff;--focus:#c4b5fd;
+  --ok:#4ade80;--warn:#fbbf24;--warn-bg:#3d2e00;--warn-tx:#ffe7a3;
+  --c1:#8b5cf6;--c2:#60a5fa;--c3:#f472b6;--c4:#fbbf24;--c5:#34d399;--c6:#fb923c;
+  --tree:#4ade80;
+  --shadow:0 10px 40px rgba(2,6,23,.35);
+}
+@media (prefers-color-scheme:light){
+  :root{
+    color-scheme:light;
+    --bg-a:#e8ecff;--bg-b:#f3f1ff;--bg-c:#dde5fb;
+    --panel:#f7f7ff;--panel-2:#ffffff;--border:rgba(30,40,100,.13);--border-2:rgba(30,40,100,.24);
+    --text:#141a3c;--muted:#4f5985;
+    --accent-hi:#6d28d9;--accent-soft:rgba(124,58,237,.12);--accent-text:#6d28d9;--focus:#7c3aed;
+    --ok:#15803d;--warn:#b45309;--warn-bg:#fff4d6;--warn-tx:#5c3d00;
+    --c2:#3b82f6;--c5:#059669;--tree:#16a34a;
+    --shadow:0 10px 30px rgba(40,50,120,.12);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.6;color:var(--text);background:linear-gradient(170deg,var(--bg-a),var(--bg-b) 40%,var(--bg-c));min-height:100vh}
+a{color:var(--accent-text);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:8px}
+.skip{position:absolute;left:12px;top:-60px;background:var(--panel-2);color:var(--text);padding:10px 14px;border-radius:10px;z-index:10}
+.skip:focus{top:12px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--text);text-decoration:none}
+.brand svg{width:32px;height:32px}
+nav.top-nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+nav.top-nav a{padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--muted);font-weight:600;font-size:15px}
+nav.top-nav a:hover{color:var(--text);background:var(--accent-soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:12px 20px;border-radius:13px;font-weight:700;font-size:16px;text-decoration:none;border:1px solid var(--border-2);color:var(--text);background:var(--panel-2)}
+.btn-primary{background:var(--accent);border-color:transparent;color:var(--on-accent)}
+.btn-primary:hover{background:var(--accent-hi)}
+nav.top-nav a.btn-primary{color:var(--on-accent);padding:10px 16px}
+nav.top-nav a.btn-primary:hover{background:var(--accent-hi);color:var(--on-accent)}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:32px;align-items:center;padding:40px 0 56px}
+.hero h1{font-size:clamp(30px,5vw,46px);line-height:1.1;letter-spacing:-.02em;margin:0 0 16px}
+.hero p.lead{font-size:18px;color:var(--muted);margin:0 0 24px;max-width:60ch}
+.beta{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent-text);margin:0 0 14px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.hero svg{width:100%;max-width:380px;height:auto;justify-self:center}
+.note{font-size:14px;color:var(--muted);margin:14px 0 0}
+section.block{padding:48px 0;border-top:1px solid var(--border)}
+section.block h2{font-size:clamp(24px,3.4vw,32px);line-height:1.2;margin:0 0 10px;letter-spacing:-.01em}
+section.block > .wrap > p.sub{color:var(--muted);margin:0 0 28px;max-width:70ch}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));list-style:none;margin:0;padding:0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+.card h3{font-size:18px;margin:10px 0 6px;line-height:1.3}
+.card p{margin:0;color:var(--muted)}
+.ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-text)}
+.ico svg{width:22px;height:22px}
+ol.steps{counter-reset:p;list-style:none;margin:0;padding:0;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+ol.steps li{counter-increment:p;position:relative;padding-top:52px}
+ol.steps li::before{content:counter(p);position:absolute;left:22px;top:18px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font-weight:800}
+.plans{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.plan h3{font-size:20px;margin:0 0 4px}
+.plan .price{font-size:20px;font-weight:800;margin:12px 0}
+.plan ul{margin:12px 0 0;padding-left:20px;color:var(--muted)}
+.plan li{margin:4px 0}
+.soon{font-size:12px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--warn-bg);color:var(--warn-tx);white-space:nowrap}
+.plan-note{margin:20px 0 0;padding:14px 18px;border-radius:14px;background:var(--warn-bg);color:var(--warn-tx)}
+details{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:0 20px;margin:0 0 10px}
+summary{cursor:pointer;font-weight:700;padding:16px 0;min-height:44px;list-style-position:outside}
+details p{margin:0 0 16px;color:var(--muted)}
+.cta-final{text-align:center}
+.cta-final p{color:var(--muted);margin:0 auto 22px;max-width:60ch}
+footer{border-top:1px solid var(--border);padding:28px 0 40px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:space-between}
+footer ul{list-style:none;margin:0;padding:0;display:flex;gap:6px 18px;flex-wrap:wrap}
+footer a{display:inline-block;padding:6px 0}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (max-width:760px){
+  .hero{grid-template-columns:1fr;padding-top:16px}
+  .hero svg{max-width:260px;order:-1}
+  nav.top-nav a:not(.btn-primary){display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="inicio.html">
+      <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="9" fill="#7c3aed"/><path d="M16 24V13" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M16 17c0-5 3.5-8 8-8 0 5-3.5 8-8 8z" fill="#fff"/><path d="M16 19c0-4-2.8-6.5-6.5-6.5 0 4 2.8 6.5 6.5 6.5z" fill="#fff" opacity=".75"/></svg>
+      <span>Estudos</span>
+    </a>
+    <nav class="top-nav" aria-label="Principal">
+      <a href="#recursos">Recursos</a>
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#planos">Planos</a>
+      <a href="#perguntas">Perguntas</a>
+      <a href="index.html">Entrar</a>
+      <a class="btn btn-primary" href="index.html">Criar conta grátis</a>
+    </nav>
+  </header>
+</div>
+
+<main id="conteudo">
+  <div class="wrap">
+    <section class="hero" aria-labelledby="titulo">
+      <div>
+        <p class="beta">Em fase de testes (beta)</p>
+        <h1 id="titulo">Estude para concursos resolvendo questões e revisando seus erros na hora certa</h1>
+        <p class="lead">Questões de provas anteriores com fonte, corrigidas no servidor, um caderno de erros com revisão espaçada e um painel que separa o seu acerto de primeira das repetições. Tudo no navegador, salvo na sua conta.</p>
+        <div class="ctas">
+          <a class="btn btn-primary" href="index.html">Criar conta grátis</a>
+          <a class="btn" href="#recursos">Ver o que já funciona</a>
+        </div>
+        <p class="note">Gratuito durante os testes. Sem cartão de crédito.</p>
+      </div>
+      <svg viewBox="0 0 240 200" aria-hidden="true" focusable="false">
+        <ellipse cx="120" cy="180" rx="96" ry="12" fill="var(--accent-soft)"/>
+        <rect x="40" y="40" width="160" height="124" rx="16" fill="var(--panel-2)" stroke="var(--border-2)"/>
+        <rect x="58" y="60" width="96" height="10" rx="5" fill="var(--muted)" opacity=".55"/>
+        <rect x="58" y="78" width="124" height="8" rx="4" fill="var(--muted)" opacity=".3"/>
+        <rect x="58" y="100" width="124" height="16" rx="8" fill="var(--accent-soft)" stroke="var(--c1)"/>
+        <circle cx="70" cy="108" r="4" fill="var(--c1)"/>
+        <rect x="58" y="124" width="124" height="16" rx="8" fill="none" stroke="var(--border-2)"/>
+        <rect x="58" y="146" width="80" height="8" rx="4" fill="var(--c5)" opacity=".8"/>
+        <path d="M172 34l10 10 20-22" fill="none" stroke="var(--tree)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="30" cy="70" r="5" fill="var(--c3)"/><circle cx="214" cy="120" r="4" fill="var(--c2)"/><circle cx="26" cy="140" r="3.5" fill="var(--c4)"/>
+      </svg>
+    </section>
+  </div>
+
+  <section class="block" id="recursos" aria-labelledby="recursosT">
+    <div class="wrap">
+      <h2 id="recursosT">O que já funciona hoje</h2>
+      <p class="sub">Só listamos aqui o que você encontra na plataforma agora. O que ainda está por vir aparece marcado como “em breve”.</p>
+      <ul class="grid">
+        <li class="card">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span>
+          <h3>Questões corrigidas no servidor</h3>
+          <p>O gabarito só chega depois que você responde. Filtre por área, banca, prova, matéria, texto e situação (não respondidas, erradas, acertadas).</p>
+        </li>
+        <li class="card">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 17.3l-6.2 3.6 1.6-7-5.4-4.7 7.1-.6L12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7z"/></svg></span>
+          <h3>Favoritos, anotações e tempo</h3>
+          <p>Marque questões favoritas, escreva sua própria anotação em cada uma e veja quanto tempo levou para responder.</p>
+        </li>
+        <li class="card">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></span>
+          <h3>Caderno de erros com revisão espaçada</h3>
+          <p>Cada questão errada vira um cartão de revisão agendado pelo algoritmo FSRS: ela volta quando você está prestes a esquecer.</p>
+        </li>
+        <li class="card">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span>
+          <h3>Painel de desempenho honesto</h3>
+          <p>Separa o acerto na 1ª tentativa das repetições, mostra evolução, calendário de estudo e as matérias do pior para o melhor, com aviso quando a amostra é pequena.</p>
+        </li>
+        <li class="card">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6M9 18h4"/></svg></span>
+          <h3>Importação do edital em PDF</h3>
+          <p>Importe o edital verticalizado (em PDF ou colado) e acompanhe cada assunto num checklist com status, horas estudadas e revisões.</p>
+        </li>
+        <li class="card">
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+          <h3>Seus dados com você</h3>
+          <p>Progresso sincronizado entre dispositivos. Baixe seus dados ou exclua a conta quando quiser, direto em “Minha conta”.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block" id="como-funciona" aria-labelledby="comoT">
+    <div class="wrap">
+      <h2 id="comoT">Como funciona</h2>
+      <p class="sub">Do cadastro à primeira revisão em poucos minutos.</p>
+      <ol class="steps">
+        <li class="card"><h3>Crie sua conta</h3><p>Só e-mail e senha. Na primeira entrada, escolha sua área de interesse e uma meta diária de questões.</p></li>
+        <li class="card"><h3>Resolva questões</h3><p>Use os filtros para chegar às questões certas. A correção é feita no servidor e o comentário aparece depois da resposta.</p></li>
+        <li class="card"><h3>Revise o que errou</h3><p>Os erros entram no caderno e voltam na aba Revisão no dia certo, segundo a revisão espaçada.</p></li>
+        <li class="card"><h3>Acompanhe a evolução</h3><p>No painel de desempenho, veja onde está acertando de primeira e onde ainda precisa insistir.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block" id="planos" aria-labelledby="planosT">
+    <div class="wrap">
+      <h2 id="planosT">Planos</h2>
+      <p class="sub">Durante a fase de testes tudo está liberado, sem custo. Os planos abaixo estão previstos para depois do beta.</p>
+      <div class="plans" id="planosLista" aria-live="polite">
+        <article class="card plan" data-plano="gratis">
+          <h3>Grátis</h3>
+          <p>Para conhecer a plataforma.</p>
+          <p class="price">Preço em definição</p>
+          <ul>
+            <li>Questões com limite diário</li>
+            <li>Caderno de erros e revisão espaçada</li>
+            <li>Estatísticas básicas</li>
+          </ul>
+        </article>
+        <article class="card plan" data-plano="premium">
+          <h3>Premium</h3>
+          <p>Questões ilimitadas e estatísticas completas.</p>
+          <p class="price">Preço em definição</p>
+          <ul>
+            <li>Questões ilimitadas</li>
+            <li>Filtros e estatísticas avançados</li>
+            <li>Cadernos e simulados <span class="soon">em breve</span></li>
+          </ul>
+        </article>
+        <article class="card plan" data-plano="premium_ia">
+          <h3>Premium IA</h3>
+          <p>Tudo do Premium, mais assistente de estudos com IA.</p>
+          <p class="price">Preço em definição</p>
+          <ul>
+            <li>Tudo do Premium</li>
+            <li>Assistente de estudos com IA <span class="soon">em breve</span></li>
+          </ul>
+        </article>
+      </div>
+      <p class="plan-note" role="note">Os preços ainda não foram definidos e nenhuma cobrança será feita sem aviso prévio. Recursos e limites podem mudar até o fim dos testes.</p>
+    </div>
+  </section>
+
+  <section class="block" id="perguntas" aria-labelledby="faqT">
+    <div class="wrap">
+      <h2 id="faqT">Perguntas frequentes</h2>
+      <p class="sub">Respostas diretas, sem letra miúda.</p>
+      <details><summary>A plataforma já está pronta?</summary><p>Não. Ela está em fase de testes (beta): os recursos descritos nesta página já funcionam, mas podem mudar, ter falhas e ganhar ajustes a partir do retorno de quem usa.</p></details>
+      <details><summary>Quanto custa?</summary><p>Durante a fase de testes o uso é gratuito e tudo fica liberado. Os planos Grátis, Premium e Premium IA estão previstos, mas os preços ainda não foram definidos. Nenhuma cobrança será feita sem aviso prévio.</p></details>
+      <details><summary>De onde vêm as questões?</summary><p>De provas públicas de concursos anteriores, com a fonte (banca, órgão, ano e prova) indicada em cada questão. Por enquanto o banco cobre Direito e Engenharia Elétrica, de provas da FGV e do Cebraspe. Você também pode cadastrar suas próprias questões.</p></details>
+      <details><summary>Há recursos com inteligência artificial?</summary><p>Ainda não. Um assistente de estudos com IA está nos planos para depois do beta, no plano Premium IA. Hoje nenhuma correção ou recomendação é feita por IA.</p></details>
+      <details><summary>Como meus dados são tratados?</summary><p>Seu progresso fica salvo na sua conta. Você pode baixar seus dados e excluir a conta a qualquer momento em Minha conta. Os <a href="termos.html">Termos de uso</a> e a <a href="privacidade.html">Política de privacidade</a> ainda são rascunhos pendentes de revisão jurídica.</p></details>
+      <details><summary>Como falo com o suporte?</summary><p>O canal de suporte ainda está em definição. Para apontar um erro em uma questão, use o botão “Reportar erro” na própria questão.</p></details>
+    </div>
+  </section>
+
+  <section class="block cta-final" aria-labelledby="ctaT">
+    <div class="wrap">
+      <h2 id="ctaT">Comece agora, de graça</h2>
+      <p>Crie sua conta e resolva suas primeiras questões em poucos minutos. Enquanto durarem os testes, não há cobrança.</p>
+      <a class="btn btn-primary" href="index.html">Criar conta grátis</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Estudos para concursos · em fase de testes (beta) · Suporte: canal de suporte em definição.</p>
+    <nav aria-label="Rodapé">
+      <ul>
+        <li><a href="termos.html">Termos de uso</a></li>
+        <li><a href="privacidade.html">Política de privacidade</a></li>
+        <li><a href="index.html">Entrar</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+<script>
+/* landing page (Sprint 5): planos ao vivo de rpc/planos_publicos (anon tem execute desde a 0009).
+   Se a RPC falhar, demorar ou vier vazia, ficam os cartões estáticos com "Preço em definição".
+   Preço só é mostrado quando o banco tem um valor; nunca é inventado aqui. */
+(function () {
+  var SB_URL = 'https://wdrmgxennmrtgjbldznz.supabase.co';
+  var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Indkcm1neGVubm1ydGdqYmxkem56Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MDkwNTQsImV4cCI6MjExMzA4NTA1NH0.XLptqp0rxLx1FoGSWt7YZTYZGZsLIp6O18eZLhuwsk4';
+  var lista = document.getElementById('planosLista');
+  if (!lista || !window.fetch) return;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function brl(c) { return (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+  function preco(p) {
+    var m = typeof p.preco_mensal_centavos === 'number' && p.preco_mensal_centavos >= 0 ? p.preco_mensal_centavos : null;
+    var a = typeof p.preco_anual_centavos === 'number' && p.preco_anual_centavos >= 0 ? p.preco_anual_centavos : null;
+    if (m === null && a === null) return 'Preço em definição';
+    if (m === 0 && (a === null || a === 0)) return 'Gratuito';
+    var partes = [];
+    if (m !== null) partes.push(brl(m) + ' por mês');
+    if (a !== null) partes.push(brl(a) + ' por ano');
+    return partes.join(' ou ');
+  }
+  var ctl = window.AbortController ? new AbortController() : null;
+  var t = setTimeout(function () { if (ctl) ctl.abort(); }, 6000);
+  fetch(SB_URL + '/rest/v1/rpc/planos_publicos', {
+    method: 'POST', body: '{}', signal: ctl ? ctl.signal : undefined,
+    headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }
+  }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (planos) {
+      clearTimeout(t);
+      if (!Array.isArray(planos) || !planos.length) return;
+      lista.innerHTML = planos.slice(0, 6).map(function (p) {
+        var rec = Array.isArray(p.recursos) ? p.recursos.filter(function (x) { return typeof x === 'string'; }) : [];
+        return '<article class="card plan" data-plano="' + esc(p.id) + '"><h3>' + esc(p.nome) + '</h3>' +
+          (p.descricao ? '<p>' + esc(p.descricao) + '</p>' : '') +
+          '<p class="price">' + esc(preco(p)) + '</p>' +
+          (rec.length ? '<ul>' + rec.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + '</article>';
+      }).join('');
+      lista.setAttribute('data-origem', 'servidor');
+    })
+    .catch(function () { clearTimeout(t); lista.setAttribute('data-origem', 'local'); });
+})();
+</script>
+</body>
+</html>
