@@ -8,3 +8,17 @@ Site de estudos (editais, disciplinas e banco de questões) com login e dados no
 - `supabase/02` a `06`: carga alternativa das questões direto pelo SQL Editor, se preferir.
 
 A chave que aparece no `index.html` é a chave pública (anon) do Supabase. Ela é feita para ficar no navegador: os dados são protegidos pelo login e pelas regras de segurança das tabelas.
+
+## Atualizações do banco (migrações)
+
+Arquivos em `supabase/migrations/` são aplicados **em ordem**, depois do `01_estrutura.sql`, colando no SQL Editor do Supabase. Todos podem rodar de novo sem perder dados.
+
+- `20261218000002_seguranca.sql`: papéis de acesso, correção das respostas no servidor (histórico de tentativas), proteção dos IDs das questões oficiais, limites de tamanho e colunas de origem/licença. Rode depois que o site novo estiver publicado. Em banco que já tem contas, a primeira conta vira admin. Em instalação nova, depois de criar sua conta rode `update public.perfis set papel = 'admin' where user_id = (select id from auth.users where email = 'SEU_EMAIL');`
+
+## Testes
+
+- Banco: `PGHOST=... PGUSER=postgres bash supabase/tests/run.sh` (Postgres local, nunca o Supabase real).
+- Site: `npm install --no-save playwright && npx playwright install chromium && node --test tests/e2e/app.test.mjs`.
+- O GitHub Actions roda os dois em cada pull request.
+
+Documentação do projeto: pasta `docs/` (comece por `docs/14_STATUS_IMPLEMENTACAO.md`).
