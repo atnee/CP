@@ -2563,7 +2563,7 @@ async function qbsResponder(q, a) {
   if (b) { b.disabled = true; b.textContent = 'Corrigindo…'; }
   let feito = false;
   try {
-    const r = await sbRest('rpc/responder', { method: 'POST', body: { p_questao_id: id, p_resposta: a } });
+    const r = await sbRest('rpc/responder', { method: 'POST', body: { p_questao_id: id, p_resposta: a, ...v2TempoParam(id) } });   /* resolução v2: tempo gasto */
     if (!r || !r.gabarito) throw new Error('resposta vazia do servidor');
     for (const x of QB.q) if (x.id === id) x.gab = r.gabarito;
     const novo = { a, ok: !!r.correta, ts: Date.parse(r.respondida_em) || Date.now(), c: +r.acertos || 0, e: +r.erros || 0 };
@@ -2986,9 +2986,9 @@ function qRerenderCard(id) {
 function qAnswer(id) {
   const q = qFind(id); const a = ui.qsel[id];
   if (!q || !a) return;
+  v2MarcarTempo(id);   /* resolução v2: tempo gasto */
   if (!q.gab) { qbsResponder(q, a); return; }   /* busca no servidor (Sprint 2): gabarito só no servidor */
   const ok = a === q.gab;
-  v2MarcarTempo(id);   /* resolução v2: tempo gasto */
   const anterior = S.qb.ans[id];
   const prev = anterior || { c: 0, e: 0 };
   S.qb.ans[id] = { a, ok, ts: Date.now(), c: prev.c + (ok ? 1 : 0), e: prev.e + (ok ? 0 : 1) };

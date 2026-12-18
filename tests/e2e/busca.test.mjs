@@ -150,7 +150,8 @@ test('busca no servidor: gabarito não chega antes de responder; servidor corrig
   assert.match(await page.locator('#q-fgv-t-1 .qres').innerText(), /Você errou\. Gabarito: B · sua resposta: A/);
   assert.equal(await page.locator('#q-fgv-t-1 .qopt.ok').getAttribute('data-l'), 'B');
   const rpc = fake.db.chamadas.filter(c => c.p === '/rest/v1/rpc/responder');
-  assert.deepEqual(rpc.map(c => c.body), [{ p_questao_id: 'fgv-t-1', p_resposta: 'A' }]);
+  assert.deepEqual(rpc.map(c => { const { p_tempo_ms, ...b } = c.body; return b; }), [{ p_questao_id: 'fgv-t-1', p_resposta: 'A' }]);
+  assert.ok(rpc.every(c => c.body.p_tempo_ms === undefined || Number.isInteger(c.body.p_tempo_ms)));
   assert.deepEqual(await page.evaluate(() => { const a = window.__estudos.state.qb.ans['fgv-t-1']; return [a.a, a.ok, a.c, a.e]; }), ['A', false, 0, 1]);
   await page.waitForTimeout(2000);   // sincronização não reenvia o que o servidor já gravou
   assert.equal(fake.db.chamadas.filter(c => c.p === '/rest/v1/rpc/sincronizar_respostas').length, 0);

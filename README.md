@@ -18,7 +18,6 @@ Arquivos em `supabase/migrations/` são aplicados **em ordem**, depois do `01_es
 - `20261218000004_busca.sql`: busca no servidor (texto em português sem acento, filtros e paginação) pelas RPCs `buscar_questoes`, `contar_questoes` e `opcoes_filtros`. O gabarito de uma questão oficial só chega ao navegador depois que a pessoa a responde, e o select direto em `questoes` passa a mostrar só as questões da própria conta (administradores veem todas). Rode depois que o site novo estiver publicado. Se rodar o `01_estrutura.sql` de novo, rode as migrações de novo em seguida.
 - `20261218000005_estudo.sql`: resolução v2 — anotação pessoal por questão (`anotacoes`), "Reportar erro" (`denuncias` + RPC `denunciar()`, com limite de 20 por dia e 1 em aberto por questão; moderadores, editores e admins leem e resolvem). O tempo por questão usa o parâmetro opcional `p_tempo_ms` que `responder()` já tem desde a 0002. O site funciona antes desta migração: os recursos novos ficam ocultos com um aviso.
 
-- `20261218000003_favoritos.sql`: questões favoritas de cada pessoa.
 - `20261218000006_conta.sql`: conta e LGPD — aceite dos termos (versão e data no perfil), "Baixar meus dados" (`exportar_meus_dados`), "Excluir minha conta" (`excluir_minha_conta`, exige digitar EXCLUIR; o único admin não pode se excluir), registro anônimo de exclusões e log de auditoria (`logs_auditoria`, só admin/suporte leem). Não depende das migrações 0004/0005.
 
 ## Termos de uso e privacidade

@@ -2,6 +2,14 @@
 
 Formato: data · fase · o que mudou · arquivos · migrações · testes.
 
+## 18/12/2026 — Fase 1 · Sprint 2 (busca, resolução v2, conta/LGPD)
+
+- **O que foi implementado:** busca no servidor (`buscar_questoes`, `contar_questoes`, `opcoes_filtros`) com texto em português sem acento, filtros, status, favoritas e paginação por cursor; gabarito de oficial só depois de responder; select direto em `questoes` restrito à própria conta (fecha S-01). Favoritos, anotações, eliminar alternativas, tempo por questão, atalhos de teclado, fonte, modo foco e "Reportar erro" (`denuncias` + `denunciar()`, limite 20/dia e 1 aberta por questão). Conta/LGPD: aceite versionado dos termos, "Baixar meus dados", "Excluir minha conta", `logs_auditoria`, `exclusoes_conta`, páginas `termos.html` e `privacidade.html` (rascunhos).
+- **Arquivos:** `index.html`, `termos.html`, `privacidade.html`; migrações 0003–0006; `supabase/tests/01b,02,03,04_*`; `tests/e2e/_infra.mjs`, `busca`, `estudo`, `conta`; README; docs.
+- **Migrações necessárias (aplicar depois do site publicado, em ordem):** `20261218000003_favoritos.sql`, `20261218000004_busca.sql`, `20261218000005_estudo.sql`, `20261218000006_conta.sql`. Todas aditivas e reexecutáveis.
+- **Testes:** banco 5/5 arquivos ok (cerca de 55 verificações, cada migração aplicada 2x); E2E 35/35.
+- **Problemas/limitações:** não testado no Supabase real; sem conexão, questão oficial nunca respondida não é corrigida (gabarito só no servidor); comentário da questão aparece após recarregar; exclusão de `auth.users` por função ainda precisa ser confirmada no Supabase real; termos e privacidade dependem de revisão jurídica e dos dados do controlador.
+
 ## 18/12/2026 — Fase 1 · Sprint 1 (fundamentos e segurança)
 
 - **O que foi implementado:** papéis de acesso (`perfis`, `tem_papel`), fim da regra “primeira conta é admin”; proteção de IDs de questões oficiais; limites de tamanho/quantidade; colunas `origem`, `licenca`, `situacao`; tabela `tentativas` e RPC `responder()` (correção no servidor); RPC `sincronizar_respostas()`; navegador perde permissão de gravar acertos; app passa a usar as RPCs com compatibilidade para banco sem a migração; Tailwind Play CDN removido; pdf.js servido pelo próprio site; CSP; contraste do modo claro (AA); importador sem menção a concorrente; suíte de testes do banco; testes E2E; CI no GitHub Actions.

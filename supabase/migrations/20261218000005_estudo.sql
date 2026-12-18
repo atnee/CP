@@ -44,11 +44,18 @@ alter table public.anotacoes enable row level security;
 drop policy if exists "minhas anotacoes" on public.anotacoes;
 -- Só nas questões que o usuário enxerga (oficiais ou as dele). Isso também limita
 -- a quantidade de linhas por usuário ao número de questões visíveis.
+-- A checagem usa uma função security definer porque, depois da migração 0004,
+-- o select direto em questoes só mostra as questões da própria conta.
+create or replace function public.questao_visivel(p_questao text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.questoes q
+                  where q.id = p_questao and (q.dono is null or q.dono = auth.uid()))
+$$;
+revoke all on function public.questao_visivel(text) from public, anon;
+grant execute on function public.questao_visivel(text) to authenticated;
 create policy "minhas anotacoes" on public.anotacoes for all to authenticated
   using (user_id = (select auth.uid()))
-  with check (user_id = (select auth.uid())
-              and exists (select 1 from public.questoes q
-                           where q.id = questao_id and (q.dono is null or q.dono = (select auth.uid()))));
+  with check (user_id = (select auth.uid()) and public.questao_visivel(questao_id));
 revoke all on public.anotacoes from anon, authenticated;
 grant select, insert, update, delete on public.anotacoes to authenticated;
 

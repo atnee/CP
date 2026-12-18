@@ -20,16 +20,16 @@ Legenda — Prioridade: P0 crítico · P1 alta · P2 média · P3 futura. Impact
 | B-020 | Taxonomia normalizada | Tabelas de referência e árvore de assuntos; migrar 611 questões | P1 | A | M | B-002 | Todas as questões com `disciplina_id`; filtros por FK | todo |
 | B-021 | Situação, origem e licença | Colunas novas com padrões | P0 | A | PP | B-002 | Toda questão tem `origem` e `licenca`; publicação exige licença ≠ `a_validar` | done (colunas; validação das licenças pendente) |
 | B-022 | Imagens no Storage | Migrar `imagens` → bucket privado com URL assinada ou CDN | P1 | M | P | B-002 | Payload inicial da tela de questões < 200 KB | todo |
-| B-030 | RPC de busca | `buscar_questoes(filtros, cursor, limite)` sem gabarito, FTS português | P0 | A | M | B-020 | p95 < 300 ms com 100 mil questões sintéticas em homologação | todo |
+| B-030 | RPC de busca | `buscar_questoes(filtros, cursor, limite)` sem gabarito, FTS português | P0 | A | M | B-020 | p95 < 300 ms com 100 mil questões sintéticas em homologação | done (Sprint 2; p95 não medido sem banco real) |
 | B-031 | RPC responder + tentativas | Correção no servidor, tempo, histórico | P0 | A | P | B-002 | T2 não reproduz; cada tentativa registrada | done (migração 0002 + app, falta aplicar) |
-| B-032 | App usa RPCs | Substituir `loadBank` e sync de respostas | P0 | A | M | B-030, B-031 | E2E verde; sem download do banco inteiro | todo |
-| B-033 | Revogar select direto | Conteúdo oficial só por RPC | P0 | A | PP | B-032 | T1 não reproduz | todo |
-| B-040 | Favoritos | Marcar/desmarcar, filtro | P1 | M | P | B-030 | Persiste entre dispositivos | todo |
-| B-041 | Anotações por questão | Texto privado por questão | P1 | M | P | B-030 | Persiste; RLS testada | todo |
-| B-042 | Tempo por questão | Cronômetro discreto, gravado na tentativa | P1 | M | PP | B-031 | `tempo_ms` gravado | todo |
-| B-043 | Atalhos de teclado | A–E, C/E, Enter, ←/→, F (favorito) | P2 | M | PP | — | Documentados e com teste E2E | todo |
-| B-044 | Fonte e modo foco | Ajuste de tamanho; ocultar navegação | P2 | M | PP | — | Preferência salva | todo |
-| B-045 | Denúncia de erro | Formulário → fila de moderação | P1 | M | P | B-010 | Admin vê denúncias | todo |
+| B-032 | App usa RPCs | Substituir `loadBank` e sync de respostas | P0 | A | M | B-030, B-031 | E2E verde; sem download do banco inteiro | done (Sprint 2) |
+| B-033 | Revogar select direto | Conteúdo oficial só por RPC | P0 | A | PP | B-032 | T1 não reproduz | done (Sprint 2) |
+| B-040 | Favoritos | Marcar/desmarcar, filtro | P1 | M | P | B-030 | Persiste entre dispositivos | done (Sprint 2) |
+| B-041 | Anotações por questão | Texto privado por questão | P1 | M | P | B-030 | Persiste; RLS testada | done (Sprint 2) |
+| B-042 | Tempo por questão | Cronômetro discreto, gravado na tentativa | P1 | M | PP | B-031 | `tempo_ms` gravado | done (Sprint 2) |
+| B-043 | Atalhos de teclado | A–E, C/E, Enter, ←/→, F (favorito) | P2 | M | PP | — | Documentados e com teste E2E | done (Sprint 2) |
+| B-044 | Fonte e modo foco | Ajuste de tamanho; ocultar navegação | P2 | M | PP | — | Preferência salva | done (Sprint 2) |
+| B-045 | Denúncia de erro | Formulário → fila de moderação | P1 | M | P | B-010 | Admin vê denúncias | doing (banco e envio prontos; falta tela de moderação) |
 | B-050 | Modularização (Vite) | Separar CSS/JS em módulos sem mudar comportamento | P1 | M | M | B-005 | E2E idêntico antes/depois | todo |
 
 ## Fase 2 — MVP comercial
@@ -46,10 +46,10 @@ Legenda — Prioridade: P0 crítico · P1 alta · P2 média · P3 futura. Impact
 | B-080 | Dashboard v1 | Indicadores de 09 com 1ª tentativa × repetidas | P1 | A | M | B-031 | Números conferem com consulta SQL de referência | todo |
 | B-090 | Admin: questões | CRUD, revisão, publicação, importação CSV/JSON com staging | P0 | A | G | B-020, B-010 | Questão só publica após revisão | todo |
 | B-091 | Admin: usuários e assinaturas | Busca, detalhes, ações de suporte | P0 | A | M | B-063 | Ações registradas em auditoria | todo |
-| B-092 | Logs de auditoria | Trigger em tabelas administrativas | P1 | M | P | B-010 | Toda alteração admin rastreável | todo |
+| B-092 | Logs de auditoria | Trigger em tabelas administrativas | P1 | M | P | B-010 | Toda alteração admin rastreável | doing (tabela logs_auditoria; falta trigger nas tabelas admin) |
 | B-100 | Landing page | Proposta de valor, planos, FAQ, SEO | P0 | A | M | B-060 | Lighthouse ≥ 90 em todas as categorias | todo |
-| B-101 | Termos, privacidade, cookies | Textos revisados por advogado | P0 | A | P | Jurídico | Aceite versionado no cadastro | todo |
-| B-102 | Exclusão e exportação de conta | RPC + Edge Function | P0 | A | P | B-010 | Exclusão remove dados pessoais e cancela assinatura | todo |
+| B-101 | Termos, privacidade, cookies | Textos revisados por advogado | P0 | A | P | Jurídico | Aceite versionado no cadastro | doing (rascunhos e aceite versionado; falta revisão jurídica) |
+| B-102 | Exclusão e exportação de conta | RPC + Edge Function | P0 | A | P | B-010 | Exclusão remove dados pessoais e cancela assinatura | done (Sprint 2; RPC, sem Edge Function) |
 | B-110 | Monitoramento de erros | Sentry front + Edge Functions | P1 | M | PP | — | Erro de teste aparece no painel | todo |
 | B-111 | Backups testados | Plano Pro + dump externo + restauração mensal | P0 | A | P | — | Restauração documentada e cronometrada | todo |
 | B-112 | E-mail transacional | SMTP próprio (domínio) | P1 | M | PP | Domínio | E-mails não caem em spam (SPF/DKIM/DMARC) | todo |
