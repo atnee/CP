@@ -296,3 +296,21 @@ test('Excluir minha conta: alteração agendada é enviada antes, e nada é grav
   assert.deepEqual(problemas, []);
   await ctx.close();
 });
+
+test('syncAguardar: o prazo vale mesmo com a requisição de envio travada', async () => {
+  const st = { log: [] };
+  const { page, ctx } = await abrir({ extras: [contaComEstado(st)] });
+  await page.waitForFunction(() => document.getElementById('syncState')?.dataset.st === 'ok');
+  st.log.length = 0; st.atraso = 60000;              // envio que não volta a tempo
+  await mudarPerfil(page, 'travado');
+  const r = await page.evaluate(async () => {
+    const t0 = Date.now();
+    try { await window.__estudos.syncAguardar(800); return { ok: true, ms: Date.now() - t0 }; }
+    catch (e) { return { ok: false, amigavel: !!e.amigavel, msg: e.message, ms: Date.now() - t0 }; }
+  });
+  assert.equal(r.ok, false);
+  assert.ok(r.amigavel);
+  assert.match(r.msg, /demorando/);
+  assert.ok(r.ms < 3000, 'terminou perto do prazo: ' + r.ms + ' ms');
+  await ctx.close();
+});

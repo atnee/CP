@@ -84,6 +84,25 @@ do $$ declare j jsonb; n int; begin
   raise notice 'ok  com cobrança, Grátis para na 31ª questão (P0001 limite_plano:), sem gravar nada';
 end $$;
 
+-- 3b) a sincronização não fura a cota e a exportação traz os dados de plano
+do $$ declare n int; j jsonb; begin
+  n := public.sincronizar_respostas('[{"questao_id":"pl-32","marcada":"C","acertos":1,"erros":0},
+                                      {"questao_id":"pl-3","marcada":"E","acertos":1,"erros":5}]'::jsonb);
+  if exists (select 1 from public.respostas where user_id = auth.uid() and questao_id = 'pl-32') then
+    raise exception 'FALHA: sincronizar_respostas furou a cota (pl-32 gravada)'; end if;
+  if (select erros from public.respostas where user_id = auth.uid() and questao_id = 'pl-3') <> 5 then
+    raise exception 'FALHA: sincronizar deixou de atualizar questão já respondida'; end if;
+  if (select quantidade from public.uso_diario where recurso = 'questoes_por_dia' and user_id = auth.uid()) <> 30 then
+    raise exception 'FALHA: sincronização recusada contou no uso'; end if;
+  if (select count(*) from public.uso_questoes_dia where user_id = auth.uid()) <> 30 then
+    raise exception 'FALHA: uso_questoes_dia deveria ter 30 linhas'; end if;
+  j := public.exportar_meus_dados();
+  if not (j ? 'uso_diario' and j ? 'assinaturas' and j ? 'uso_questoes_dia') then
+    raise exception 'FALHA: exportação sem dados de plano/uso'; end if;
+  if jsonb_array_length(j->'uso_questoes_dia') <> 30 then raise exception 'FALHA: exportação uso_questoes_dia'; end if;
+  raise notice 'ok  sincronizar_respostas respeita a cota; exportação inclui assinaturas e uso';
+end $$;
+
 -- ------------------------------------------------------------ 4) cortesia Premium libera
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000009a2';
 do $$ begin

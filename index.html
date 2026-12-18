@@ -3791,16 +3791,23 @@ async function syncAguardar(ms = 20000) {
   if (!SB.sess) return;
   const fim = Date.now() + ms, erro = msg => Object.assign(new Error(msg), { amigavel: true });
   let puxou = false;
+  /* correções Sprint 3: o prazo também vale durante as requisições. Se uma estourar, ela segue
+     em segundo plano (é a sincronização normal) e a espera termina com erro. */
+  const noPrazo = p => {
+    let t;
+    const prazo = new Promise((_, rej) => { t = setTimeout(() => rej(erro('A sincronização com o servidor está demorando. Tente de novo em instantes.')), Math.max(0, fim - Date.now())); });
+    return Promise.race([p, prazo]).finally(() => clearTimeout(t));
+  };
   for (;;) {
     if (!SB.sess) return;
     if (!SYNC.pushed) {
       // a primeira sincronização ainda não terminou (ou falhou): o servidor pode não ter o que está neste navegador
-      if (SYNC.status === 'err' && !puxou) { puxou = true; await syncPull(false); continue; }
+      if (SYNC.status === 'err' && !puxou) { puxou = true; await noPrazo(syncPull(false)); continue; }
       if (SYNC.status !== 'connecting') throw erro('Seus dados ainda não foram sincronizados com o servidor. Verifique a conexão e tente de novo.');
     } else if (!SYNC.busy && qbState !== 'loading') {
       if (!syncPendente() && SYNC.status === 'ok') return;
       clearTimeout(SYNC.timer);
-      await syncPush();
+      await noPrazo(syncPush());
       if (SYNC.status !== 'ok') throw erro('Não foi possível enviar suas últimas alterações ao servidor. Verifique a conexão e tente de novo.');
       if (!syncPendente()) return;
     }

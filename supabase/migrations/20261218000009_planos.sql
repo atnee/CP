@@ -231,6 +231,35 @@ revoke all on function public.consumir_cota(text, int) from public, anon, authen
 
 -- ---------------------------------------------------------------------
 -- 4) plano_atual — plano de quem chama
+-- Questões já cobradas no dia (chave única = cobra cada questão uma vez por dia,
+-- mesmo com respostas simultâneas de dois aparelhos).
+create table if not exists public.uso_questoes_dia (
+  user_id    uuid not null references auth.users(id) on delete cascade,
+  dia        date not null,
+  questao_id text not null,
+  primary key (user_id, dia, questao_id)
+);
+alter table public.uso_questoes_dia enable row level security;
+drop policy if exists "minhas questoes do dia" on public.uso_questoes_dia;
+create policy "minhas questoes do dia" on public.uso_questoes_dia for select to authenticated
+  using (user_id = (select auth.uid()));
+revoke all on public.uso_questoes_dia from public, anon, authenticated;
+grant select on public.uso_questoes_dia to authenticated;
+
+create or replace function public.cobrar_questao(p_questao text) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then raise exception 'Faça login.' using errcode = '42501'; end if;
+  insert into public.uso_questoes_dia (user_id, dia, questao_id)
+  values (auth.uid(), public.dia_cota(), p_questao)
+  on conflict do nothing;
+  if found then
+    perform public.consumir_cota('questoes_por_dia', 1);   -- se estourar, a transação desfaz o insert acima
+  end if;
+end $$;
+revoke all on function public.cobrar_questao(text) from public, anon, authenticated;   -- só uso interno
+
+-- ---------------------------------------------------------------------
 -- ---------------------------------------------------------------------
 create or replace function public.plano_atual()
 returns jsonb language plpgsql stable security definer set search_path = '' as $$
@@ -282,11 +311,11 @@ begin
        where user_id = v_uid and criada_em > now() - interval '1 minute') >= 60 then
     raise exception 'Muitas respostas em pouco tempo. Aguarde um instante.' using errcode = 'P0001';
   end if;
-  -- planos (0009): cota diária de questões (primeira resposta do dia a cada questão oficial)
-  if v_q.dono is null and not exists (
-       select 1 from public.tentativas
-        where user_id = v_uid and questao_id = v_q.id and criada_em >= public.inicio_dia_cota()) then
-    perform public.consumir_cota('questoes_por_dia', 1);
+  -- planos (0009): cota diária de questões (primeira resposta do dia a cada questão
+  -- oficial). cobrar_questao() usa uma chave única por usuário/dia/questão, então
+  -- duas respostas simultâneas à mesma questão cobram uma vez só.
+  if v_q.dono is null then
+    perform public.cobrar_questao(v_q.id);
   end if;
   v_ok := (v_r = v_q.gab);
   insert into public.tentativas (user_id, questao_id, resposta, correta, tempo_ms)
@@ -509,3 +538,98 @@ returns jsonb language sql stable security definer set search_path = '' as $$
 $$;
 revoke all on function public.configuracoes_publicas() from public;
 grant execute on function public.configuracoes_publicas() to anon, authenticated;
+
+-- ---------------------------------------------------------------------
+-- sincronizar_respostas (0002) também passa pela cota: uma questão oficial
+-- que ainda não tinha resposta conta como questão do dia. As que passariam
+-- do limite são ignoradas (não entram), então não liberam gabarito/comentário.
+-- Mesma assinatura e mesmo comportamento da 0002 fora isso.
+-- ---------------------------------------------------------------------
+create or replace function public.sincronizar_respostas(p_itens jsonb)
+returns int language plpgsql security definer set search_path = '' as $$
+declare v_uid uuid := auth.uid(); v_n int; v_id text; v_bloq text[] := '{}';
+begin
+  if v_uid is null then raise exception 'Faça login.' using errcode = '42501'; end if;
+  if jsonb_typeof(p_itens) <> 'array' or jsonb_array_length(p_itens) > 1000 then
+    raise exception 'Envie no máximo 1.000 respostas por vez.' using errcode = '22023';
+  end if;
+  for v_id in
+    select distinct q.id
+      from jsonb_to_recordset(p_itens) as x(questao_id text, marcada text)
+      join public.questoes q on q.id = x.questao_id and q.dono is null
+     where x.marcada ~ '^[A-E]$'
+       and not exists (select 1 from public.respostas r where r.user_id = v_uid and r.questao_id = q.id)
+     order by q.id
+  loop
+    begin
+      perform public.cobrar_questao(v_id);
+    exception when sqlstate 'P0001' then
+      if sqlerrm like 'limite_plano:%' then v_bloq := v_bloq || v_id; else raise; end if;
+    end;
+  end loop;
+  insert into public.respostas as r (user_id, questao_id, marcada, acertou, acertos, erros, respondida_em)
+  select v_uid, q.id, x.marcada, (x.marcada = q.gab),
+         least(greatest(coalesce(x.acertos, 0), 0), 1000), least(greatest(coalesce(x.erros, 0), 0), 1000),
+         least(coalesce(x.respondida_em, now()), now())
+  from jsonb_to_recordset(p_itens) as x(questao_id text, marcada text, acertos int, erros int, respondida_em timestamptz)
+  join public.questoes q on q.id = x.questao_id and (q.dono is null or q.dono = v_uid)
+  where x.marcada ~ '^[A-E]$' and not (q.id = any (v_bloq))
+  on conflict (user_id, questao_id) do update set
+    marcada = excluded.marcada, acertou = excluded.acertou, acertos = excluded.acertos,
+    erros = excluded.erros, respondida_em = excluded.respondida_em
+  where (excluded.acertos + excluded.erros) > (r.acertos + r.erros)
+     or ((excluded.acertos + excluded.erros) = (r.acertos + r.erros) and excluded.respondida_em > r.respondida_em);
+  get diagnostics v_n = row_count;
+  return v_n;
+end $$;
+revoke all on function public.sincronizar_respostas(jsonb) from public, anon;
+grant execute on function public.sincronizar_respostas(jsonb) to authenticated;
+
+-- ---------------------------------------------------------------------
+-- exportar_meus_dados (0006) passa a incluir assinaturas e uso da cota.
+-- Corpo igual ao da 0006; só a lista de tabelas opcionais cresceu e o campo
+-- concedido_por (quem concedeu, outra pessoa) é retirado.
+-- ---------------------------------------------------------------------
+create or replace function public.exportar_meus_dados()
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare
+  v_uid uuid := auth.uid();
+  v_out jsonb;
+  v_tab text;
+  v_col text;
+  v_lin jsonb;
+begin
+  if v_uid is null then raise exception 'Faça login.' using errcode = '42501'; end if;
+  v_out := jsonb_build_object(
+    'formato', 'estudos-concurso/exportacao-lgpd',
+    'versao_formato', 1,
+    'gerado_em', now(),
+    'conta', (select jsonb_build_object('id', u.id, 'email', u.email, 'criado_em', u.created_at)
+                from auth.users u where u.id = v_uid),
+    'perfil', (select to_jsonb(p) from public.perfis p where p.user_id = v_uid),
+    'estado_usuario', (select to_jsonb(e) from public.estado_usuario e where e.user_id = v_uid),
+    'respostas', coalesce((select jsonb_agg(to_jsonb(r) order by r.questao_id)
+                             from public.respostas r where r.user_id = v_uid), '[]'::jsonb),
+    'tentativas', coalesce((select jsonb_agg(to_jsonb(t) order by t.id)
+                              from public.tentativas t where t.user_id = v_uid), '[]'::jsonb),
+    'minhas_questoes', coalesce((select jsonb_agg(to_jsonb(q) order by q.criada_em, q.id)
+                                   from public.questoes q where q.dono = v_uid), '[]'::jsonb),
+    'favoritos', coalesce((select jsonb_agg(to_jsonb(f) order by f.criado_em)
+                             from public.favoritos f where f.user_id = v_uid), '[]'::jsonb)
+  );
+  -- tabelas de outras migrações, se existirem. Campos que identificam OUTRAS
+  -- pessoas (ex.: quem moderou) são retirados.
+  foreach v_tab in array array['anotacoes', 'denuncias', 'assinaturas', 'uso_diario', 'uso_questoes_dia'] loop
+    v_col := public.coluna_dono_opcional(v_tab);
+    if v_col is not null then
+      execute format(
+        'select coalesce(jsonb_agg(to_jsonb(t) - array[''resolvida_por'',''resolvido_por'',''moderador'',''moderador_id'',''revisor'',''revisor_id'',''concedido_por'']), ''[]''::jsonb)
+           from public.%I t where t.%I = $1', v_tab, v_col)
+        into v_lin using v_uid;
+      v_out := v_out || jsonb_build_object(v_tab, v_lin);
+    end if;
+  end loop;
+  return v_out;
+end $$;
+revoke all on function public.exportar_meus_dados() from public, anon;
+grant execute on function public.exportar_meus_dados() to authenticated;
