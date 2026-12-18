@@ -558,6 +558,18 @@ details.fmt pre{background:var(--input-bg);border:1px solid var(--border);border
 .acct{display:flex;align-items:center;gap:8px;padding:0 12px;font-size:12px;color:var(--faint)}.acct-mail{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 @media(max-width:900px){.acct{display:none}}@media(min-width:901px){.logout-top{display:none}}
 .sync-state{font-size:12px;color:var(--faint);padding:6px 12px 0;line-height:1.3}
+/* ==== conta/LGPD (Sprint 2) ==== */
+.side-legal{font-size:12px;color:var(--faint);padding:4px 12px 0}.side-legal a,.auth-legal a,.conta-links a{color:var(--accent-text);text-underline-offset:3px}
+.auth-check{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;margin:4px 0}.auth-check input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--accent)}
+.auth-check a{color:var(--accent-text);text-underline-offset:3px}
+.auth-legal{font-size:12.5px;color:var(--faint);text-align:center;margin:0}
+.conta-dlg{width:min(100%,540px);max-height:calc(100vh - 40px);overflow:auto}
+.conta-dlg h3{font-size:15px;font-weight:700;margin:18px 0 4px}
+.conta-dlg .input{width:100%;margin-top:6px}
+.conta-info{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:8px 0 0}.conta-info dt{color:var(--faint);font-size:13.5px}.conta-info dd{margin:0;overflow-wrap:anywhere}
+.conta-msg{min-height:1.2em;margin:10px 0 0;font-size:14px}.conta-msg.err{color:var(--warn)}.conta-msg.ok{color:var(--ok)}
+.conta-dlg ul{margin:6px 0 0;padding-left:20px;color:var(--muted)}
+@media(max-width:900px){.side-legal{display:none}}@media(min-width:901px){.conta-top{display:none}}
 .sync-state[data-st=ok]{color:var(--ok)}.sync-state[data-st=err]{color:var(--warn)}
 @media (max-width:900px){
   .qimp-grid{grid-template-columns:1fr}.sync-state{display:none}
@@ -1469,7 +1481,8 @@ function renderSide() {
       <button class="nav-btn" data-act="import-backup" title="Importar backup" aria-label="Importar backup">${ICON.upload}<span class="nav-label">Importar backup</span></button>
     </div>
     <div class="sync-state" id="syncState" data-st="${SYNC.status}" role="status">${syncLabel()}</div>
-    ${SB.sess ? `<div class="acct"><span class="acct-mail" title="${esc(SB.sess.user.email || '')}">${esc(SB.sess.user.email || '')}</span><button class="linkbtn" data-act="logout">Sair</button></div>` : ''}`;
+    ${SB.sess ? `<div class="acct"><span class="acct-mail" title="${esc(SB.sess.user.email || '')}">${esc(SB.sess.user.email || '')}</span><button class="linkbtn" data-act="conta-abrir">Minha conta</button><button class="linkbtn" data-act="logout">Sair</button></div>` : ''}
+    ${contaLinksLegais('side-legal') /* conta/LGPD (Sprint 2) */}`;
 }
 
 function renderTop() {
@@ -1485,6 +1498,7 @@ function renderTop() {
     ${ed ? `<button class="icon-btn" data-act="ed-del" data-id="${esc(ed.id)}" aria-label="Excluir o edital ativo" title="Excluir este edital">${ICON.trash}</button>` : ''}
     <div class="grow"></div>
     <button class="icon-btn" data-act="theme" aria-label="${S.theme === 'light' ? 'Ativar modo escuro' : 'Ativar modo claro'}" aria-pressed="${S.theme === 'light'}" title="${S.theme === 'light' ? 'Modo escuro' : 'Modo claro'}">${S.theme === 'light' ? ICON.moon : ICON.sun}</button>
+    ${SB.sess ? `<button class="icon-btn conta-top" data-act="conta-abrir" aria-label="Minha conta" title="Minha conta">${ICON.user}</button>` : '' /* conta/LGPD (Sprint 2) */}
     ${SB.sess ? `<button class="icon-btn logout-top" data-act="logout" aria-label="Sair da conta" title="Sair da conta"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button>` : ''}`;
 }
 
@@ -2814,11 +2828,13 @@ function showAuth(msg, kind) {
     <p class="muted">${m === 'nova' ? 'Escolha a nova senha da sua conta.' : m === 'esqueci' ? 'Enviaremos um link para você criar uma nova senha.' : 'Seu progresso fica salvo na sua conta e aparece em qualquer dispositivo.'}</p>
     ${m !== 'nova' ? `<label class="label" for="authEmail">E-mail</label><input class="input" id="authEmail" type="email" autocomplete="email" required value="${esc(AUTH.email || '')}">` : ''}
     ${m !== 'esqueci' ? `<label class="label" for="authPass">${m === 'entrar' ? 'Senha' : 'Senha (mínimo 6 caracteres)'}</label><input class="input" id="authPass" type="password" autocomplete="${m === 'entrar' ? 'current-password' : 'new-password'}" minlength="6" required>` : ''}
+    ${m === 'criar' ? contaCheckboxTermos() /* conta/LGPD (Sprint 2) */ : ''}
     <p class="auth-msg ${AUTH.kind}" role="alert">${esc(AUTH.msg)}</p>
     <button class="btn btn-primary" type="submit" ${AUTH.busy ? 'disabled' : ''}>${AUTH.busy ? 'Aguarde…' : { entrar: 'Entrar', criar: 'Criar conta', esqueci: 'Enviar link', nova: 'Salvar nova senha' }[m]}</button>
     <div class="auth-links">
       ${m === 'entrar' ? `<button type="button" class="linkbtn" data-auth="criar">Criar conta</button><button type="button" class="linkbtn" data-auth="esqueci">Esqueci a senha</button>` : m === 'nova' ? '' : `<button type="button" class="linkbtn" data-auth="entrar">Já tenho conta: entrar</button>`}
     </div>
+    ${contaLinksLegais('auth-legal') /* conta/LGPD (Sprint 2) */}
   </form>`;
   el.querySelector('form').addEventListener('submit', authSubmit);
   el.querySelectorAll('[data-auth]').forEach(b => b.addEventListener('click', () => { const em = document.getElementById('authEmail'); if (em) AUTH.email = em.value; AUTH.mode = b.dataset.auth; AUTH.msg = ''; showAuth(); }));
@@ -2833,6 +2849,10 @@ async function authSubmit(e) {
   AUTH.email = email;
   if (em && !/^\S+@\S+\.\S+$/.test(email)) return showAuth('Digite um e-mail válido.', 'err');
   if (pw && pass.length < 6) return showAuth('A senha precisa ter pelo menos 6 caracteres.', 'err');
+  if (AUTH.mode === 'criar') {   /* conta/LGPD (Sprint 2): aceite obrigatório no cadastro */
+    const t = document.getElementById('authTermos'); AUTH.termos = !!(t && t.checked);
+    if (!AUTH.termos) return showAuth('Para criar a conta, aceite os Termos de uso e a Política de privacidade.', 'err');
+  }
   AUTH.busy = true; showAuth('', '');
   try {
     if (AUTH.mode === 'entrar') {
@@ -2840,6 +2860,7 @@ async function authSubmit(e) {
       AUTH.busy = false; hideAuth(); startSession();
     } else if (AUTH.mode === 'criar') {
       const j = await sbAuth('signup', { email, password: pass });
+      contaMarcarAceitePendente(email);   // conta/LGPD (Sprint 2): grava no perfil assim que houver sessão
       AUTH.busy = false;
       if (j.access_token) { sbSetSess(sessFrom(j)); hideAuth(); startSession(); toast('Conta criada.', 'ok'); }
       else { AUTH.mode = 'entrar'; showAuth('Conta criada. Abra o e-mail de confirmação que o Supabase enviou e depois entre aqui.', 'ok'); }
@@ -2892,6 +2913,7 @@ async function startSession() {
   if (dono && dono !== uid) { S = blank(); saveLocal(); }
   try { localStorage.setItem(DONO_KEY, uid); } catch (e) {}
   render();
+  contaVerificarTermos();   // conta/LGPD (Sprint 2): não bloqueia o carregamento
   setSync('connecting');
   await loadBank();
   await syncPull(true);
@@ -2998,6 +3020,221 @@ async function logout() {
   try { localStorage.removeItem(KEY); localStorage.removeItem(DONO_KEY); } catch (e) {}
   location.hash = ''; location.reload();
 }
+
+/* ==== conta/LGPD (Sprint 2) ==== */
+/* Aceite dos termos, "Minha conta", exportação dos dados e exclusão da conta.
+   Funciona também com banco antigo (sem a migração 0006): nada é bloqueado. */
+const TERMOS_VERSAO = '2026-12-18-rascunho';
+const TERMOS_PEND_KEY = 'estudosConcurso.termosPendentes';
+const CONTA = { perfil: null, prevFocus: null, onKey: null, ocupado: false };
+const PAPEL_ROTULO = { admin: 'Administrador', editor: 'Editor', professor: 'Professor', moderador: 'Moderador', suporte: 'Suporte', estudante: 'Estudante' };
+const contaLinksLegais = cls => `<p class="${cls}"><a href="termos.html" target="_blank" rel="noopener">Termos de uso</a> · <a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a></p>`;
+function contaCheckboxTermos() {
+  return `<label class="auth-check" for="authTermos"><input type="checkbox" id="authTermos" required ${AUTH.termos ? 'checked' : ''}>
+    <span>Li e aceito os <a href="termos.html" target="_blank" rel="noopener">Termos de uso</a> e a <a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade</a><span class="sr-only"> (abrem em nova aba)</span></span></label>`;
+}
+/* aceite feito no cadastro: fica guardado até existir sessão (o e-mail pode precisar de confirmação) */
+function contaMarcarAceitePendente(email) {
+  try { localStorage.setItem(TERMOS_PEND_KEY, JSON.stringify({ versao: TERMOS_VERSAO, email: String(email || '').toLowerCase(), em: new Date().toISOString() })); } catch (e) {}
+}
+function contaAceitePendente() {
+  try {
+    const p = JSON.parse(localStorage.getItem(TERMOS_PEND_KEY) || 'null');
+    return !!(p && p.versao === TERMOS_VERSAO && SB.sess && p.email === String(SB.sess.user.email || '').toLowerCase());
+  } catch (e) { return false; }
+}
+function contaLimparPendente() { try { localStorage.removeItem(TERMOS_PEND_KEY); } catch (e) {} }
+/* mensagem legível de um erro do PostgREST ("http 400 {...message...}") */
+function contaErroMsg(e) {
+  const m = String((e && e.message) || '');
+  try { const j = JSON.parse(m.slice(m.indexOf('{'))); if (j && j.message) return j.message; } catch (_) {}
+  return /^http \d/.test(m) || !m ? 'Não foi possível concluir agora. Tente de novo em instantes.' : m;
+}
+/* perfil (papel e termos). null = não deu para saber (banco antigo ou sem conexão) */
+async function contaCarregarPerfil() {
+  if (!SB.sess) return null;
+  for (const cols of ['papel,versao_termos,aceitou_termos_em', 'papel']) {
+    try {
+      const r = await sbRest('perfis?select=' + cols + '&user_id=eq.' + SB.sess.user.id);
+      return { ...((r && r[0]) || {}), temTermos: cols !== 'papel' };
+    } catch (e) { if (!e.status || e.status >= 500) return null; }   // 4xx: tenta sem as colunas novas
+  }
+  return null;
+}
+async function contaAceitar() {
+  try {
+    const r = await sbRest('rpc/aceitar_termos', { method: 'POST', body: { p_versao: TERMOS_VERSAO } });
+    CONTA.perfil = { ...(CONTA.perfil || {}), ...(r || {}), versao_termos: TERMOS_VERSAO };
+    contaLimparPendente();
+    return true;
+  } catch (e) {
+    if (rpcFaltando(e)) { contaLimparPendente(); return true; }   // banco sem a migração 0006: não bloqueia
+    console.warn(e); return false;
+  }
+}
+async function contaVerificarTermos() {
+  const p = await contaCarregarPerfil();
+  if (!SB.sess) return;
+  CONTA.perfil = p;
+  if (!p || !p.temTermos || p.versao_termos === TERMOS_VERSAO) return;
+  if (contaAceitePendente()) { await contaAceitar(); return; }
+  contaModalTermos(!!p.versao_termos);
+}
+
+/* ---------- diálogo genérico (foco preso, Esc fecha quando permitido) ---------- */
+function contaDialogo(html, { fechavel = true, foco } = {}) {
+  const root = $('#dialog-root');
+  if (!root.children.length || !CONTA.onKey) CONTA.prevFocus = document.activeElement;
+  if (CONTA.onKey) document.removeEventListener('keydown', CONTA.onKey, true);
+  root.innerHTML = `<div class="overlay" data-conta-bg="1">${html}</div>`;
+  CONTA.onKey = e => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (fechavel && !CONTA.ocupado) contaFechar(); }
+    if (e.key === 'Tab') {
+      const f = $$('button:not([disabled]), input:not([disabled]), a[href]', root);
+      if (!f.length) return;
+      const i = f.indexOf(document.activeElement);
+      e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+    }
+  };
+  document.addEventListener('keydown', CONTA.onKey, true);
+  if (fechavel) root.querySelector('[data-conta-bg]').addEventListener('click', e => { if (e.target.dataset.contaBg && !CONTA.ocupado) contaFechar(); });
+  const alvo = (foco && root.querySelector(foco)) || root.querySelector('h2');
+  if (alvo) { if (alvo.tagName === 'H2') alvo.tabIndex = -1; alvo.focus(); }
+}
+function contaFechar() {
+  if (CONTA.onKey) document.removeEventListener('keydown', CONTA.onKey, true);
+  CONTA.onKey = null; CONTA.ocupado = false;
+  $('#dialog-root').innerHTML = '';
+  const p = CONTA.prevFocus; CONTA.prevFocus = null;
+  if (p && p.isConnected) try { p.focus({ preventScroll: true }); } catch (e) {}
+}
+function contaMsg(txt, kind = '') { const m = $('#contaMsg'); if (m) { m.textContent = txt; m.className = 'conta-msg ' + kind; } }
+
+/* ---------- aceite para quem já tinha conta (ou quando a versão muda) ---------- */
+function contaModalTermos(atualizacao) {
+  contaDialogo(`<div class="dialog conta-dlg" role="dialog" aria-modal="true" aria-labelledby="contaT" aria-describedby="contaD" data-conta="termos">
+    <h2 id="contaT">${atualizacao ? 'Atualizamos os termos' : 'Termos de uso e privacidade'}</h2>
+    <p id="contaD">${atualizacao ? 'Os Termos de uso e a Política de privacidade mudaram.' : 'Para continuar usando sua conta, precisamos do seu aceite.'} Leia os documentos (abrem em nova aba) e confirme para continuar.</p>
+    ${contaLinksLegais('conta-links')}
+    <p class="muted" style="font-size:13px">Versão: ${esc(TERMOS_VERSAO)}</p>
+    <p class="conta-msg" id="contaMsg" role="alert"></p>
+    <div class="actions"><button class="btn" data-act="conta-termos-sair">Sair da conta</button><button class="btn btn-primary" data-act="conta-termos-aceitar">Li e aceito</button></div>
+  </div>`, { fechavel: false, foco: '[data-act="conta-termos-aceitar"]' });
+}
+
+/* ---------- Minha conta ---------- */
+async function contaAbrir() {
+  if (!SB.sess) return;
+  contaDialogo(`<div class="dialog conta-dlg" role="dialog" aria-modal="true" aria-labelledby="contaT"><h2 id="contaT">Minha conta</h2><p class="muted" role="status">Carregando…</p></div>`);
+  const p = await contaCarregarPerfil();
+  if (p) CONTA.perfil = p;
+  if (!$('#dialog-root [aria-labelledby="contaT"]')) return;   // fechado enquanto carregava
+  contaRenderPainel();
+}
+function contaRenderPainel() {
+  const p = CONTA.perfil || {};
+  const termos = p.versao_termos
+    ? `${esc(p.versao_termos)}${p.aceitou_termos_em ? ' — aceitos em ' + esc(new Date(p.aceitou_termos_em).toLocaleString('pt-BR')) : ''}`
+    : (p.temTermos ? 'Ainda não registrado' : 'Indisponível neste servidor');
+  contaDialogo(`<div class="dialog conta-dlg" role="dialog" aria-modal="true" aria-labelledby="contaT" data-conta="painel">
+    <h2 id="contaT">Minha conta</h2>
+    <dl class="conta-info">
+      <dt>E-mail</dt><dd id="contaEmail">${esc(SB.sess.user.email || '')}</dd>
+      <dt>Papel</dt><dd id="contaPapel">${esc(PAPEL_ROTULO[p.papel] || p.papel || '—')}</dd>
+      <dt>Termos aceitos</dt><dd id="contaTermos">${termos}</dd>
+    </dl>
+    ${contaLinksLegais('conta-links')}
+    <h3>Seus dados</h3>
+    <p>Baixe um arquivo (JSON) com tudo o que está ligado à sua conta no servidor: perfil, progresso, respostas, histórico, questões próprias, favoritos e anotações.</p>
+    <button class="btn" data-act="conta-baixar">${ICON.download} Baixar meus dados</button>
+    <h3>Excluir conta</h3>
+    <p>Apaga sua conta e todos os seus dados do servidor. Não pode ser desfeito.</p>
+    <button class="btn btn-danger" data-act="conta-excluir">${ICON.trash} Excluir minha conta</button>
+    <p class="conta-msg" id="contaMsg" role="status" aria-live="polite"></p>
+    <div class="actions"><button class="btn" data-act="conta-fechar">Fechar</button></div>
+  </div>`, { foco: '[data-act="conta-fechar"]' });
+}
+async function contaBaixarDados() {
+  if (CONTA.ocupado) return;
+  CONTA.ocupado = true; contaMsg('Gerando o arquivo…');
+  try {
+    if (SYNC.pushed && SYNC.status !== 'ok') await syncPush();   // envia o que falta antes de exportar
+    const dados = await sbRest('rpc/exportar_meus_dados', { method: 'POST', body: {} });
+    const url = URL.createObjectURL(new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = 'meus-dados-estudos-' + today() + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    contaMsg('Arquivo baixado: ' + a.download, 'ok');
+  } catch (e) {
+    if (rpcFaltando(e)) contaMsg('A exportação completa ainda não está disponível neste servidor. Use “Exportar backup” no menu para baixar o progresso salvo neste navegador.', 'err');
+    else { console.warn(e); contaMsg(contaErroMsg(e), 'err'); }
+  } finally { CONTA.ocupado = false; }
+}
+function contaExcluirDlg() {
+  contaDialogo(`<div class="dialog conta-dlg" role="dialog" aria-modal="true" aria-labelledby="contaT" aria-describedby="contaD" data-conta="excluir">
+    <h2 id="contaT">Excluir minha conta</h2>
+    <div id="contaD"><p>Isto apaga <b>definitivamente</b>, do servidor:</p>
+    <ul><li>sua conta e o e-mail de acesso;</li><li>seu progresso, editais, respostas e histórico de tentativas;</li><li>as questões que você adicionou, favoritos, anotações e denúncias.</li></ul>
+    <p style="margin-top:8px">Não é possível desfazer. Se quiser guardar uma cópia, baixe seus dados antes. Fica apenas um registro anônimo de que uma conta foi excluída (sem e-mail nem identificador).</p></div>
+    <label class="label" for="contaConf" style="display:block;margin-top:12px">Para confirmar, digite <b>EXCLUIR</b></label>
+    <input class="input" id="contaConf" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <p class="conta-msg" id="contaMsg" role="alert"></p>
+    <div class="actions"><button class="btn" data-act="conta-voltar">Voltar</button><button class="btn btn-danger" data-act="conta-excluir-ok" disabled>Excluir definitivamente</button></div>
+  </div>`, { foco: '#contaConf' });
+  const inp = $('#contaConf'), ok = $('[data-act="conta-excluir-ok"]');
+  inp.addEventListener('input', () => { ok.disabled = inp.value.trim() !== 'EXCLUIR'; });
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !ok.disabled) { e.preventDefault(); contaExcluir(); } });
+}
+async function contaExcluir() {
+  const inp = $('#contaConf');
+  if (CONTA.ocupado || !inp || inp.value.trim() !== 'EXCLUIR') return;
+  CONTA.ocupado = true; contaMsg('Excluindo…');
+  $$('#dialog-root button, #dialog-root input').forEach(b => { b.disabled = true; });
+  try {
+    await sbRest('rpc/excluir_minha_conta', { method: 'POST', body: { p_confirmacao: 'EXCLUIR' } });
+  } catch (e) {
+    CONTA.ocupado = false;
+    $$('#dialog-root button, #dialog-root input').forEach(b => { b.disabled = false; });
+    const okb = $('[data-act="conta-excluir-ok"]'); if (okb) okb.disabled = inp.value.trim() !== 'EXCLUIR';
+    if (rpcFaltando(e)) contaMsg('A exclusão pelo site ainda não está disponível neste servidor. Peça a exclusão pelo contato indicado na Política de privacidade.', 'err');
+    else contaMsg(contaErroMsg(e), 'err');   // ex.: "Você é o único administrador…"
+    return;
+  }
+  // conta apagada no servidor: limpa tudo deste navegador e volta para a tela de entrada
+  clearTimeout(SYNC.timer); SYNC.pushed = null; setSync('off');
+  contaFechar();
+  sbSetSess(null);
+  CONTA.perfil = null;
+  S = blank();
+  try { Object.keys(localStorage).filter(k => k.startsWith('estudosConcurso')).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  render();
+  AUTH.mode = 'entrar'; AUTH.email = '';
+  showAuth('Sua conta e seus dados foram excluídos.', 'ok');
+}
+document.addEventListener('click', async e => {
+  const el = e.target.closest('[data-act^="conta-"]');
+  if (!el || el.disabled) return;
+  switch (el.dataset.act) {
+    case 'conta-abrir': contaAbrir(); break;
+    case 'conta-fechar': contaFechar(); break;
+    case 'conta-baixar': contaBaixarDados(); break;
+    case 'conta-excluir': contaExcluirDlg(); break;
+    case 'conta-voltar': contaRenderPainel(); break;
+    case 'conta-excluir-ok': contaExcluir(); break;
+    case 'conta-termos-aceitar': {
+      if (CONTA.ocupado) break;
+      CONTA.ocupado = true; el.disabled = true; contaMsg('Salvando…');
+      const ok = await contaAceitar();
+      CONTA.ocupado = false; el.disabled = false;
+      if (ok) { contaFechar(); toast('Obrigado! Aceite registrado.', 'ok'); }
+      else contaMsg('Não foi possível registrar o aceite agora. Verifique a conexão e tente de novo.', 'err');
+      break;
+    }
+    case 'conta-termos-sair': contaFechar(); logout(); break;
+  }
+});
+/* ==== fim conta/LGPD ==== */
 
 /* =========================================================
    Eventos (delegação)

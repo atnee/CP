@@ -15,6 +15,14 @@ Arquivos em `supabase/migrations/` são aplicados **em ordem**, depois do `01_es
 
 - `20261218000002_seguranca.sql`: papéis de acesso, correção das respostas no servidor (histórico de tentativas), proteção dos IDs das questões oficiais, limites de tamanho e colunas de origem/licença. Rode depois que o site novo estiver publicado. Em banco que já tem contas, a primeira conta vira admin. Em instalação nova, depois de criar sua conta rode `update public.perfis set papel = 'admin' where user_id = (select id from auth.users where email = 'SEU_EMAIL');`
 
+- `20261218000003_favoritos.sql`: questões favoritas de cada pessoa.
+- `20261218000006_conta.sql`: conta e LGPD — aceite dos termos (versão e data no perfil), "Baixar meus dados" (`exportar_meus_dados`), "Excluir minha conta" (`excluir_minha_conta`, exige digitar EXCLUIR; o único admin não pode se excluir), registro anônimo de exclusões e log de auditoria (`logs_auditoria`, só admin/suporte leem). Não depende das migrações 0004/0005.
+
+## Termos de uso e privacidade
+
+- `termos.html` e `privacidade.html`: **rascunhos** (versão `2026-12-18-rascunho`, `noindex`) com campos entre colchetes a preencher na revisão jurídica. Ao trocar a versão, atualize também `TERMOS_VERSAO` no `index.html`: o site pede novo aceite a quem aceitou a versão anterior.
+- No site: caixa de aceite obrigatória no cadastro, painel **Minha conta** (menu lateral; no celular, ícone de pessoa na barra superior) com baixar dados e excluir conta.
+
 ## Testes
 
 - Banco: `PGHOST=... PGUSER=postgres bash supabase/tests/run.sh` (Postgres local, nunca o Supabase real).
