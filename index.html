@@ -6,12 +6,12 @@
 <title>Estudos para concursos</title>
 <meta name="claude:search" content="Painel de estudos para concursos públicos com banco de questões oficiais (Engenharia Elétrica e Direito) filtráveis por banca, prova e matéria, com correção na hora. O usuário importa um ou mais editais verticalizados (colados ou em PDF) e acompanha cada assunto num checklist com status, anotações e caderno de erros. Inclui registro de estudos com revisão espaçada, um jardim de revisões com pomar isométrico, calendário tracker com mapa anual e backup em JSON. Visual escuro em vidro sobre degradê azul-marinho, com destaque roxo.">
 <meta name="theme-color" content="#0b1230">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://wdrmgxennmrtgjbldznz.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-<script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script>
-  try { if (window.tailwind) tailwind.config = { corePlugins: { preflight: false } }; } catch (e) {}
   try {
     var _s = JSON.parse(localStorage.getItem('estudosConcurso.v1') || 'null');
     if (_s && _s.theme === 'light') document.documentElement.setAttribute('data-mode', 'light');
@@ -47,7 +47,7 @@
   --glass:rgba(255,255,255,.62);--glass-2:rgba(255,255,255,.78);--glass-3:rgba(255,255,255,.92);
   --border:rgba(30,40,100,.13);--border-2:rgba(30,40,100,.24);
   --bar-solid:#eef0ff;--panel-solid:#f7f7ff;
-  --text:#141a3c;--muted:#4f5985;--faint:#7880a6;
+  --text:#141a3c;--muted:#4f5985;--faint:#566085;
   --accent:#7c3aed;--accent-hi:#6d28d9;--accent-soft:rgba(124,58,237,.12);--accent-text:#6d28d9;
   --focus:#7c3aed;
   --st0:#94a3b8;--st1:#3b82f6;--st2:#f97316;--st3:#16a34a;
@@ -607,7 +607,7 @@ details.fmt pre{background:var(--input-bg);border:1px solid var(--border);border
    Constantes
    ========================================================= */
 const KEY = 'estudosConcurso.v1';
-const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const PDFJS = 'vendor/pdfjs-3.11.174/';
 const LEVELS = [
   { n: 'Com dificuldade', d: 1 },
   { n: 'Mais ou menos', d: 3 },
@@ -2361,7 +2361,7 @@ async function seedBank() {
   } catch (e) {
     SEED.busy = false;
     const m = String(e.message || '');
-    SEED.msg = /primeira conta/.test(m) ? 'Só a primeira conta criada no Supabase pode carregar as questões oficiais.' : /PGRST202|carregar_oficiais/.test(m) ? 'Falta rodar no Supabase a versão nova do arquivo 01_estrutura.sql (ela cria o carregador).' : 'Não deu para carregar agora: ' + m.slice(0, 160);
+    SEED.msg = /primeira conta|administradores/.test(m) ? 'Só administradores podem carregar as questões oficiais.' : /PGRST202|carregar_oficiais/.test(m) ? 'Falta rodar no Supabase a versão nova do arquivo 01_estrutura.sql (ela cria o carregador).' : 'Não deu para carregar agora: ' + m.slice(0, 160);
     renderView();
   }
 }
@@ -2489,7 +2489,7 @@ Gabarito: C
 Banca: Cebraspe | Matéria: Direito Constitucional
 Julgue o item: O mandado de injunção cabe contra omissão de norma regulamentadora.
 Gabarito: Certo</pre>
-<p>Também aceita o texto copiado do QConcursos (linha “Ano: … Banca: … Órgão: … Prova: …”) e uma lista em JSON com os campos enun, alts, gab, banca, orgao, ano, area, materia.</p></div>`;
+<p>Também aceita uma linha de cabeçalho no formato “Ano: … Banca: … Órgão: … Prova: …” e uma lista em JSON com os campos enun, alts, gab, banca, orgao, ano, area, materia.</p></div>`;
 
 function parseQuestions(text) {
   const out = [], errs = [];
@@ -2672,12 +2672,32 @@ function qAnswer(id) {
   S.qb.ans[id] = { a, ok, ts: Date.now(), c: prev.c + (ok ? 1 : 0), e: prev.e + (ok ? 0 : 1) };
   ui.qredo.delete(id); ui.qkeep.add(id); delete ui.qsel[id];
   save();
+  qRegistrar(id, a);
   const y = window.scrollY;
   renderView();
   window.scrollTo(0, y);
   const res = document.querySelector('#q-' + CSS.escape(id) + ' .qres');
   if (res) res.setAttribute('tabindex', '-1');
 }
+/* registra a resposta no servidor, que corrige e guarda a tentativa.
+   Sem conexão (ou banco ainda sem a migração 0002) a resposta segue pela sincronização. */
+async function qRegistrar(id, a) {
+  if (!SB.sess || SB.rpcAusente.has('responder')) return;
+  try {
+    const r = await sbRest('rpc/responder', { method: 'POST', body: { p_questao_id: id, p_resposta: a } });
+    const cur = S.qb.ans[id];
+    if (!r || !cur || cur.a !== a) return;
+    const novo = { a, ok: !!r.correta, ts: Date.parse(r.respondida_em) || cur.ts, c: r.acertos, e: r.erros };
+    S.qb.ans[id] = novo;
+    if (SYNC.pushed) SYNC.pushed.set('a:' + id, JSON.stringify(novo));
+    saveLocal();
+    if (novo.ok !== cur.ok) { const y = window.scrollY; renderView(); window.scrollTo(0, y); }
+  } catch (e) {
+    if (rpcFaltando(e)) SB.rpcAusente.add('responder'); else console.warn(e);
+  }
+}
+const rpcFaltando = e => e && (e.status === 404 || /PGRST202/.test(e.message || ''));
+
 function qImportSave() {
   const p = parseQuestions(ui.qimp.text);
   if (!p.out.length) return;
@@ -2700,7 +2720,7 @@ function qImportSave() {
 const SB_URL = 'https://wdrmgxennmrtgjbldznz.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Indkcm1neGVubm1ydGdqYmxkem56Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1MDkwNTQsImV4cCI6MjExMzA4NTA1NH0.XLptqp0rxLx1FoGSWt7YZTYZGZsLIp6O18eZLhuwsk4';
 const SESS_KEY = 'estudosConcurso.sessao', DONO_KEY = 'estudosConcurso.dono';
-const SB = { sess: null, refreshing: null };
+const SB = { sess: null, refreshing: null, rpcAusente: new Set() };
 try { SB.sess = JSON.parse(localStorage.getItem(SESS_KEY) || 'null'); } catch (e) {}
 function sbSetSess(s) { SB.sess = s; try { if (s) localStorage.setItem(SESS_KEY, JSON.stringify(s)); else localStorage.removeItem(SESS_KEY); } catch (e) {} }
 function sessFrom(j) {
@@ -2932,7 +2952,15 @@ async function syncPush() {
     const ups = { prefer: 'resolution=merge-duplicates,return=minimal', method: 'POST' };
     const byId = new Map(S.qb.custom.map(q => [q.id, q]));
     for (let i = 0; i < upC.length; i += 200) await sbRest('questoes?on_conflict=id', { ...ups, body: upC.slice(i, i + 200).map(id => customToRow(uid, byId.get(id))) });
-    for (let i = 0; i < upA.length; i += 500) await sbRest('respostas?on_conflict=user_id,questao_id', { ...ups, body: upA.slice(i, i + 500).map(id => ansToRow(uid, id, S.qb.ans[id])) });
+    for (let i = 0; i < upA.length; i += 500) {
+      const rows = upA.slice(i, i + 500).map(id => ansToRow(uid, id, S.qb.ans[id]));
+      let feito = false;
+      if (!SB.rpcAusente.has('sincronizar_respostas')) {
+        try { await sbRest('rpc/sincronizar_respostas', { method: 'POST', body: { p_itens: rows } }); feito = true; }
+        catch (e) { if (rpcFaltando(e)) SB.rpcAusente.add('sincronizar_respostas'); else throw e; }
+      }
+      if (!feito) await sbRest('respostas?on_conflict=user_id,questao_id', { ...ups, body: rows });   // banco sem a migração 0002
+    }
     for (let i = 0; i < delA.length; i += 80) await sbRest('respostas?user_id=eq.' + uid + '&questao_id=' + inList(delA.slice(i, i + 80)), { method: 'DELETE' });
     for (let i = 0; i < delC.length; i += 80) await sbRest('questoes?dono=eq.' + uid + '&id=' + inList(delC.slice(i, i + 80)), { method: 'DELETE' });
     await sbRest('estado_usuario?on_conflict=user_id', { ...ups, body: { user_id: uid, dados: JSON.parse(cur.get('estado')), atualizado_em: S.updatedAt || 0 } });
