@@ -95,7 +95,12 @@ do $$ declare n int; j jsonb; begin
   end;
   if exists (select 1 from public.respostas where user_id = auth.uid() and questao_id = 'pl-32') then
     raise exception 'FALHA: sincronizar_respostas furou a cota (pl-32 gravada)'; end if;
-  n := public.sincronizar_respostas('[{"questao_id":"pl-3","marcada":"E","acertos":1,"erros":5}]'::jsonb);
+  j := public.sincronizar_respostas_v2('[{"questao_id":"pl-33","marcada":"C","acertos":1,"erros":0},
+                                         {"questao_id":"pl-3","marcada":"E","acertos":1,"erros":5}]'::jsonb);
+  if j->'pendentes' <> '["pl-33"]'::jsonb or (j->>'gravadas')::int <> 1 then
+    raise exception 'FALHA: v2 deveria gravar pl-3 e deixar pl-33 pendente: %', j; end if;
+  if exists (select 1 from public.respostas where user_id = auth.uid() and questao_id = 'pl-33') then
+    raise exception 'FALHA: v2 gravou questão acima da cota'; end if;
   if (select erros from public.respostas where user_id = auth.uid() and questao_id = 'pl-3') <> 5 then
     raise exception 'FALHA: sincronizar deixou de atualizar questão já respondida'; end if;
   if (select quantidade from public.uso_diario where recurso = 'questoes_por_dia' and user_id = auth.uid()) <> 30 then
@@ -106,7 +111,7 @@ do $$ declare n int; j jsonb; begin
   if not (j ? 'uso_diario' and j ? 'assinaturas' and j ? 'uso_questoes_dia') then
     raise exception 'FALHA: exportação sem dados de plano/uso'; end if;
   if jsonb_array_length(j->'uso_questoes_dia') <> 30 then raise exception 'FALHA: exportação uso_questoes_dia'; end if;
-  raise notice 'ok  sincronizar_respostas respeita a cota; exportação inclui assinaturas e uso';
+  raise notice 'ok  sincronização respeita a cota (v2 grava o que cabe e devolve as pendentes; antiga recusa o lote); exportação inclui assinaturas e uso';
 end $$;
 
 -- ------------------------------------------------------------ 4) cortesia Premium libera

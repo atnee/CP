@@ -541,13 +541,16 @@ grant execute on function public.configuracoes_publicas() to anon, authenticated
 
 -- ---------------------------------------------------------------------
 -- sincronizar_respostas (0002) também passa pela cota: uma questão oficial
--- que ainda não tinha resposta conta como questão do dia. Se alguma passaria
--- do limite, o lote inteiro é recusado com 'limite_plano:' e fica pendente no
--- navegador (nada liberado, nada perdido).
+-- que ainda não tinha resposta conta como questão do dia. As que passariam do
+-- limite não são gravadas (não liberam gabarito/comentário); a v2 devolve quais
+-- ficaram pendentes e a versão antiga recusa o lote (nada liberado, nada perdido).
 -- Mesma assinatura e mesmo comportamento da 0002 fora isso.
 -- ---------------------------------------------------------------------
-create or replace function public.sincronizar_respostas(p_itens jsonb)
-returns int language plpgsql security definer set search_path = '' as $$
+-- v2: grava o que cabe na cota e devolve {gravadas, pendentes:[ids]}; as pendentes
+-- (acima do limite) não são gravadas nem cobradas e o navegador as reenvia depois.
+-- Assim um acúmulo maior que a cota de um dia vai sendo enviado ao longo dos dias.
+create or replace function public.sincronizar_respostas_v2(p_itens jsonb)
+returns jsonb language plpgsql security definer set search_path = '' as $$
 declare v_uid uuid := auth.uid(); v_n int; v_id text; v_bloq text[] := '{}';
 begin
   if v_uid is null then raise exception 'Faça login.' using errcode = '42501'; end if;
@@ -568,13 +571,6 @@ begin
       if sqlerrm like 'limite_plano:%' then v_bloq := v_bloq || v_id; else raise; end if;
     end;
   end loop;
-  -- Se alguma passaria do limite, recusa o lote inteiro (nada é gravado nem cobrado).
-  -- Assim o navegador não marca essas respostas como enviadas: elas ficam pendentes
-  -- no aparelho e voltam a ser enviadas na próxima sincronização (ex.: no dia seguinte).
-  if coalesce(array_length(v_bloq, 1), 0) > 0 then
-    raise exception 'limite_plano: questoes_por_dia — % resposta(s) acima do limite diário ficaram pendentes.', array_length(v_bloq, 1)
-      using errcode = 'P0001';
-  end if;
   insert into public.respostas as r (user_id, questao_id, marcada, acertou, acertos, erros, respondida_em)
   select v_uid, q.id, x.marcada, (x.marcada = q.gab),
          least(greatest(coalesce(x.acertos, 0), 0), 1000), least(greatest(coalesce(x.erros, 0), 0), 1000),
@@ -588,7 +584,23 @@ begin
   where (excluded.acertos + excluded.erros) > (r.acertos + r.erros)
      or ((excluded.acertos + excluded.erros) = (r.acertos + r.erros) and excluded.respondida_em > r.respondida_em);
   get diagnostics v_n = row_count;
-  return v_n;
+  return jsonb_build_object('gravadas', v_n, 'pendentes', to_jsonb(v_bloq));
+end $$;
+revoke all on function public.sincronizar_respostas_v2(jsonb) from public, anon;
+grant execute on function public.sincronizar_respostas_v2(jsonb) to authenticated;
+
+create or replace function public.sincronizar_respostas(p_itens jsonb)
+returns int language plpgsql security definer set search_path = '' as $$
+declare v_r jsonb;
+begin
+  v_r := public.sincronizar_respostas_v2(p_itens);
+  -- versão antiga (navegador sem a v2): se algo ficou acima da cota, recusa o lote
+  -- inteiro (o raise desfaz o que a v2 gravou) para o navegador manter tudo pendente.
+  if jsonb_array_length(v_r->'pendentes') > 0 then
+    raise exception 'limite_plano: questoes_por_dia — % resposta(s) acima do limite diário ficaram pendentes.', jsonb_array_length(v_r->'pendentes')
+      using errcode = 'P0001';
+  end if;
+  return (v_r->>'gravadas')::int;
 end $$;
 revoke all on function public.sincronizar_respostas(jsonb) from public, anon;
 grant execute on function public.sincronizar_respostas(jsonb) to authenticated;

@@ -8,7 +8,7 @@ Formato: data · fase · o que mudou · arquivos · migrações · testes.
 - **Arquivos:** `index.html`, `admin.html`; migrações 0007–0009; testes `05`–`07` do banco; E2E `correcoes`, `admin`, `planos`; README; docs.
 - **Migrações necessárias (depois do site publicado):** `20261218000007_correcoes.sql`, `20261218000008_admin.sql`, `20261218000009_planos.sql`.
 - **Testes:** banco 8/8 arquivos ok; E2E 56/56.
-- **Limitações:** não testado no Supabase real; `sincronizar_respostas` recusa o lote inteiro quando alguma resposta passaria da cota (fica pendente no aparelho; refinar antes de ligar a cobrança); só `questoes_por_dia` é aplicado; planos são editados por RPC (sem tela ainda); sem provedor de pagamento.
+- **Limitações:** não testado no Supabase real; sincronização acima da cota: `sincronizar_respostas_v2` grava o que cabe e o navegador guarda as pendentes para os dias seguintes; só `questoes_por_dia` é aplicado; planos são editados por RPC (sem tela ainda); sem provedor de pagamento.
 
 ## 18/12/2026 — Fase 1 · Sprint 2 (busca, resolução v2, conta/LGPD)
 

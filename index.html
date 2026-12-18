@@ -3750,6 +3750,7 @@ async function syncPush() {
     const uid = SB.sess.user.id, cur = snapshotOf(S), old = SYNC.pushed;
     const upA = [], upC = [], delA = [], delC = [];
     const fora = new Set(SB.respondendo);   // respostas em correção no servidor quando esta sincronização começou
+    const pendCota = new Set();   /* planos Sprint 3: acima da cota do dia; continuam pendentes neste aparelho */
     for (const [k, v] of cur) if (k !== 'estado' && old.get(k) !== v && !(k[0] === 'a' && fora.has(k.slice(2)))) (k[0] === 'a' ? upA : upC).push(k.slice(2));
     for (const k of old.keys()) if (k !== 'estado' && !cur.has(k)) (k[0] === 'a' ? delA : delC).push(k.slice(2));
     const ups = { prefer: 'resolution=merge-duplicates,return=minimal', method: 'POST' };
@@ -3758,7 +3759,15 @@ async function syncPush() {
     for (let i = 0; i < upA.length; i += 500) {
       const rows = upA.slice(i, i + 500).map(id => ansToRow(uid, id, S.qb.ans[id]));
       let feito = false;
-      if (!SB.rpcAusente.has('sincronizar_respostas')) {
+      /* planos Sprint 3: a v2 grava o que cabe na cota e devolve as pendentes (ficam para depois) */
+      if (!SB.rpcAusente.has('sincronizar_respostas_v2')) {
+        try {
+          const r = await sbRest('rpc/sincronizar_respostas_v2', { method: 'POST', body: { p_itens: rows } });
+          for (const id of (r && r.pendentes) || []) pendCota.add(id);
+          feito = true;
+        } catch (e) { if (rpcFaltando(e)) SB.rpcAusente.add('sincronizar_respostas_v2'); else throw e; }
+      }
+      if (!feito && !SB.rpcAusente.has('sincronizar_respostas')) {
         try { await sbRest('rpc/sincronizar_respostas', { method: 'POST', body: { p_itens: rows } }); feito = true; }
         catch (e) { if (rpcFaltando(e)) SB.rpcAusente.add('sincronizar_respostas'); else throw e; }
       }
@@ -3767,8 +3776,10 @@ async function syncPush() {
     for (let i = 0; i < delA.length; i += 80) await sbRest('respostas?user_id=eq.' + uid + '&questao_id=' + inList(delA.slice(i, i + 80)), { method: 'DELETE' });
     for (let i = 0; i < delC.length; i += 80) await sbRest('questoes?dono=eq.' + uid + '&id=' + inList(delC.slice(i, i + 80)), { method: 'DELETE' });
     await sbRest('estado_usuario?on_conflict=user_id', { ...ups, body: { user_id: uid, dados: JSON.parse(cur.get('estado')), atualizado_em: S.updatedAt || 0 } });
-    for (const id of fora) { const k = 'a:' + id; if (old.has(k)) cur.set(k, old.get(k)); else cur.delete(k); }  // ficam como o servidor confirmou (old é o mesmo mapa que qRegistrar atualiza)
+    for (const id of [...fora, ...pendCota]) { const k = 'a:' + id; if (old.has(k)) cur.set(k, old.get(k)); else cur.delete(k); }  // ficam como o servidor confirmou (old é o mesmo mapa que qRegistrar atualiza)
     SYNC.pushed = cur;
+    SB.pendCota = pendCota;   /* planos Sprint 3 */
+    if (pendCota.size) toast(`Limite diário do plano atingido: ${pendCota.size} resposta(s) ficam guardadas neste aparelho e serão enviadas quando a cota renovar.`, 'err');
     qbsDepoisDoPush(upC.length + delC.length > 0, upA.length > 0);   /* busca no servidor (Sprint 2) */
     setSync('ok');
   } catch (e) {
@@ -3783,7 +3794,7 @@ async function syncPush() {
    sincronização estiver rodando. Rejeita com mensagem amigável se falhar ou demorar demais. */
 function syncPendente() {
   if (!SYNC.pushed) return false;
-  const cur = snapshotOf(S), old = SYNC.pushed, fora = new Set(SB.respondendo);
+  const cur = snapshotOf(S), old = SYNC.pushed, fora = new Set([...SB.respondendo, ...(SB.pendCota || [])]);   // pendentes da cota não travam a espera
   const conta = k => !(k[0] === 'a' && fora.has(k.slice(2)));   // respostas em correção no servidor ficam de fora (o servidor grava)
   return [...cur].some(([k, v]) => conta(k) && old.get(k) !== v) || [...old.keys()].some(k => conta(k) && !cur.has(k));
 }

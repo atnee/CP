@@ -92,3 +92,26 @@ test('planos: banco sem a migração 0009 (plano_atual ausente) não quebra nada
   assert.deepEqual(problemas, []);
   await ctx.close();
 });
+
+test('planos: sincronização v2 grava o que cabe e mantém as pendentes da cota neste aparelho', async () => {
+  const bloquear = new Set(['ceb-t-1']);
+  const { page, ctx, fake } = await abrir({ v2: { bloquear }, extras: [planosExtras({ plano: GRATIS })] });
+  await page.waitForFunction(() => document.getElementById('syncState')?.dataset.st === 'ok');
+  await page.evaluate(() => {   // duas respostas feitas sem passar pelo responder (ex.: backup importado)
+    const S = window.__estudos.state, t = Date.now();
+    S.qb.ans['fgv-t-1'] = { a: 'A', ok: false, ts: t, c: 0, e: 1 };
+    S.qb.ans['ceb-t-1'] = { a: 'C', ok: false, ts: t, c: 0, e: 1 };
+    window.__estudos.save();
+  });
+  await page.evaluate(() => window.__estudos.syncAguardar(8000));   // não fica esperando as pendentes da cota
+  assert.ok(fake.db.respostas.has('fgv-t-1'), 'a que cabe na cota foi gravada');
+  assert.ok(!fake.db.respostas.has('ceb-t-1'), 'a pendente não foi gravada');
+  await page.locator('.toast', { hasText: /Limite diário do plano atingido: 1 resposta/ }).first().waitFor();
+  assert.ok(await page.evaluate(() => !!window.__estudos.state.qb.ans['ceb-t-1']), 'continua neste aparelho');
+  bloquear.clear();   // cota renovou
+  const antes = fake.db.chamadasV2;
+  await page.evaluate(() => { window.__estudos.state.profile = { ...(window.__estudos.state.profile || {}), nota: 'x' }; window.__estudos.save(); });
+  await esperar(() => fake.db.respostas.has('ceb-t-1'), 8000);
+  assert.ok(fake.db.chamadasV2 > antes);
+  await ctx.close();
+});

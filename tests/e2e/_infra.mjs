@@ -68,6 +68,15 @@ export function fakeSupabase(opts = {}) {
       db.respostas.set(q.id, row);
       return json(route, 200, { correta: ok, gabarito: q.gab, acertos: row.acertos, erros: row.erros, respondida_em: row.respondida_em });
     }
+    if (p === '/rest/v1/rpc/sincronizar_respostas_v2' && opts.v2) {   // planos: grava o que cabe e devolve as pendentes
+      const pend = [], bloq = opts.v2.bloquear || new Set(); let n = 0;
+      db.chamadasV2 = (db.chamadasV2 || 0) + 1;
+      for (const r of body.p_itens) {
+        if (bloq.has(r.questao_id) && !db.respostas.has(r.questao_id)) { pend.push(r.questao_id); continue; }
+        const o = db.respostas.get(r.questao_id); if (!o || r.acertos + r.erros > o.acertos + o.erros) { db.respostas.set(r.questao_id, r); n++; }
+      }
+      return json(route, 200, { gravadas: n, pendentes: pend });
+    }
     if (p === '/rest/v1/rpc/sincronizar_respostas') {   // mesma regra do banco: fica o registro com mais tentativas
       let n = 0;
       for (const r of body.p_itens) { const o = db.respostas.get(r.questao_id); if (!o || r.acertos + r.erros > o.acertos + o.erros) { db.respostas.set(r.questao_id, r); n++; } }
