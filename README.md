@@ -19,6 +19,7 @@ Arquivos em `supabase/migrations/` são aplicados **em ordem**, depois do `01_es
 - `20261218000005_estudo.sql`: resolução v2 — anotação pessoal por questão (`anotacoes`), "Reportar erro" (`denuncias` + RPC `denunciar()`, com limite de 20 por dia e 1 em aberto por questão; moderadores, editores e admins leem e resolvem). O tempo por questão usa o parâmetro opcional `p_tempo_ms` que `responder()` já tem desde a 0002. O site funciona antes desta migração: os recursos novos ficam ocultos com um aviso.
 
 - `20261218000006_conta.sql`: conta e LGPD — aceite dos termos (versão e data no perfil), "Baixar meus dados" (`exportar_meus_dados`), "Excluir minha conta" (`excluir_minha_conta`, exige digitar EXCLUIR; o único admin não pode se excluir), registro anônimo de exclusões e log de auditoria (`logs_auditoria`, só admin/suporte leem). Não depende das migrações 0004/0005.
+- `20261218000008_admin.sql`: painel administrativo v1 (`admin.html`) — RPCs `admin_denuncias`, `admin_moderar_denuncia` (admin/editor/moderador), `admin_usuarios`, `admin_definir_papel` (só admin; o último admin não pode ser rebaixado), `admin_auditoria` (admin/suporte) e `admin_indicadores` (só admin). Checagem de papel dentro de cada função (erro 42501), paginação por chave e toda alteração registrada em `logs_auditoria`. Rode depois da 0005 e da 0006. Sem ela, o painel mostra um aviso.
 
 ## Termos de uso e privacidade
 

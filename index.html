@@ -95,6 +95,7 @@ svg{display:block}
 .nav-btn[aria-current=page]{background:var(--accent);color:var(--on-accent);box-shadow:0 6px 20px rgba(124,58,237,.35)}
 .nav-btn:disabled{opacity:.38}
 .side-sep{flex:1}
+.nav-admin{text-decoration:none} /* admin Sprint 3 */
 .side-title{font-size:12px;color:var(--faint);padding:10px 12px 4px;font-weight:600}
 .topbar{grid-area:top;display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 28px 10px;position:relative;z-index:20}
 .topbar .grow{flex:1}
@@ -1525,6 +1526,7 @@ function renderSide() {
       <button class="nav-btn" data-act="export" title="Exportar backup" aria-label="Exportar backup">${ICON.download}<span class="nav-label">Exportar backup</span></button>
       <button class="nav-btn" data-act="import-backup" title="Importar backup" aria-label="Importar backup">${ICON.upload}<span class="nav-label">Importar backup</span></button>
     </div>
+    ${SB.sess && CONTA.perfil && ADMIN_PAPEIS.includes(CONTA.perfil.papel) ? `<a class="nav-btn nav-admin" id="navAdmin" href="admin.html" title="Painel administrativo" aria-label="Painel administrativo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span class="nav-label">Painel administrativo</span></a>` : '' /* admin Sprint 3 */}
     <div class="sync-state" id="syncState" data-st="${SYNC.status}" role="status">${syncLabel()}</div>
     ${SB.sess ? `<div class="acct"><span class="acct-mail" title="${esc(SB.sess.user.email || '')}">${esc(SB.sess.user.email || '')}</span><button class="linkbtn" data-act="conta-abrir">Minha conta</button><button class="linkbtn" data-act="logout">Sair</button></div>` : ''}
     ${contaLinksLegais('side-legal') /* conta/LGPD (Sprint 2) */}`;
@@ -3710,6 +3712,8 @@ async function logout() {
 const TERMOS_VERSAO = '2026-12-18-rascunho';
 const TERMOS_PEND_KEY = 'estudosConcurso.termosPendentes';
 const CONTA = { perfil: null, prevFocus: null, onKey: null, ocupado: false };
+/* admin Sprint 3: papéis que veem o link "Painel administrativo" (o banco é quem libera cada seção) */
+const ADMIN_PAPEIS = ['admin', 'editor', 'moderador', 'suporte'];
 const PAPEL_ROTULO = { admin: 'Administrador', editor: 'Editor', professor: 'Professor', moderador: 'Moderador', suporte: 'Suporte', estudante: 'Estudante' };
 const contaLinksLegais = cls => `<p class="${cls}"><a href="termos.html" target="_blank" rel="noopener">Termos de uso</a> · <a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a></p>`;
 function contaCheckboxTermos() {
@@ -3759,6 +3763,7 @@ async function contaVerificarTermos() {
   const p = await contaCarregarPerfil();
   if (!SB.sess) return;
   CONTA.perfil = p;
+  if (p && ADMIN_PAPEIS.includes(p.papel)) renderSide();   /* admin Sprint 3: mostra o link do painel */
   if (!p || !p.temTermos || p.versao_termos === TERMOS_VERSAO) return;
   if (contaAceitePendente()) { await contaAceitar(); return; }
   contaModalTermos(!!p.versao_termos);
