@@ -42,4 +42,4 @@ D-01/S-05 repo público com dados · D-02/S-01 gabaritos legíveis (resolvido no
 
 ## Próxima etapa recomendada
 
-Sprint 4: tela de planos/configurações no admin; cota também em `sincronizar_respostas`; caderno de erros e revisão espaçada (FSRS); imagens no Storage; taxonomia normalizada. Pagamento (Asaas) depende da conta do dono.
+Sprint 4: tela de planos/configurações no admin; antes de ligar a cobrança, tratar no navegador o lote recusado por `limite_plano:` em `sincronizar_respostas` (hoje o lote inteiro fica pendente até a cota renovar); caderno de erros e revisão espaçada (FSRS); imagens no Storage; taxonomia normalizada. Pagamento (Asaas) depende da conta do dono.

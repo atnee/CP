@@ -86,10 +86,16 @@ end $$;
 
 -- 3b) a sincronização não fura a cota e a exportação traz os dados de plano
 do $$ declare n int; j jsonb; begin
-  n := public.sincronizar_respostas('[{"questao_id":"pl-32","marcada":"C","acertos":1,"erros":0},
-                                      {"questao_id":"pl-3","marcada":"E","acertos":1,"erros":5}]'::jsonb);
+  begin
+    n := public.sincronizar_respostas('[{"questao_id":"pl-32","marcada":"C","acertos":1,"erros":0},
+                                        {"questao_id":"pl-3","marcada":"E","acertos":1,"erros":5}]'::jsonb);
+    raise exception 'FALHA: sincronizar_respostas furou a cota';
+  exception when raise_exception then
+    if sqlerrm not like 'limite_plano:%' then raise exception 'FALHA: mensagem da sincronização: %', sqlerrm; end if;
+  end;
   if exists (select 1 from public.respostas where user_id = auth.uid() and questao_id = 'pl-32') then
     raise exception 'FALHA: sincronizar_respostas furou a cota (pl-32 gravada)'; end if;
+  n := public.sincronizar_respostas('[{"questao_id":"pl-3","marcada":"E","acertos":1,"erros":5}]'::jsonb);
   if (select erros from public.respostas where user_id = auth.uid() and questao_id = 'pl-3') <> 5 then
     raise exception 'FALHA: sincronizar deixou de atualizar questão já respondida'; end if;
   if (select quantidade from public.uso_diario where recurso = 'questoes_por_dia' and user_id = auth.uid()) <> 30 then
