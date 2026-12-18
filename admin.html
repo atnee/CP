@@ -146,6 +146,33 @@ td code{font-size:12px;white-space:pre-wrap;word-break:break-word}
 .dlg{background:var(--panel-solid);border:1px solid var(--border-2);border-radius:20px;padding:22px;max-width:460px;width:100%;box-shadow:var(--shadow)}
 .dlg h2{font-size:18px;margin-bottom:8px}
 .dlg .botoes{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.dlg p+p{margin-top:8px}
+.dlg .field{margin-top:12px}
+/* ---------- planos e cobrança (Sprint 4) ---------- */
+.bloco{margin-bottom:18px}
+.bloco h2{font-size:18px;margin-bottom:6px}
+.cob-linha{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:10px 0}
+.cob-estado{font-size:20px;font-weight:800}
+.cob-estado[data-cob=ligada]{color:var(--ok)}.cob-estado[data-cob=desligada]{color:var(--warn)}
+.switch{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:6px 14px 6px 6px;border-radius:999px;border:1px solid var(--border-2);background:var(--glass-2);font-weight:700}
+.switch .trilho{width:46px;height:26px;border-radius:13px;background:var(--bar-muted);position:relative;flex:none;transition:background .15s}
+.switch .trilho::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.switch[aria-checked=true] .trilho{background:var(--ok)}
+.switch[aria-checked=true] .trilho::after{left:23px}
+.planos{display:flex;flex-direction:column;gap:14px;margin-bottom:18px}
+.plano h3{font-size:17px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:10px 0}
+.grade .largo{grid-column:1/-1}
+fieldset{border:1px solid var(--border);border-radius:14px;padding:10px 14px 14px;margin:10px 0}
+legend{font-size:13px;font-weight:700;color:var(--muted);padding:0 6px}
+.check{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:600}
+.check input{width:20px;height:20px;accent-color:var(--accent)}
+.dica{font-size:12.5px;color:var(--faint);font-weight:400}
+.usr-res{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.usr-res .btn[aria-pressed=true]{background:var(--accent);border-color:transparent;color:var(--on-accent)}
+.conta{border-top:1px solid var(--border);padding-top:14px;margin-top:6px}
+.conta h3{font-size:16px;margin-bottom:6px}
+.aviso.ok{border-left:4px solid var(--ok)}
 </style>
 </head>
 <body>
@@ -181,7 +208,8 @@ const SECOES = [
   { id: 'denuncias',   rotulo: 'Denúncias',          papeis: ['admin', 'editor', 'moderador'] },
   { id: 'usuarios',    rotulo: 'Usuários e papéis',  papeis: ['admin'] },
   { id: 'auditoria',   rotulo: 'Auditoria',          papeis: ['admin', 'suporte'] },
-  { id: 'indicadores', rotulo: 'Indicadores',        papeis: ['admin'] }
+  { id: 'indicadores', rotulo: 'Indicadores',        papeis: ['admin'] },
+  { id: 'planos',      rotulo: 'Planos e cobrança',  papeis: ['admin'] }   // planos e cobrança (Sprint 4)
 ];
 
 const A = {
@@ -189,7 +217,9 @@ const A = {
   den: { filtros: { status: 'aberta', motivo: '' }, itens: [], proximo: null, contagem: {}, erro: '', carregado: false },
   usr: { busca: '', itens: [], proximo: null, erro: '', carregado: false },
   aud: { filtros: { acao: '', ator_email: '', de: '', ate: '' }, itens: [], proximo: null, acoes: [], erro: '', carregado: false },
-  ind: { dados: null, erro: '', carregado: false }
+  ind: { dados: null, erro: '', carregado: false },
+  pla: { planos: [], erro: '', semMigracao: false, carregado: false, cobranca: null, cfgErro: '',
+         busca: '', usuarios: [], buscaErro: '', buscou: false, sel: null, ass: null, assErro: '', assCarregando: false }
 };
 window.__admin = A;   // gancho para os testes
 
@@ -226,9 +256,10 @@ async function rest(path, { method = 'GET', body } = {}) {
   return j;
 }
 const rpc = (nome, args = {}) => rest('rpc/' + nome, { method: 'POST', body: args });
-function msgErro(e) {
+const rpcFaltando = e => !!e && e.status === 404 && (e.code === 'PGRST202' || /function/i.test(e.message || ''));
+function msgErro(e, migracao = '0008 (painel administrativo)') {
   if (!e) return 'Erro desconhecido.';
-  if (e.status === 404 && (e.code === 'PGRST202' || /function/i.test(e.message))) return 'O banco ainda não tem a migração 0008 (painel administrativo). Peça para aplicá-la no Supabase.';
+  if (rpcFaltando(e)) return 'O banco ainda não tem a migração ' + migracao + '. Peça para aplicá-la no Supabase.';
   if (e.code === '42501' || e.status === 403) return 'Sem permissão para esta ação. ' + (e.message && !/^Erro \d/.test(e.message) ? '(' + e.message + ')' : '');
   if (e.status === 0 || e instanceof TypeError) return 'Sem conexão com o servidor.';
   return e.message || 'Não foi possível concluir agora.';
@@ -239,22 +270,30 @@ function toast(msg, tipo = '') {
 }
 
 /* ---------- diálogo de confirmação (foco preso, Esc cancela) ---------- */
-function confirmar(titulo, texto, { ok = 'Confirmar', perigo = false } = {}) {
+/* texto: parágrafos separados por linha em branco. digitar: palavra que a pessoa
+   precisa digitar para liberar o botão (confirmação forte; Sprint 4). */
+function confirmar(titulo, texto, { ok = 'Confirmar', perigo = false, digitar = '' } = {}) {
   return new Promise(res => {
     const antes = document.activeElement, root = $('#dialog-root');
+    const paras = String(texto).split('\n\n').map(t => `<p>${esc(t)}</p>`).join('');
     root.innerHTML = `<div class="overlay" data-dlg="bg"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT" aria-describedby="dlgD">
-      <h2 id="dlgT">${esc(titulo)}</h2><p id="dlgD">${esc(texto)}</p>
-      <div class="botoes"><button class="btn" data-dlg="nao">Cancelar</button><button class="btn ${perigo ? 'btn-danger' : 'btn-primary'}" data-dlg="sim">${esc(ok)}</button></div></div></div>`;
-    const fim = v => { document.removeEventListener('keydown', tecla, true); root.innerHTML = ''; if (antes && antes.focus) antes.focus(); res(v); };
+      <h2 id="dlgT">${esc(titulo)}</h2><div id="dlgD">${paras}</div>
+      ${digitar ? `<label class="field"><span>Para confirmar, digite ${esc(digitar)}</span><input class="input" id="dlgDigitar" autocomplete="off" spellcheck="false"></label>` : ''}
+      <div class="botoes"><button class="btn" data-dlg="nao">Cancelar</button><button class="btn ${perigo ? 'btn-danger' : 'btn-primary'}" data-dlg="sim" ${digitar ? 'disabled' : ''}>${esc(ok)}</button></div></div></div>`;
+    const sim = root.querySelector('[data-dlg=sim]'), campo = root.querySelector('#dlgDigitar');
+    const liberado = () => !campo || campo.value.trim().toUpperCase() === digitar.toUpperCase();
+    const fim = v => { document.removeEventListener('keydown', tecla, true); root.innerHTML = ''; if (antes && antes.focus && antes.isConnected) antes.focus(); res(v); };
     const tecla = e => {
       if (e.key === 'Escape') { e.preventDefault(); fim(false); }
-      if (e.key === 'Tab') { const f = $$('button', root); const i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); }
+      if (e.key === 'Enter' && e.target === campo) { e.preventDefault(); if (liberado()) fim(true); }
+      if (e.key === 'Tab') { const f = $$('button:not(:disabled), input', root); const i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); }
     };
     document.addEventListener('keydown', tecla, true);
-    root.querySelector('[data-dlg=sim]').addEventListener('click', () => fim(true));
+    if (campo) campo.addEventListener('input', () => { sim.disabled = !liberado(); });
+    sim.addEventListener('click', () => { if (liberado()) fim(true); });
     root.querySelector('[data-dlg=nao]').addEventListener('click', () => fim(false));
     root.querySelector('[data-dlg=bg]').addEventListener('click', e => { if (e.target.dataset.dlg === 'bg') fim(false); });
-    root.querySelector('[data-dlg=nao]').focus();
+    (campo || root.querySelector('[data-dlg=nao]')).focus();
   });
 }
 
@@ -276,15 +315,15 @@ function render() {
   renderTopo();
   if (!A.secoes.length) return;
   const abas = A.secoes.map(s => `<button role="tab" id="aba-${s.id}" aria-controls="painel" aria-selected="${A.atual === s.id}" data-act="secao" data-secao="${s.id}">${esc(s.rotulo)}</button>`).join('');
-  const corpo = { denuncias: viewDenuncias, usuarios: viewUsuarios, auditoria: viewAuditoria, indicadores: viewIndicadores }[A.atual]();
+  const corpo = { denuncias: viewDenuncias, usuarios: viewUsuarios, auditoria: viewAuditoria, indicadores: viewIndicadores, planos: viewPlanos }[A.atual]();
   $('#conteudo').innerHTML = `<nav class="abas" role="tablist" aria-label="Seções do painel">${abas}</nav>
     <section id="painel" role="tabpanel" aria-labelledby="aba-${A.atual}" data-secao="${A.atual}">${corpo}</section>`;
 }
 function irPara(id) {
   if (!A.secoes.some(s => s.id === id)) return;
   A.atual = id; render();
-  const carregar = { denuncias: carregarDenuncias, usuarios: carregarUsuarios, auditoria: carregarAuditoria, indicadores: carregarIndicadores }[id];
-  if (!A[{ denuncias: 'den', usuarios: 'usr', auditoria: 'aud', indicadores: 'ind' }[id]].carregado) carregar();
+  const carregar = { denuncias: carregarDenuncias, usuarios: carregarUsuarios, auditoria: carregarAuditoria, indicadores: carregarIndicadores, planos: carregarPlanos }[id];
+  if (!A[{ denuncias: 'den', usuarios: 'usr', auditoria: 'aud', indicadores: 'ind', planos: 'pla' }[id]].carregado) carregar();
 }
 const erroHTML = m => m ? `<div class="aviso err" role="alert">${esc(m)}</div>` : '';
 const opcoes = (mapa, sel, vazio) => (vazio !== undefined ? `<option value="">${esc(vazio)}</option>` : '') + Object.entries(mapa).map(([v, l]) => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(l)}</option>`).join('');
@@ -487,6 +526,353 @@ async function carregarIndicadores() {
   if (A.atual === 'indicadores') render();
 }
 
+/* =========================================================
+   5) Planos e cobrança (só admin) — planos e cobrança (Sprint 4)
+   RPCs da 0009 (admin_planos, admin_salvar_plano, admin_conceder_plano,
+   admin_definir_configuracao, configuracoes_publicas) e, se existir, a
+   admin_assinaturas_usuario da 0010 (senão lê a tabela assinaturas, que o
+   admin pode ler pela RLS da 0009). Preços em centavos no banco; aqui em reais.
+   ========================================================= */
+const MIG_PLANOS = '0009 (planos e cobrança)';
+const LIMITES_NUM = [
+  ['questoes_por_dia', 'Questões por dia'], ['cadernos', 'Cadernos'],
+  ['simulados_por_mes', 'Simulados por mês'], ['ia_mensagens_por_dia', 'Mensagens de IA por dia']
+];
+const LIMITES_BOOL = [['filtros_avancados', 'Filtros avançados'], ['estatisticas_avancadas', 'Estatísticas avançadas']];
+const ORIGEM = { cortesia: 'Cortesia', manual: 'Manual' };
+const ST_ASS = { ativa: 'Ativa', em_teste: 'Em teste', inadimplente: 'Inadimplente', cancelada: 'Cancelada', expirada: 'Expirada' };
+const MAX_CENTAVOS = 100000000;   // mesmo teto do banco (R$ 1.000.000,00)
+
+const reais = c => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const precoTxt = c => (c === null || c === undefined) ? 'não definido' : reais(c);
+const precoCampo = c => (c === null || c === undefined) ? '' : (c / 100).toFixed(2).replace('.', ',');   // nunca inventa preço: nulo = campo vazio
+const nomePlano = id => ((A.pla.planos.find(p => p.id === id) || {}).nome) || id;
+const dataDia = v => v ? new Date(v).toLocaleDateString('pt-BR') : '';
+/* "29,90", "29.90", "1.234,56", "R$ 30" → centavos; '' → null; inválido → NaN */
+function centavos(txt) {
+  let t = String(txt || '').replace(/R\$|\s/g, '');
+  if (!t) return null;
+  if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(t)) t = t.replace(/\./g, '');
+  if (!/^\d+([.,]\d{1,2})?$/.test(t)) return NaN;
+  const [i, d = ''] = t.split(/[.,]/);
+  const v = Number(i) * 100 + Number((d + '00').slice(0, 2));
+  return v > MAX_CENTAVOS ? NaN : v;
+}
+/* troca só um pedaço da aba (não apaga o que está sendo digitado nos outros formulários) */
+function trocar(id, html) {
+  if (A.atual !== 'planos') return false;
+  const el = document.getElementById(id); if (!el) { render(); return false; }
+  el.outerHTML = html; return true;
+}
+
+function viewPlanos() {
+  const P = A.pla;
+  const cab = `<h1 class="view-title">Planos e cobrança</h1>
+    <p class="view-sub">Preços, limites e recursos de cada plano, a chave geral da cobrança e concessões manuais. Toda alteração fica na auditoria.</p>`;
+  if (P.semMigracao) return cab + `<div class="aviso err" role="alert" id="plaSemMigracao">${esc(P.erro)} Enquanto isso, os planos não podem ser vistos nem editados aqui; o app continua no beta gratuito.</div>`;
+  if (!P.carregado) return cab + '<p class="muted">Carregando…</p>';
+  return cab + blocoCobranca() + `
+    <section class="bloco" aria-labelledby="plaListaT"><h2 id="plaListaT">Planos</h2>
+      <p class="muted" style="margin-bottom:10px">Preço vazio = "não definido" (o plano aparece sem preço). Limite vazio = sem limite. Valores em reais, com até 2 casas decimais.</p>
+      ${erroHTML(P.erro)}
+      ${!P.erro && !P.planos.length ? '<p class="muted">Nenhum plano cadastrado.</p>' : ''}
+      <ul class="planos">${P.planos.map(cardPlano).join('')}</ul>
+    </section>` + blocoConceder();
+}
+
+/* ---------- cobrança ativa ---------- */
+function blocoCobranca() {
+  const P = A.pla, on = P.cobranca === true, sabe = typeof P.cobranca === 'boolean';
+  return `<section class="card bloco" id="blocoCobranca" aria-labelledby="cobT">
+    <h2 id="cobT">Cobrança</h2>
+    ${P.cfgErro ? erroHTML(P.cfgErro) : ''}
+    <div class="cob-linha">
+      <p class="cob-estado" id="cobEstado" data-cob="${sabe ? (on ? 'ligada' : 'desligada') : 'desconhecida'}">${sabe ? (on ? 'Cobrança LIGADA' : 'Cobrança DESLIGADA (beta gratuito)') : 'Situação da cobrança desconhecida'}</p>
+      <button class="switch" id="cobSwitch" role="switch" aria-checked="${on}" aria-describedby="cobTxt" data-act="cobranca" ${sabe ? '' : 'disabled'}><span class="trilho" aria-hidden="true"></span>Cobrança ativa</button>
+    </div>
+    <p class="muted" id="cobTxt">${on
+      ? 'Os limites de cada plano estão valendo para todas as contas que não são da equipe. Quem não tem assinatura fica no plano Grátis.'
+      : 'Beta: todos têm acesso ilimitado e os limites dos planos não são aplicados (o uso é apenas contado).'}</p>
+  </section>`;
+}
+async function carregarCobranca() {
+  const P = A.pla, seq = P.cfgSeq = (P.cfgSeq || 0) + 1;
+  try {
+    const r = await rpc('configuracoes_publicas');
+    if (seq !== P.cfgSeq) return;
+    P.cobranca = !!(r && r.cobranca_ativa === true); P.cfgErro = '';
+  } catch (e) { if (seq !== P.cfgSeq) return; P.cobranca = null; P.cfgErro = msgErro(e, MIG_PLANOS); }
+  if (P.carregado && !P.semMigracao) trocar('blocoCobranca', blocoCobranca());
+}
+async function alternarCobranca(btn) {
+  const P = A.pla, ligar = P.cobranca !== true;
+  const gratis = P.planos.find(p => p.id === 'gratis');
+  const qd = gratis && gratis.limites ? gratis.limites.questoes_por_dia : undefined;
+  const exemplo = typeof qd === 'number' && qd >= 0 ? ` (hoje: ${fmtN(qd)} questões por dia)` : '';
+  const ok = ligar
+    ? await confirmar('Ativar a cobrança para todos?',
+        `Ao ativar, os limites de cada plano passam a valer IMEDIATAMENTE para todas as contas que não são da equipe (estudantes e professores). Não há período de transição.\n\nQuem não tem assinatura vigente fica no plano Grátis${exemplo}; quem já passou do limite hoje será bloqueado até o dia seguinte.\n\nConfira antes os limites e os preços dos planos. Administração, edição, moderação e suporte continuam sem limite.`,
+        { ok: 'Ativar cobrança', perigo: true, digitar: 'ATIVAR' })
+    : await confirmar('Desativar a cobrança?',
+        'O app volta ao beta gratuito: os limites deixam de ser aplicados para todos, imediatamente, até você ativar de novo. As assinaturas existentes são mantidas.',
+        { ok: 'Desativar cobrança' });
+  if (!ok) return;
+  btn.disabled = true;
+  const seq = P.cfgSeq = (P.cfgSeq || 0) + 1;   // descarta uma leitura antiga que chegue depois
+  try {
+    const r = await rpc('admin_definir_configuracao', { p_chave: 'cobranca_ativa', p_valor: ligar });
+    P.cobranca = r && typeof r.valor === 'boolean' ? r.valor : ligar; P.cfgErro = '';
+    toast(P.cobranca ? 'Cobrança ativada: os limites já valem.' : 'Cobrança desativada: beta gratuito.', 'ok');
+    A.aud.carregado = false;
+  } catch (e) { toast(msgErro(e, MIG_PLANOS), 'err'); }
+  if (seq === P.cfgSeq && trocar('blocoCobranca', blocoCobranca())) $('#cobSwitch').focus();
+}
+
+/* ---------- planos ---------- */
+function cardPlano(p) {
+  const id = esc(p.id), L = p.limites || {}, pre = 'pl-' + id + '-';
+  const num = k => (typeof L[k] === 'number' && L[k] >= 0) ? String(L[k]) : '';   // null / -1 / ausente = sem limite
+  return `<li class="card plano" id="plano-${id}" data-plano="${id}">
+    <form data-form="plano" data-plano="${id}" novalidate aria-labelledby="${pre}t">
+      <div class="den-head"><h3 id="${pre}t">${esc(p.nome)}</h3><code>${id}</code>
+        <span class="badge" data-ativo="${p.ativo ? 'sim' : 'nao'}">${p.ativo ? 'Ativo' : 'Inativo'}</span>
+        <span class="faint" data-vigentes="${id}">${fmtN(p.assinaturas_vigentes)} assinatura(s) vigente(s)</span></div>
+      <p data-precos>Mensal: <strong>${esc(precoTxt(p.preco_mensal_centavos))}</strong> · Anual: <strong>${esc(precoTxt(p.preco_anual_centavos))}</strong></p>
+      <div class="grade">
+        <label class="field"><span>Nome</span><input class="input" name="nome" id="${pre}nome" maxlength="60" required value="${esc(p.nome)}"></label>
+        <label class="field"><span>Preço mensal (R$)</span><input class="input" name="preco_mensal" id="${pre}mensal" inputmode="decimal" placeholder="não definido" autocomplete="off" value="${esc(precoCampo(p.preco_mensal_centavos))}"></label>
+        <label class="field"><span>Preço anual (R$)</span><input class="input" name="preco_anual" id="${pre}anual" inputmode="decimal" placeholder="não definido" autocomplete="off" value="${esc(precoCampo(p.preco_anual_centavos))}"></label>
+        <label class="field"><span>Ordem de exibição</span><input class="input" name="ordem" id="${pre}ordem" type="number" step="1" value="${esc(p.ordem ?? '')}"></label>
+        <label class="field largo"><span>Descrição <span class="dica">(até 500 caracteres; vazio mantém a atual)</span></span><textarea class="input" name="descricao" id="${pre}descricao" maxlength="500">${esc(p.descricao || '')}</textarea></label>
+      </div>
+      <fieldset><legend>Limites (vazio = sem limite)</legend><div class="grade">
+        ${LIMITES_NUM.map(([k, l]) => `<label class="field"><span>${esc(l)}</span><input class="input" name="lim_${k}" id="${pre}${k}" type="number" min="0" max="1000000" step="1" inputmode="numeric" placeholder="sem limite" value="${esc(num(k))}"></label>`).join('')}
+        ${LIMITES_BOOL.map(([k, l]) => `<label class="check"><input type="checkbox" name="lim_${k}" id="${pre}${k}" ${L[k] === true ? 'checked' : ''}> ${esc(l)}</label>`).join('')}
+      </div></fieldset>
+      <div class="grade">
+        <label class="field largo"><span>Recursos exibidos <span class="dica">(um por linha, até 30, cada um com até 200 caracteres)</span></span><textarea class="input" name="recursos" id="${pre}recursos" rows="4">${esc((Array.isArray(p.recursos) ? p.recursos : []).join('\n'))}</textarea></label>
+        <label class="check"><input type="checkbox" name="ativo" id="${pre}ativo" ${p.ativo ? 'checked' : ''} ${p.id === 'gratis' ? 'disabled aria-describedby="' + pre + 'ativoDica"' : ''}> Plano ativo (aparece para os alunos)</label>
+        ${p.id === 'gratis' ? `<p class="dica" id="${pre}ativoDica">O plano Grátis é o padrão e não pode ser desativado.</p>` : ''}
+      </div>
+      <div class="aviso err" role="alert" data-erro hidden></div>
+      <div class="botoes" style="display:flex;gap:8px;align-items:center;margin-top:10px"><button class="btn btn-primary" type="submit">Salvar plano</button><span class="muted" data-salvo role="status"></span></div>
+    </form>
+  </li>`;
+}
+/* valida o formulário de um plano; devolve { args } ou { erro, campo } */
+function lerPlano(f, p) {
+  const el = n => f.elements[n];
+  const nome = el('nome').value.trim();
+  if (!nome || nome.length > 60) return { erro: 'Nome do plano obrigatório (até 60 caracteres).', campo: el('nome') };
+  const descricao = el('descricao').value.trim();
+  if (descricao.length > 500) return { erro: 'Descrição com mais de 500 caracteres.', campo: el('descricao') };
+  const precos = {};
+  for (const [n, rot, arg] of [['preco_mensal', 'Preço mensal', 'p_preco_mensal_centavos'], ['preco_anual', 'Preço anual', 'p_preco_anual_centavos']]) {
+    const c = centavos(el(n).value);
+    if (Number.isNaN(c)) return { erro: `${rot} inválido. Use reais com até 2 casas decimais (ex.: 29,90), até R$ 1.000.000,00, ou deixe vazio para "não definido".`, campo: el(n) };
+    precos[arg] = c;
+  }
+  const ordemTxt = el('ordem').value.trim();
+  if (ordemTxt && !/^-?\d{1,6}$/.test(ordemTxt)) return { erro: 'Ordem deve ser um número inteiro.', campo: el('ordem') };
+  const limites = {};
+  for (const [k, rot] of LIMITES_NUM) {
+    const t = el('lim_' + k).value.trim();
+    if (!t) { limites[k] = null; continue; }
+    if (!/^\d+$/.test(t) || +t > 1000000) return { erro: `Limite "${rot}" deve ser um número inteiro de 0 a 1.000.000, ou vazio para sem limite.`, campo: el('lim_' + k) };
+    limites[k] = +t;
+  }
+  for (const [k] of LIMITES_BOOL) limites[k] = el('lim_' + k).checked;
+  const recursos = el('recursos').value.split('\n').map(x => x.trim()).filter(Boolean);
+  if (recursos.length > 30) return { erro: 'No máximo 30 recursos (um por linha).', campo: el('recursos') };
+  const longo = recursos.findIndex(x => x.length > 200);
+  if (longo >= 0) return { erro: `O recurso da linha ${longo + 1} passa de 200 caracteres.`, campo: el('recursos') };
+  return { args: {
+    p_id: p.id, p_nome: nome, p_descricao: descricao || null, ...precos,
+    p_limites: limites, p_ativo: p.id === 'gratis' ? true : el('ativo').checked,
+    p_recursos: recursos, p_ordem: ordemTxt ? +ordemTxt : null
+  } };
+}
+async function salvarPlano(f) {
+  const id = f.dataset.plano, p = A.pla.planos.find(x => x.id === id); if (!p) return;
+  const caixa = $('[data-erro]', f), botao = $('button[type=submit]', f);
+  $$('[aria-invalid]', f).forEach(x => x.removeAttribute('aria-invalid'));
+  caixa.hidden = true; caixa.textContent = ''; $('[data-salvo]', f).textContent = '';
+  const mostrarErro = (msg, campo) => {
+    caixa.textContent = msg; caixa.hidden = false;
+    if (campo) { campo.setAttribute('aria-invalid', 'true'); campo.setAttribute('aria-describedby', caixa.id = 'erro-plano-' + id); campo.focus(); }
+  };
+  const r = lerPlano(f, p);
+  if (r.erro) { mostrarErro(r.erro, r.campo); return; }
+  botao.disabled = true;
+  try {
+    const novo = await rpc('admin_salvar_plano', r.args);
+    const i = A.pla.planos.findIndex(x => x.id === id);
+    A.pla.planos[i] = { ...p, ...(novo || {}), assinaturas_vigentes: p.assinaturas_vigentes };
+    A.aud.carregado = false;
+    if (trocar('plano-' + id, cardPlano(A.pla.planos[i]))) {
+      const nf = $(`form[data-plano="${CSS.escape(id)}"]`);
+      $('[data-salvo]', nf).textContent = 'Salvo.'; $('button[type=submit]', nf).focus();
+    }
+    toast(`Plano "${A.pla.planos[i].nome}" salvo.`, 'ok');
+  } catch (e) { botao.disabled = false; mostrarErro(msgErro(e, MIG_PLANOS)); }
+}
+async function carregarPlanos() {
+  const P = A.pla, seq = P.seq = (P.seq || 0) + 1;
+  carregarCobranca();
+  try {
+    const r = await rpc('admin_planos');
+    if (seq !== P.seq) return;
+    P.planos = Array.isArray(r) ? r : []; P.erro = ''; P.semMigracao = false;
+  } catch (e) {
+    if (seq !== P.seq) return;
+    P.semMigracao = rpcFaltando(e); P.erro = msgErro(e, MIG_PLANOS); P.planos = [];
+  }
+  P.carregado = true;
+  if (A.atual === 'planos') render();
+}
+/* depois de uma concessão: só os contadores de assinaturas vigentes */
+async function atualizarContagens() {
+  try {
+    const r = await rpc('admin_planos');
+    for (const n of r || []) {
+      const p = A.pla.planos.find(x => x.id === n.id); if (p) p.assinaturas_vigentes = n.assinaturas_vigentes;
+      const el = $(`[data-vigentes="${CSS.escape(n.id)}"]`); if (el) el.textContent = fmtN(n.assinaturas_vigentes) + ' assinatura(s) vigente(s)';
+    }
+  } catch (e) {}
+}
+
+/* ---------- concessão manual / cortesia ---------- */
+function blocoConceder() {
+  const P = A.pla;
+  return `<section class="card bloco" id="blocoConceder" aria-labelledby="conT">
+    <h2 id="conT">Conceder plano (cortesia ou manual)</h2>
+    <p class="muted">A assinatura vigente da conta, se houver, é cancelada e substituída. Conceder o plano Grátis apenas cancela a vigente. Nenhuma cobrança é feita.</p>
+    <form class="filtros" data-form="pla-busca" role="search" style="margin-top:10px">
+      <label class="field" style="flex:1;max-width:420px"><span>E-mail da conta</span><input class="input" type="search" name="busca" id="plaBusca" value="${esc(P.busca)}" placeholder="parte do e-mail" autocomplete="off"></label>
+      <button class="btn" type="submit">Buscar</button>
+    </form>
+    ${resultadosContas()}
+    ${contaSelecionada()}
+  </section>`;
+}
+function resultadosContas() {
+  const P = A.pla;
+  return `<div id="plaResultados">${erroHTML(P.buscaErro)}
+    ${P.buscou && !P.usuarios.length && !P.buscaErro ? '<p class="muted">Nenhuma conta encontrada.</p>' : ''}
+    ${P.usuarios.length ? `<p class="dica" id="plaResDica">Escolha a conta:</p><ul class="usr-res" aria-describedby="plaResDica">${P.usuarios.map(u => `<li><button class="btn btn-sm" type="button" data-act="pla-sel" data-uid="${esc(u.user_id)}" aria-pressed="${!!(P.sel && P.sel.user_id === u.user_id)}">${esc(u.email || u.user_id)} <span class="faint">· ${esc(PAPEL[u.papel] || u.papel)}</span></button></li>`).join('')}</ul>` : ''}</div>`;
+}
+async function buscarContas() {
+  const P = A.pla, seq = P.buscaSeq = (P.buscaSeq || 0) + 1;
+  try {
+    const r = await rpc('admin_usuarios', { p_busca: P.busca || null, p_cursor: null, p_limite: 10 });
+    if (seq !== P.buscaSeq) return;
+    P.usuarios = r.itens || []; P.buscaErro = '';
+  } catch (e) { if (seq !== P.buscaSeq) return; P.usuarios = []; P.buscaErro = msgErro(e); }
+  P.buscou = true;
+  trocar('plaResultados', resultadosContas());
+}
+function selecionarConta(uid) {
+  const P = A.pla, u = P.usuarios.find(x => x.user_id === uid); if (!u) return;
+  P.sel = u; P.ass = null; P.assErro = ''; P.assCarregando = true;
+  trocar('plaResultados', resultadosContas());
+  trocar('plaConta', contaSelecionada());
+  const b = $(`[data-act=pla-sel][data-uid="${CSS.escape(uid)}"]`); if (b) b.focus();
+  carregarAssinatura();
+}
+function contaSelecionada() {
+  const P = A.pla, u = P.sel;
+  if (!u) return '<div id="plaConta"></div>';
+  const amanha = new Date(Date.now() + 86400000); const minFim = `${amanha.getFullYear()}-${String(amanha.getMonth() + 1).padStart(2, '0')}-${String(amanha.getDate()).padStart(2, '0')}`;
+  return `<div class="conta" id="plaConta" data-conta="${esc(u.user_id)}">
+    <h3>Conta: ${esc(u.email || u.user_id)} <span class="faint">(${esc(PAPEL[u.papel] || u.papel)})</span></h3>
+    ${assinaturaAtual()}
+    <form data-form="conceder" novalidate style="margin-top:12px">
+      <div class="grade">
+        <label class="field"><span>Plano</span><select class="input" name="plano" id="conPlano"><option value="">Escolha…</option>${P.planos.map(p => `<option value="${esc(p.id)}">${esc(p.nome)}${p.ativo ? '' : ' (inativo)'}</option>`).join('')}</select></label>
+        <label class="field"><span>Válido até <span class="dica">(opcional; vazio = sem data de fim)</span></span><input class="input" type="date" name="fim" id="conFim" min="${minFim}"></label>
+        <label class="field"><span>Origem</span><select class="input" name="origem" id="conOrigem">${opcoes(ORIGEM, 'cortesia')}</select></label>
+        <label class="field largo"><span>Observação <span class="dica">(opcional, até 500 caracteres; fica no histórico)</span></span><textarea class="input" name="observacao" id="conObs" maxlength="500"></textarea></label>
+      </div>
+      <div class="aviso err" role="alert" id="conErro" hidden></div>
+      <button class="btn btn-primary" type="submit" style="margin-top:10px">Conceder plano</button>
+    </form>
+  </div>`;
+}
+function vigenteDe(ass) {
+  if (!ass) return null;
+  if (ass.vigente) return ass.vigente;
+  const a = (ass.assinaturas || []).find(x => x.vigente);
+  return a ? { plano: a.plano_id, nome: a.plano_nome || nomePlano(a.plano_id), status: a.status, origem: a.origem, fim: a.fim } : { plano: 'gratis', nome: nomePlano('gratis') };
+}
+function assinaturaAtual() {
+  const P = A.pla;
+  if (P.assCarregando) return '<div id="plaAtual"><p class="muted">Carregando a assinatura…</p></div>';
+  if (P.assErro) return `<div id="plaAtual">${erroHTML(P.assErro)}</div>`;
+  if (!P.ass) return '<div id="plaAtual"></div>';
+  const v = vigenteDe(P.ass), lista = P.ass.assinaturas || [];
+  const temAss = v && v.status;
+  return `<div id="plaAtual" class="aviso" data-vigente="${esc(v ? v.plano : '')}">
+    <p><strong>Plano vigente:</strong> ${esc(v ? v.nome || nomePlano(v.plano) : '—')}${temAss ? ` · ${esc(ORIGEM[v.origem] || v.origem || '')} · ${v.fim ? 'até ' + esc(dataDia(v.fim)) : 'sem data de fim'}` : ' (sem assinatura vigente)'}</p>
+    ${P.ass.equipe_sem_limite ? '<p class="muted">Conta da equipe: não tem limite de cota, qualquer que seja o plano.</p>' : ''}
+    ${P.cobranca === false ? '<p class="muted">Beta: com a cobrança desligada, os limites não são aplicados a ninguém.</p>' : ''}
+    ${lista.length ? `<details style="margin-top:6px"><summary>Histórico (${lista.length})</summary><div class="tabela"><table><caption class="sr-only">Assinaturas da conta</caption>
+      <thead><tr><th scope="col">Plano</th><th scope="col">Situação</th><th scope="col">Origem</th><th scope="col">Início</th><th scope="col">Fim</th><th scope="col">Observação</th></tr></thead>
+      <tbody>${lista.map(a => `<tr data-ass="${esc(a.id)}"><td>${esc(a.plano_nome || nomePlano(a.plano_id))}</td><td>${esc(ST_ASS[a.status] || a.status)}${a.vigente ? ' (vigente)' : ''}</td><td>${esc(ORIGEM[a.origem] || a.origem)}${a.concedido_por_email ? ' · ' + esc(a.concedido_por_email) : ''}</td><td class="num">${esc(dataHora(a.inicio))}</td><td class="num">${esc(a.fim ? dataHora(a.fim) : '—')}</td><td>${esc(a.observacao || '')}</td></tr>`).join('')}</tbody></table></div></details>` : ''}
+  </div>`;
+}
+async function carregarAssinatura() {
+  const P = A.pla, u = P.sel; if (!u) return;
+  const seq = P.assSeq = (P.assSeq || 0) + 1;
+  P.assCarregando = true;
+  try {
+    let r;
+    try { r = await rpc('admin_assinaturas_usuario', { p_user: u.user_id }); }
+    catch (e) {
+      if (!rpcFaltando(e)) throw e;
+      // banco sem a 0010: lê a tabela (o admin pode ler pela RLS da 0009)
+      const agora = Date.now();
+      const linhas = await rest('assinaturas?select=id,plano_id,status,origem,inicio,fim,observacao,criado_em&user_id=eq.' + encodeURIComponent(u.user_id) + '&order=criado_em.desc&limit=20');
+      r = { assinaturas: (linhas || []).map(a => ({ ...a, vigente: ['ativa', 'em_teste'].includes(a.status) && new Date(a.inicio).getTime() <= agora && (!a.fim || new Date(a.fim).getTime() > agora) })) };
+    }
+    if (seq !== P.assSeq) return;
+    P.ass = r || { assinaturas: [] }; P.assErro = '';
+  } catch (e) { if (seq !== P.assSeq) return; P.ass = null; P.assErro = msgErro(e, MIG_PLANOS); }
+  P.assCarregando = false;
+  if (P.sel === u) trocar('plaAtual', assinaturaAtual());
+}
+async function concederPlano(f) {
+  const P = A.pla, u = P.sel; if (!u) return;
+  const caixa = $('#conErro'), botao = $('button[type=submit]', f);
+  $$('[aria-invalid]', f).forEach(x => x.removeAttribute('aria-invalid'));
+  caixa.hidden = true;
+  const erro = (msg, campo) => { caixa.textContent = msg; caixa.hidden = false; if (campo) { campo.setAttribute('aria-invalid', 'true'); campo.setAttribute('aria-describedby', 'conErro'); campo.focus(); } };
+  const plano = f.elements.plano.value, fim = f.elements.fim.value, origem = f.elements.origem.value, obs = f.elements.observacao.value.trim();
+  if (!plano) return erro('Escolha o plano.', f.elements.plano);
+  let fimISO = null;
+  if (fim) {
+    const d = new Date(fim + 'T23:59:59');   // fim do dia escolhido, no horário de quem concede
+    if (Number.isNaN(d.getTime()) || d.getTime() <= Date.now()) return erro('A data de fim precisa estar no futuro.', f.elements.fim);
+    fimISO = d.toISOString();
+  }
+  if (!ORIGEM[origem]) return erro('Origem deve ser cortesia ou manual.', f.elements.origem);
+  if (obs.length > 500) return erro('Observação com mais de 500 caracteres.', f.elements.observacao);
+  const v = vigenteDe(P.ass), troca = v && v.status ? ` A assinatura vigente (${v.nome || nomePlano(v.plano)}) será cancelada.` : '';
+  const ok = await confirmar(plano === 'gratis' ? 'Voltar a conta ao plano Grátis?' : `Conceder ${nomePlano(plano)}?`,
+    plano === 'gratis'
+      ? `${u.email || u.user_id}: a assinatura vigente, se houver, será cancelada e a conta volta ao plano Grátis.`
+      : `${u.email || u.user_id} recebe o plano ${nomePlano(plano)} (${ORIGEM[origem].toLowerCase()}), ${fim ? 'válido até ' + new Date(fim + 'T12:00:00').toLocaleDateString('pt-BR') : 'sem data de fim'}.${troca}`,
+    { ok: plano === 'gratis' ? 'Voltar ao Grátis' : 'Conceder' });
+  if (!ok) return;
+  botao.disabled = true;
+  try {
+    await rpc('admin_conceder_plano', { p_user: u.user_id, p_plano: plano, p_fim: fimISO, p_origem: origem, p_observacao: obs || null });
+    toast(plano === 'gratis' ? 'Assinatura cancelada: conta no plano Grátis.' : `Plano ${nomePlano(plano)} concedido a ${u.email || 'conta'}.`, 'ok');
+    A.aud.carregado = false;
+    f.reset(); botao.disabled = false;
+    carregarAssinatura(); atualizarContagens();
+  } catch (e) { botao.disabled = false; erro(msgErro(e, MIG_PLANOS)); }
+}
+
 /* ---------- eventos (delegados) ---------- */
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
@@ -503,6 +889,8 @@ document.addEventListener('click', e => {
   else if (act === 'usr-mais') carregarUsuarios(true);
   else if (act === 'aud-mais') carregarAuditoria(true);
   else if (act === 'ind-atualizar') { A.ind.dados = null; render(); carregarIndicadores(); }
+  else if (act === 'cobranca') alternarCobranca(b);
+  else if (act === 'pla-sel') selecionarConta(b.dataset.uid);
 });
 document.addEventListener('submit', e => {
   const f = e.target.closest('form[data-form]'); if (!f) return;
@@ -511,6 +899,9 @@ document.addEventListener('submit', e => {
   if (f.dataset.form === 'den') { A.den.filtros = { status: v.status || '', motivo: v.motivo || '' }; carregarDenuncias(); }
   if (f.dataset.form === 'usr') { A.usr.busca = String(v.busca || '').trim(); carregarUsuarios(); }
   if (f.dataset.form === 'aud') { A.aud.filtros = { acao: v.acao || '', ator_email: String(v.ator_email || '').trim(), de: v.de || '', ate: v.ate || '' }; carregarAuditoria(); }
+  if (f.dataset.form === 'plano') salvarPlano(f);
+  if (f.dataset.form === 'pla-busca') { A.pla.busca = String(v.busca || '').trim(); buscarContas(); }
+  if (f.dataset.form === 'conceder') concederPlano(f);
 });
 document.addEventListener('change', e => { const s = e.target.closest('select[data-papel-de]'); if (s) trocarPapel(s); });
 document.addEventListener('keydown', e => {   // setas entre as abas
