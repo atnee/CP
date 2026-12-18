@@ -700,6 +700,26 @@ body.q-foco #view:has(.qb){max-width:900px;margin:0 auto;padding-top:calc(16px +
 .des-nota{font-size:12.5px;color:var(--faint);margin-top:10px}
 .des-alerta{border-color:var(--warn)}
 @media (max-width:600px){.des-chart .ax{font-size:22px}}
+/* ==== cadernos Sprint 5 ==== */
+.cad-item{padding:16px 18px;margin-bottom:12px}
+.cad-item-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.cad-nome{font-size:17px;margin:0}
+.cad-desc{margin:6px 0 0;white-space:pre-line}
+.cad-meta{margin:6px 0 10px;font-size:13px}
+.cad-item-f{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:13.5px}
+.cad-topo{margin-top:8px}
+.cad-acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cad-pub{display:grid;gap:8px;margin:12px 0;font-size:14px}
+.cad-link{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cad-link .input{flex:1;min-width:220px;font-size:13px}
+.cad-prog{margin-top:12px}
+.cad-prog-txt{margin:8px 0;font-size:14px}
+.cad-q-acoes{display:flex;justify-content:flex-end;margin:-6px 0 14px}
+.cad-fs{border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin:14px 0 0;display:grid;gap:8px}
+.cad-fs legend{font-size:13px;color:var(--muted);padding:0 4px}
+.cad-fs .rev-ck,.cad-pub .rev-ck{display:flex;align-items:center;gap:8px;font-size:14px}
+.cad-escolha{max-height:50vh;overflow:auto}
+/* ==== fim cadernos Sprint 5 ==== */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
@@ -804,6 +824,7 @@ const TABS = [
   { id: 'tracker', label: 'Tracker' },
   { id: 'questoes', label: 'Questões' },
   { id: 'revisao', label: 'Revisão' },   /* revisão Sprint 4: só aparece com login e a migração 0011 (revDisponivel) */
+  { id: 'cadernos', label: 'Cadernos' },   /* cadernos Sprint 5: só com login e a migração 0013 (cadDisponivel) */
   { id: 'desempenho', label: 'Desempenho' },   /* desempenho Sprint 4 */
   { id: 'editais', label: 'Editais' }
 ];
@@ -1578,8 +1599,8 @@ function renderSide() {
   $('#side').innerHTML = `
     <div class="brand"><span class="brand-mark">${ICON.jardim}</span><span>Estudos</span></div>
     <nav class="nav-list" aria-label="Seções">
-      ${TABS.filter(t => t.id !== 'revisao' || revDisponivel() /* revisão Sprint 4 */).map(t => {
-        const dis = !has && t.id !== 'editais' && t.id !== 'questoes' && t.id !== 'revisao' && t.id !== 'desempenho';   /* revisão/desempenho Sprint 4: não dependem de edital */
+      ${TABS.filter(t => (t.id !== 'revisao' || revDisponivel() /* revisão Sprint 4 */) && (t.id !== 'cadernos' || cadDisponivel() /* cadernos Sprint 5 */)).map(t => {
+        const dis = !has && t.id !== 'editais' && t.id !== 'questoes' && t.id !== 'revisao' && t.id !== 'desempenho' && t.id !== 'cadernos';   /* revisão/desempenho Sprint 4, cadernos Sprint 5: não dependem de edital */
         return `<button class="nav-btn" data-act="tab" data-tab="${t.id}" ${ui.tab === t.id ? 'aria-current="page"' : ''} ${dis ? 'disabled title="Importe um edital primeiro"' : `title="${t.label}"`} aria-label="${t.label}">${ICON[t.id]}<span class="nav-label">${t.label}</span></button>`;
       }).join('')}
     </nav>
@@ -2174,7 +2195,7 @@ function renderDrawer() {
 function renderView() {
   const ed = active();
   const v = $('#view');
-  if (!ed && ui.tab !== 'editais' && ui.tab !== 'questoes' && ui.tab !== 'revisao' && ui.tab !== 'desempenho' /* revisão/desempenho Sprint 4 */) { v.innerHTML = viewWelcome(); return; }
+  if (!ed && ui.tab !== 'editais' && ui.tab !== 'questoes' && ui.tab !== 'revisao' && ui.tab !== 'desempenho' && ui.tab !== 'cadernos' /* revisão/desempenho Sprint 4, cadernos Sprint 5 */) { v.innerHTML = viewWelcome(); return; }
   switch (ui.tab) {
     case 'disciplinas': v.innerHTML = viewDisciplinas(ed); break;
     case 'registrar': v.innerHTML = viewRegistrar(ed); break;
@@ -2184,6 +2205,7 @@ function renderView() {
     case 'questoes': v.innerHTML = viewQuestoes(); break;
     case 'revisao': v.innerHTML = viewRevisao(); break;   /* revisão Sprint 4 */
     case 'desempenho': v.innerHTML = viewDesempenho(); break;   /* desempenho Sprint 4 */
+    case 'cadernos': v.innerHTML = viewCadernos(); break;   /* cadernos Sprint 5 */
     default: v.innerHTML = viewDashboard(ed);
   }
 }
@@ -2916,6 +2938,7 @@ function qCard(q) {
       ${q.fonte && /^https:\/\//.test(q.fonte) ? `<a class="btn btn-sm btn-ghost" href="${esc(q.fonte)}" target="_blank" rel="noopener">${ICON.file} Prova original</a>` : ''}
       ${q.src === 'minha' ? `<button type="button" class="btn btn-sm btn-ghost" data-act="q-del" data-id="${esc(q.id)}">${ICON.trash} Excluir</button>` : ''}
       ${v2Rodape(q)}
+      ${cadBotao(q) /* cadernos Sprint 5 */}
       ${hist}
     </footer>
     ${v2Nota(q)}
@@ -3118,7 +3141,7 @@ function qAnswer(id) {
   const q = qFind(id); const a = ui.qsel[id];
   if (!q || !a) return;
   v2MarcarTempo(id);   /* resolução v2: tempo gasto */
-  if (!q.gab || REV.sessao.has(id)) { qbsResponder(q, a); return; }   /* busca no servidor (Sprint 2): gabarito só no servidor; revisão Sprint 4: na revisão a resposta sempre passa por rpc/responder (o gatilho atualiza o cartão) */
+  if (!q.gab || REV.sessao.has(id) || (ui.tab === 'cadernos' && CAD.sessao.has(id) /* cadernos Sprint 5: conta no progresso do ciclo */)) { qbsResponder(q, a); return; }   /* busca no servidor (Sprint 2): gabarito só no servidor; revisão Sprint 4: na revisão a resposta sempre passa por rpc/responder (o gatilho atualiza o cartão) */
   const ok = a === q.gab;
   const anterior = S.qb.ans[id];
   const prev = anterior || { c: 0, e: 0 };
@@ -3754,6 +3777,7 @@ async function startSession() {
   contaVerificarTermos();   // conta/LGPD (Sprint 2): não bloqueia o carregamento
   planoLimpar(); planoCarregar();   /* planos Sprint 3: não bloqueia; sem a 0009, degrada */
   revLimpar(); revCarregarResumo();   /* revisão Sprint 4: não bloqueia; sem a 0011, a aba some */
+  cadLimpar(); cadCarregarLista();   /* cadernos Sprint 5: não bloqueia; sem a 0013, a aba some */
   setSync('connecting');
   await loadBank();
   await syncPull(true);
@@ -4192,7 +4216,7 @@ const REV_MOTIVOS = [['nao_sabia', 'Não sabia o conteúdo'], ['confundi_conceit
   ['distracao', 'Distração'], ['pegadinha', 'Pegadinha da banca'], ['tempo', 'Falta de tempo'], ['outro', 'Outro']];
 const REV_ESTADO = { nova: 'Nova', aprendendo: 'Aprendendo', revisao: 'Em revisão', reaprendendo: 'Reaprendendo' };
 /* revisão Sprint 4: depois de uma resposta gravada no servidor, resumo, caderno e desempenho ficam velhos */
-function estudoMudou() { if (typeof REV !== 'undefined') REV.velho = true; if (typeof DES !== 'undefined') DES.chave = null; }
+function estudoMudou() { if (typeof REV !== 'undefined') REV.velho = true; if (typeof DES !== 'undefined') DES.chave = null; if (typeof CAD !== 'undefined') CAD.velho = true; /* cadernos Sprint 5 */ }
 const REV = {
   velho: false,            // há respostas novas: recarregar resumo e caderno ao abrir a aba
   ausente: false,          // banco sem a migração 0011
@@ -4639,6 +4663,460 @@ function desConteudo(d) {
   return kpis + evol + desTabelaGrupos(d) + desHeatmap(d) + nota;
 }
 /* ==== fim desempenho Sprint 4 ==== */
+/* ==== cadernos Sprint 5 ==== */
+/* Cadernos personalizados (migração 0013). Cada caderno junta as questões que casam com os
+   filtros salvos (as mesmas chaves da busca; questões novas compatíveis entram sozinhas) e as
+   escolhidas à mão ("Adicionar ao caderno" no cartão da questão). Tudo vem do servidor:
+   rpc/meus_cadernos (lista com progresso), rpc/questoes_do_caderno (mesmas regras da busca:
+   sem gabarito antes de responder), rpc/progresso_caderno (ciclo atual), salvar/excluir/
+   duplicar/reiniciar_caderno, adicionar_ao_caderno/remover_do_caderno e caderno_publico
+   (link #caderno=<código>). Dentro do caderno a resposta vai SEMPRE para rpc/responder, para
+   contar no progresso do ciclo. Reiniciar abre um ciclo novo sem apagar tentativas.
+   Banco sem a 0013 (RPC ausente): a aba some e o botão do cartão não aparece. */
+ICON.cadernos = I('<path d="M6 3.5h11.5a1.5 1.5 0 0 1 1.5 1.5v15.5H7.5A2.5 2.5 0 0 1 5 18V4.5a1 1 0 0 1 1-1z"/><path d="M5 18a2.5 2.5 0 0 1 2.5-2.5H19"/><path d="M9 7.5h6M9 11h4"/>');
+const CAD_PAG = 20;
+const CAD = {
+  ausente: false,          // banco sem a migração 0013
+  lista: null, listaErro: '', carregandoLista: null,
+  velho: false,            // houve resposta gravada: progresso e lista ficaram velhos
+  aberto: null,            // { meta, ger, itens, cursor, carregando, erro, prog, progErro }
+  sessao: new Set(),       // ids do caderno aberto (resposta sempre corrigida no servidor)
+  redo: new Set(),         // ids que o caderno pôs em ui.qredo (respondidas fora do ciclo atual)
+  link: null,              // código vindo de #caderno=<código>
+  pub: null,               // { codigo, dados, erro, carregando }
+  ocupado: false
+};
+function cadDisponivel() { return !!(SB.sess && !CAD.ausente); }
+function cadFecharSessao() {
+  for (const id of CAD.redo) ui.qredo.delete(id);
+  CAD.redo.clear(); CAD.sessao.clear();
+}
+function cadLimpar() { cadFecharSessao(); CAD.ausente = false; CAD.lista = null; CAD.listaErro = ''; CAD.aberto = null; CAD.velho = false; if (!CAD.link || (CAD.pub && CAD.pub.erro)) CAD.pub = null; }   // o caderno do link (#caderno=) já pedido no 1º render continua
+function cadSemMigracao() {
+  if (CAD.ausente) return;
+  CAD.ausente = true; cadFecharSessao(); CAD.aberto = null;
+  renderSide();
+  if (ui.tab === 'cadernos' || ui.tab === 'questoes') { const y = window.scrollY; renderView(); window.scrollTo(0, y); }   // tira o botão "Adicionar ao caderno"
+}
+function cadRender() { if (ui.tab === 'cadernos') { const y = window.scrollY; renderView(); window.scrollTo(0, y); } }
+async function cadRpc(nome, body) {
+  try { return await sbRest('rpc/' + nome, { method: 'POST', body }); }
+  catch (e) { if (rpcFaltando(e)) { e.ausente = true; cadSemMigracao(); } throw e; }
+}
+/* mensagem do servidor só quando é uma das nossas (limites e validações em português) */
+function cadMsgErro(e, padrao) {
+  const m = String((e && e.message) || ''); let txt = '';
+  try { txt = JSON.parse(m.slice(m.indexOf('{'))).message || ''; } catch (x) {}
+  return /^(Limite de|Caderno não encontrado|O nome do caderno|A descrição|Envie no máximo|Filtro|Ano inválido)/.test(txt) ? txt : padrao;
+}
+const cadLink = codigo => location.origin + location.pathname + '#caderno=' + encodeURIComponent(codigo);
+/* filtros atuais da aba Questões (mesmas chaves da busca no servidor). "Situação" fica de fora:
+   num caderno ela tiraria as questões conforme você responde. */
+function cadFiltrosQuestoes() { const o = qbsFiltros(); delete o.status; return o; }
+function cadDescFiltros(f) {
+  f = f || {};
+  return [f.area, f.banca, f.prova, f.materia, f.ano, f.tipo === 'CE' ? 'Certo/Errado' : f.tipo === 'ME' ? 'Múltipla escolha' : '',
+    f.src === 'minha' ? 'minhas questões' : '', f.texto ? '“' + f.texto + '”' : '', f.favoritas ? 'só favoritas' : '',
+    f.status ? ({ respondidas: 'respondidas', nao_respondidas: 'não respondidas', acertadas: 'acertadas', erradas: 'erradas' }[f.status] || '') : '']
+    .filter(Boolean).join(' · ');
+}
+const cadTemFiltros = f => !!(f && Object.keys(f).length);
+
+/* ---------- lista ---------- */
+function cadCarregarLista() {
+  if (!SB.sess || CAD.ausente) return Promise.resolve();
+  if (CAD.carregandoLista) return CAD.carregandoLista;
+  CAD.carregandoLista = (async () => {
+    try { const r = await cadRpc('meus_cadernos', {}); CAD.lista = Array.isArray(r) ? r : []; CAD.listaErro = ''; }
+    catch (e) { if (e.ausente) return; console.warn(e); CAD.listaErro = 'Não consegui carregar seus cadernos agora (verifique a internet).'; }
+    finally { CAD.carregandoLista = null; }
+    if (ui.tab === 'cadernos' && !CAD.aberto && !CAD.link) cadRender();
+  })();
+  return CAD.carregandoLista;
+}
+function cadBarra(total, resp, ok, rotulo) {
+  const w = n => total ? Math.min(100, n / total * 100).toFixed(2) : 0;
+  return `<div class="qprog-bar" role="img" aria-label="${esc(rotulo)}"><i class="g" style="width:${w(ok)}%"></i><i class="r" style="width:${w(resp - ok)}%"></i></div>`;
+}
+function cadItemLista(c) {
+  const total = +c.total || 0, resp = +c.respondidas || 0, ok = +c.acertos || 0;
+  const desc = cadDescFiltros(c.filtros);
+  return `<article class="card cad-item" id="cad-${esc(c.id)}" data-cad-id="${esc(c.id)}">
+    <div class="cad-item-h">
+      <h2 class="cad-nome">${esc(c.nome)}</h2>
+      ${c.publico ? '<span class="chip chip-ok">Público</span>' : ''}
+      ${+c.ciclo > 1 ? `<span class="chip">Ciclo ${+c.ciclo}</span>` : ''}
+    </div>
+    ${c.descricao ? `<p class="muted cad-desc">${esc(c.descricao)}</p>` : ''}
+    <p class="muted cad-meta">${desc ? 'Filtros: ' + esc(desc) : 'Sem filtros'}${+c.n_manuais ? ' · ' + plural(+c.n_manuais, 'questão escolhida', 'questões escolhidas') : ''}</p>
+    ${cadBarra(total, resp, ok, `${resp} de ${total} resolvidas no ciclo: ${ok} certas e ${resp - ok} erradas`)}
+    <div class="cad-item-f"><span class="cad-prog-txt" data-cad="prog">${resp} de ${plural(total, 'questão resolvida', 'questões resolvidas')}${resp ? ` · ${pct(ok, resp)}% de acerto` : ''}</span>
+      <button type="button" class="btn btn-sm btn-primary" data-act="cad-abrir" data-id="${esc(c.id)}">Abrir</button></div>
+  </article>`;
+}
+function cadViewLista() {
+  if (CAD.lista === null && !CAD.listaErro) cadCarregarLista();
+  const l = CAD.lista || [];
+  return `<section class="card">
+      <div class="rev-head">
+        <div><h1 class="qtitle">Cadernos</h1>
+        <p class="muted">Monte cadernos com os filtros da aba Questões (questões novas compatíveis entram sozinhas) ou escolhendo questões uma a uma. Resolva, acompanhe o progresso e recomece quando quiser.</p></div>
+        <button type="button" class="btn btn-primary" data-act="cad-novo">${ICON.plus} Novo caderno</button>
+      </div>
+    </section>
+    <div id="cadLista">
+      ${CAD.listaErro ? `<section class="card"><p class="qwarn">${esc(CAD.listaErro)}</p><button type="button" class="btn btn-sm" data-act="cad-recarregar">Tentar de novo</button></section>`
+        : CAD.lista === null ? '<section class="card"><p class="empty">Carregando…</p></section>'
+        : l.length ? l.map(cadItemLista).join('')
+        : '<section class="card"><p class="empty">Você ainda não tem cadernos. Crie um com os filtros da aba Questões ou use “Adicionar ao caderno” em qualquer questão.</p></section>'}
+    </div>`;
+}
+
+/* ---------- caderno aberto ---------- */
+function cadAbrir(meta) {
+  cadFecharSessao();
+  CAD.pub = null;
+  CAD.aberto = { meta, ger: ((CAD.aberto && CAD.aberto.ger) || 0) + 1, itens: [], cursor: null, carregando: false, erro: '', prog: null, progErro: '' };
+  CAD.velho = false;
+  if (ui.tab !== 'cadernos') go('cadernos'); else { renderView(); window.scrollTo(0, 0); }
+  if (SB.sess) { v2Local(SB.sess.user.id); v2Carregar(); }   // favoritos e anotações aparecem nos cartões
+  cadCarregarProgresso(); cadCarregarQuestoes();
+}
+async function cadCarregarQuestoes(mais) {
+  const a = CAD.aberto; if (!a || a.carregando) return;
+  const ger = a.ger;
+  a.carregando = true; a.erro = '';
+  try {
+    const linhas = await cadRpc('questoes_do_caderno', { p_id: a.meta.id, p_cursor: mais ? a.cursor : null, p_limite: CAD_PAG });
+    const rows = (Array.isArray(linhas) ? linhas : []).map(qbsNorm);
+    await qbsImagens(rows);
+    if (CAD.aberto !== a || a.ger !== ger) return;
+    const ids = new Set(rows.map(q => q.id));
+    QB.q = QB.q.filter(q => !ids.has(q.id)).concat(rows);   // qFind/qCard trabalham com as questões em memória
+    for (const q of rows) {
+      CAD.sessao.add(q.id);
+      // respondida antes do ciclo atual: mostra de novo para responder (o histórico fica no servidor)
+      if (!q.respondida_ciclo && S.qb.ans[q.id] && !ui.qredo.has(q.id)) { ui.qredo.add(q.id); CAD.redo.add(q.id); delete ui.qsel[q.id]; }
+    }
+    a.itens = mais ? a.itens.concat(rows) : rows;
+    a.cursor = rows.length === CAD_PAG ? rows[rows.length - 1].proximo_cursor : null;
+  } catch (e) {
+    if (e.ausente || CAD.aberto !== a) return;
+    console.warn(e); a.erro = cadMsgErro(e, 'Não consegui carregar as questões do caderno agora (verifique a internet).');
+  } finally { a.carregando = false; }
+  cadRender();
+}
+async function cadCarregarProgresso() {
+  const a = CAD.aberto; if (!a) return;
+  const ger = a.ger;
+  try {
+    const r = await cadRpc('progresso_caderno', { p_id: a.meta.id });
+    if (CAD.aberto !== a || a.ger !== ger) return;
+    a.prog = r && typeof r === 'object' ? r : null; a.progErro = a.prog ? '' : 'Resposta inesperada do servidor.';
+  } catch (e) {
+    if (e.ausente || CAD.aberto !== a) return;
+    console.warn(e); a.progErro = cadMsgErro(e, 'Não consegui calcular o progresso agora.');
+  }
+  cadAtualizarProg();
+}
+/* troca só o bloco do progresso (não tira o foco de uma anotação aberta) */
+function cadAtualizarProg() {
+  if (ui.tab !== 'cadernos' || !CAD.aberto) return;
+  const el = document.getElementById('cadProg');
+  if (el) el.outerHTML = cadProgHTML(CAD.aberto); else cadRender();
+}
+function cadProgHTML(a) {
+  const p = a.prog;
+  if (!p) return `<div id="cadProg" class="cad-prog" aria-live="polite">${a.progErro ? `<p class="qwarn">${esc(a.progErro)}</p>` : '<p class="muted">Calculando o progresso…</p>'}</div>`;
+  const total = +p.total || 0, resp = +p.respondidas || 0, ok = +p.acertos || 0;
+  const mats = Array.isArray(p.por_materia) ? p.por_materia : [];
+  return `<div id="cadProg" class="cad-prog" aria-live="polite">
+    ${cadBarra(total, resp, ok, `${resp} de ${total} resolvidas no ciclo: ${ok} certas e ${resp - ok} erradas`)}
+    <p class="cad-prog-txt" data-cad="progresso"><b>${resp} de ${plural(total, 'questão resolvida', 'questões resolvidas')}</b>${resp ? ` · ${ok} certas (${pct(ok, resp)}%) · ${resp - ok} erradas` : ''}</p>
+    ${mats.length > 1 ? `<table class="rev-resumo" data-cad="materias"><thead><tr><th scope="col">Matéria</th><th scope="col">Questões</th><th scope="col">Resolvidas</th><th scope="col">Certas</th></tr></thead>
+      <tbody>${mats.map(m => `<tr><td>${esc(m.materia)}</td><td>${+m.total || 0}</td><td>${+m.respondidas || 0}</td><td>${+m.acertos || 0}</td></tr>`).join('')}</tbody></table>` : ''}
+  </div>`;
+}
+function cadViewAberto() {
+  const a = CAD.aberto, c = a.meta;
+  if (CAD.velho) { CAD.velho = false; CAD.lista = null; cadCarregarProgresso(); }
+  const desc = cadDescFiltros(c.filtros);
+  const minhas = new Set(S.qb.custom.map(q => q.id));
+  const vis = a.itens.filter(q => q.src !== 'minha' || minhas.has(q.id));
+  const desde = c.ciclo_iniciado_em ? new Date(c.ciclo_iniciado_em) : null;
+  return `<section class="card" id="cadAberto" data-cad-id="${esc(c.id)}">
+      <button type="button" class="btn btn-sm btn-ghost" data-act="cad-voltar">${ICON.left} Todos os cadernos</button>
+      <div class="rev-head cad-topo">
+        <div><h1 class="qtitle">${esc(c.nome)}</h1>
+          ${c.descricao ? `<p class="muted cad-desc">${esc(c.descricao)}</p>` : ''}
+          <p class="muted cad-meta">${desc ? 'Filtros: ' + esc(desc) : 'Sem filtros (só questões escolhidas)'}${+c.ciclo > 1 ? ` · ciclo ${+c.ciclo}${desde && !isNaN(desde) ? ' desde ' + desde.toLocaleDateString('pt-BR') : ''}` : ''}</p></div>
+        <div class="cad-acoes">
+          <button type="button" class="btn btn-sm" data-act="cad-editar">Editar</button>
+          <button type="button" class="btn btn-sm" data-act="cad-reiniciar" ${CAD.ocupado ? 'disabled' : ''}>Reiniciar</button>
+          <button type="button" class="btn btn-sm" data-act="cad-duplicar" ${CAD.ocupado ? 'disabled' : ''}>Duplicar</button>
+          <button type="button" class="btn btn-sm btn-ghost" data-act="cad-excluir" ${CAD.ocupado ? 'disabled' : ''}>${ICON.trash} Excluir</button>
+        </div>
+      </div>
+      <div class="cad-pub">
+        <label class="rev-ck" for="cadPub"><input type="checkbox" id="cadPub" data-cad-pub ${c.publico ? 'checked' : ''} ${CAD.ocupado ? 'disabled' : ''}> Público: quem tiver o link (e uma conta) pode ver e duplicar</label>
+        ${c.publico ? `<div class="cad-link"><label class="sr-only" for="cadLink">Link para compartilhar</label><input id="cadLink" class="input" readonly value="${esc(cadLink(c.codigo))}">
+          <button type="button" class="btn btn-sm" data-act="cad-copiar">Copiar link</button></div>` : ''}
+      </div>
+      ${cadProgHTML(a)}
+    </section>
+    <div id="cadQs" aria-busy="${a.carregando}">
+      ${vis.map(q => `<div class="cad-q" data-cad-q="${esc(q.id)}">${qCard(qFind(q.id) || q)}${q.manual ? `<div class="cad-q-acoes"><button type="button" class="btn btn-sm btn-ghost" data-act="cad-remover" data-id="${esc(q.id)}">Remover do caderno</button></div>` : ''}</div>`).join('')}
+      ${a.erro ? `<section class="card"><p class="qwarn">${esc(a.erro)}</p><button type="button" class="btn btn-sm" data-act="cad-mais">Tentar de novo</button></section>`
+        : !vis.length ? (a.carregando ? '<section class="card"><p class="empty">Carregando questões…</p></section>'
+          : `<section class="card"><p class="empty">Nenhuma questão neste caderno ainda. ${cadTemFiltros(c.filtros) ? 'Nenhuma questão casa com os filtros.' : 'Use “Adicionar ao caderno” nas questões da aba Questões.'}</p></section>`) : ''}
+      ${a.cursor && !a.erro ? `<button type="button" class="btn" data-act="cad-mais" ${a.carregando ? 'disabled' : ''}>${a.carregando ? 'Carregando…' : 'Carregar mais'}</button>` : ''}
+    </div>`;
+}
+
+/* ---------- caderno público (#caderno=<código>) ---------- */
+async function cadCarregarPublico(codigo) {
+  CAD.pub = { codigo, dados: null, erro: '', carregando: true };
+  try {
+    const r = await cadRpc('caderno_publico', { p_codigo: codigo });
+    if (!CAD.pub || CAD.pub.codigo !== codigo) return;
+    CAD.pub.dados = r && typeof r === 'object' ? r : null;
+    if (!CAD.pub.dados) CAD.pub.erro = 'Resposta inesperada do servidor.';
+  } catch (e) {
+    if (e.ausente || !CAD.pub || CAD.pub.codigo !== codigo) return;
+    console.warn(e);
+    CAD.pub.erro = e && e.status === 400 ? 'Este caderno não existe mais ou deixou de ser público.' : 'Não consegui abrir o caderno compartilhado agora (verifique a internet).';
+  } finally { if (CAD.pub && CAD.pub.codigo === codigo) CAD.pub.carregando = false; }
+  cadRender();
+}
+function cadViewPublico() {
+  if (!CAD.pub || CAD.pub.codigo !== CAD.link) cadCarregarPublico(CAD.link);
+  const p = CAD.pub || { carregando: true }, d = p.dados;
+  return `<section class="card" id="cadPublico" data-cad="publico">
+      <p class="muted">Caderno compartilhado</p>
+      ${p.carregando ? '<p class="empty">Carregando…</p>' : p.erro ? `<p class="qwarn">${esc(p.erro)}</p>` : `
+        <h1 class="qtitle">${esc(d.nome)}</h1>
+        ${d.descricao ? `<p class="cad-desc">${esc(d.descricao)}</p>` : ''}
+        <p class="muted cad-meta">${cadTemFiltros(d.filtros) ? 'Filtros: ' + esc(cadDescFiltros(d.filtros)) + ' · ' : ''}${plural(+d.total || 0, 'questão', 'questões')} para você${d.meu ? ' · este caderno é seu' : ''}</p>
+        <p class="muted">Ao duplicar, você recebe uma cópia particular para resolver e editar. O progresso de quem criou não é compartilhado.</p>`}
+      <div class="cad-acoes">
+        ${d ? `<button type="button" class="btn btn-primary" data-act="cad-dup-publico" ${CAD.ocupado ? 'disabled' : ''}>Duplicar para mim</button>` : ''}
+        <button type="button" class="btn" data-act="cad-fechar-publico">${d ? 'Agora não' : 'Ver meus cadernos'}</button>
+      </div>
+    </section>`;
+}
+
+function viewCadernos() {
+  if (!SB.sess) return `<div class="view-anim"><section class="card"><h1 class="card-title">Cadernos</h1><p class="muted">Entre na sua conta para criar cadernos de questões.</p></section></div>`;
+  if (CAD.ausente) return `<div class="view-anim"><section class="card" data-cad="indisponivel"><h1 class="card-title">Cadernos</h1><p class="muted">Os cadernos personalizados ainda não estão disponíveis no servidor. Você pode continuar resolvendo questões normalmente na aba Questões.</p></section></div>`;
+  if (CAD.link) return `<div class="view-anim cad">${cadViewPublico()}</div>`;
+  if (CAD.aberto) return `<div class="view-anim cad">${cadViewAberto()}</div>`;
+  if (CAD.velho) { CAD.velho = false; CAD.lista = null; CAD.listaErro = ''; }
+  return `<div class="view-anim cad">${cadViewLista()}</div>`;
+}
+
+/* ---------- diálogos ---------- */
+function cadDialogo(c) {   // c = caderno existente (editar) ou null (novo)
+  const f = cadFiltrosQuestoes(), desc = cadDescFiltros(f);
+  const atual = c ? cadDescFiltros(c.filtros) : '';
+  v2Dialogo(`<form class="dialog qv2-dlg cad-dlg" role="dialog" aria-modal="true" aria-labelledby="cadDlgT" novalidate>
+    <h2 id="cadDlgT">${c ? 'Editar caderno' : 'Novo caderno'}</h2>
+    <label class="label" for="cadNome">Nome</label>
+    <input id="cadNome" class="input" maxlength="120" required value="${esc(c ? c.nome : '')}" placeholder="Ex.: Constitucional FGV" autofocus>
+    <label class="label" for="cadDesc">Descrição (opcional)</label>
+    <textarea id="cadDesc" class="input" maxlength="1000" rows="3">${esc(c ? c.descricao : '')}</textarea>
+    <fieldset class="cad-fs"><legend>Questões por filtro</legend>
+      ${c ? `<label class="rev-ck"><input type="radio" name="cadF" value="manter" checked> Manter ${atual ? 'os filtros: ' + esc(atual) : 'sem filtros'}</label>` : ''}
+      <label class="rev-ck"><input type="radio" name="cadF" value="atuais" ${!c && desc ? 'checked' : ''} ${desc ? '' : 'disabled'}> Usar os filtros atuais da aba Questões${desc ? ': ' + esc(desc) : ' (nenhum filtro escolhido lá)'}</label>
+      <label class="rev-ck"><input type="radio" name="cadF" value="nenhum" ${!c && !desc ? 'checked' : ''}> Sem filtros (só as questões que eu adicionar)</label>
+    </fieldset>
+    <p class="msg msg-err" id="cadDlgErr" role="alert" hidden></p>
+    <div class="actions"><button type="button" class="btn" data-v2dlg="fechar">Cancelar</button><button type="submit" class="btn btn-primary" id="cadDlgOk">${c ? 'Salvar' : 'Criar caderno'}</button></div>
+  </form>`, (dlg, fechar) => {
+    dlg.addEventListener('submit', async e => {
+      e.preventDefault();
+      const err = dlg.querySelector('#cadDlgErr'), ok = dlg.querySelector('#cadDlgOk');
+      const nome = dlg.querySelector('#cadNome').value.trim(), descricao = dlg.querySelector('#cadDesc').value.trim();
+      const modo = (dlg.querySelector('input[name=cadF]:checked') || {}).value || 'nenhum';
+      if (!nome) { err.textContent = 'Dê um nome ao caderno.'; err.hidden = false; dlg.querySelector('#cadNome').focus(); return; }
+      ok.disabled = true; err.hidden = true;
+      try {
+        const r = await cadRpc('salvar_caderno', { p_id: c ? c.id : null, p_nome: nome.slice(0, 120), p_descricao: descricao.slice(0, 1000),
+          p_filtros: modo === 'manter' ? null : modo === 'atuais' ? f : {}, p_publico: null });
+        fechar();
+        toast(c ? 'Caderno salvo.' : 'Caderno criado.', 'ok');
+        CAD.lista = null;
+        if (r && r.id) cadAbrir(r);
+      } catch (x) {
+        ok.disabled = false;
+        if (x.ausente) { fechar(); return; }
+        console.warn(x); err.textContent = cadMsgErro(x, 'Não foi possível salvar agora. Tente de novo.'); err.hidden = false;
+      }
+    });
+  });
+}
+async function cadAdicionarDialogo(qid) {
+  if (!cadDisponivel()) return;
+  if (CAD.lista === null) { await cadCarregarLista(); if (CAD.ausente) return; }
+  const l = CAD.lista || [];
+  const q = qFind(qid);
+  v2Dialogo(`<form class="dialog qv2-dlg cad-dlg" role="dialog" aria-modal="true" aria-labelledby="cadAddT" aria-describedby="cadAddD" novalidate>
+    <h2 id="cadAddT">Adicionar ao caderno</h2>
+    <p id="cadAddD" class="muted">${q ? esc([q.banca, q.ano, q.materia].filter(Boolean).join(' · ')) : ''}</p>
+    <fieldset class="cad-fs cad-escolha"><legend>Escolha o caderno</legend>
+      ${l.map((c, i) => `<label class="rev-ck"><input type="radio" name="cadAdd" value="${esc(c.id)}" ${i === 0 ? 'checked' : ''}> ${esc(c.nome)}</label>`).join('')}
+      <label class="rev-ck"><input type="radio" name="cadAdd" value="" ${l.length ? '' : 'checked'}> Novo caderno:</label>
+      <label class="sr-only" for="cadAddNome">Nome do novo caderno</label>
+      <input id="cadAddNome" class="input" maxlength="120" placeholder="Nome do novo caderno">
+    </fieldset>
+    ${CAD.listaErro ? `<p class="qwarn">${esc(CAD.listaErro)}</p>` : ''}
+    <p class="msg msg-err" id="cadAddErr" role="alert" hidden></p>
+    <div class="actions"><button type="button" class="btn" data-v2dlg="fechar">Cancelar</button><button type="submit" class="btn btn-primary" id="cadAddOk" autofocus>Adicionar</button></div>
+  </form>`, (dlg, fechar) => {
+    const nomeEl = dlg.querySelector('#cadAddNome');
+    nomeEl.addEventListener('input', () => { const n = dlg.querySelector('input[name=cadAdd][value=""]'); if (n) n.checked = true; });
+    dlg.addEventListener('submit', async e => {
+      e.preventDefault();
+      const err = dlg.querySelector('#cadAddErr'), ok = dlg.querySelector('#cadAddOk');
+      let id = (dlg.querySelector('input[name=cadAdd]:checked') || {}).value || '';
+      const nome = nomeEl.value.trim();
+      if (!id && !nome) { err.textContent = 'Escolha um caderno ou dê um nome ao novo.'; err.hidden = false; nomeEl.focus(); return; }
+      ok.disabled = true; err.hidden = true;
+      try {
+        let alvo = l.find(c => c.id === id);
+        if (!id) { alvo = await cadRpc('salvar_caderno', { p_id: null, p_nome: nome.slice(0, 120), p_descricao: '', p_filtros: {}, p_publico: null }); id = alvo.id; }
+        const r = await cadRpc('adicionar_ao_caderno', { p_caderno: id, p_questoes: [qid] });
+        fechar();
+        toast(r && +r.adicionadas ? `Questão adicionada ao caderno “${alvo ? alvo.nome : ''}”.` : 'Esta questão já estava nesse caderno.', 'ok');
+        CAD.lista = null;
+        if (CAD.aberto && CAD.aberto.meta.id === id) cadRecarregarAberto();
+      } catch (x) {
+        ok.disabled = false;
+        if (x.ausente) { fechar(); return; }
+        console.warn(x); err.textContent = cadMsgErro(x, 'Não foi possível adicionar agora. Tente de novo.'); err.hidden = false;
+      }
+    });
+  });
+}
+/* botão no rodapé do cartão da questão (qCard) */
+function cadBotao(q) {
+  return cadDisponivel() ? `<button type="button" class="btn btn-sm btn-ghost" data-act="cad-add" data-id="${esc(q.id)}">${ICON.cadernos} Adicionar ao caderno</button>` : '';
+}
+
+/* ---------- ações ---------- */
+function cadRecarregarAberto(meta) {
+  const a = CAD.aberto; if (!a) return;
+  cadAbrir(meta || a.meta);
+}
+async function cadAcao(fn) {
+  if (CAD.ocupado) return;
+  CAD.ocupado = true; cadRender();
+  try { await fn(); }
+  catch (e) { if (!e.ausente) { console.warn(e); toast(cadMsgErro(e, 'Não foi possível concluir agora. Tente de novo.'), 'err'); } }
+  finally { CAD.ocupado = false; cadRender(); }
+}
+async function cadClick(act, el) {
+  const a = CAD.aberto;
+  switch (act) {
+    case 'cad-novo': cadDialogo(null); break;
+    case 'cad-add': cadAdicionarDialogo(el.dataset.id); break;
+    case 'cad-recarregar': CAD.lista = null; CAD.listaErro = ''; cadRender(); break;
+    case 'cad-abrir': { const c = (CAD.lista || []).find(x => x.id === el.dataset.id); if (c) cadAbrir(c); break; }
+    case 'cad-voltar': cadFecharSessao(); CAD.aberto = null; CAD.lista = null; renderView(); window.scrollTo(0, 0); break;
+    case 'cad-mais': if (a) { a.erro = ''; cadCarregarQuestoes(a.itens.length > 0 && !!a.cursor); cadRender(); } break;
+    case 'cad-editar': if (a) cadDialogo(a.meta); break;
+    case 'cad-copiar': {
+      const inp = document.getElementById('cadLink'); if (!inp) break;
+      try { await navigator.clipboard.writeText(inp.value); toast('Link copiado.', 'ok'); }
+      catch (e) { inp.focus(); inp.select(); toast('Selecione e copie o link (Ctrl+C).', 'ok'); }
+      break;
+    }
+    case 'cad-reiniciar': {
+      if (!a) break;
+      const ok = await confirmDlg({ title: 'Reiniciar este caderno?', msg: 'O progresso do caderno volta a zero para você resolver tudo de novo. Suas respostas antigas continuam guardadas no histórico, no desempenho e na revisão.', ok: 'Reiniciar' });
+      if (!ok) break;
+      await cadAcao(async () => {
+        const r = await cadRpc('reiniciar_caderno', { p_id: a.meta.id });
+        toast('Caderno reiniciado. Bom estudo!', 'ok');
+        CAD.lista = null;
+        cadRecarregarAberto({ ...a.meta, ...(r || {}) });
+      });
+      break;
+    }
+    case 'cad-duplicar': {
+      if (!a) break;
+      await cadAcao(async () => {
+        const r = await cadRpc('duplicar_caderno', { p_id: a.meta.id, p_codigo: null });
+        toast('Cópia criada.', 'ok'); CAD.lista = null;
+        if (r && r.id) cadAbrir(r);
+      });
+      break;
+    }
+    case 'cad-excluir': {
+      if (!a) break;
+      const ok = await confirmDlg({ title: 'Excluir este caderno?', msg: `“${a.meta.nome}” será apagado. Suas respostas e o histórico das questões continuam guardados.`, ok: 'Excluir', danger: true });
+      if (!ok) break;
+      await cadAcao(async () => {
+        await cadRpc('excluir_caderno', { p_id: a.meta.id });
+        toast('Caderno excluído.', 'ok');
+        cadFecharSessao(); CAD.aberto = null; CAD.lista = null;
+      });
+      break;
+    }
+    case 'cad-remover': {
+      if (!a) break;
+      const id = el.dataset.id;
+      await cadAcao(async () => {
+        await cadRpc('remover_do_caderno', { p_caderno: a.meta.id, p_questao: id });
+        toast('Questão removida do caderno.', 'ok'); CAD.lista = null;
+        cadRecarregarAberto();
+      });
+      break;
+    }
+    case 'cad-dup-publico': {
+      const p = CAD.pub; if (!p || !p.dados) break;
+      await cadAcao(async () => {
+        const r = await cadRpc('duplicar_caderno', { p_id: null, p_codigo: p.codigo });
+        toast('Caderno duplicado para você.', 'ok');
+        CAD.link = null; CAD.pub = null; CAD.lista = null;
+        if (r && r.id) cadAbrir(r);
+      });
+      break;
+    }
+    case 'cad-fechar-publico': CAD.link = null; CAD.pub = null; renderView(); break;
+  }
+}
+async function cadPublico(el) {
+  const a = CAD.aberto; if (!a) return;
+  const quer = el.checked;
+  await cadAcao(async () => {
+    try {
+      const r = await cadRpc('salvar_caderno', { p_id: a.meta.id, p_nome: a.meta.nome, p_descricao: a.meta.descricao || '', p_filtros: null, p_publico: quer });
+      if (CAD.aberto === a && r) a.meta = { ...a.meta, ...r };
+      CAD.lista = null;
+      toast(quer ? 'Caderno público: copie o link para compartilhar.' : 'Caderno voltou a ser particular.', 'ok');
+    } catch (e) { el.checked = !quer; throw e; }
+  });
+  const n = document.getElementById(quer ? 'cadLink' : 'cadPub'); if (n) n.focus({ preventScroll: true });
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act^="cad-"]');
+  if (!el || el.disabled) return;
+  cadClick(el.dataset.act, el);
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el && el.matches && el.matches('[data-cad-pub]')) cadPublico(el);
+});
+/* link compartilhado: #caderno=<código> (lido também no início, antes do primeiro render) */
+function cadLerLink(h) {
+  const m = /^caderno=([A-Za-z0-9_-]{1,64})$/.exec(h || '');
+  if (!m) return false;
+  CAD.link = m[1]; CAD.pub = null;
+  try { history.replaceState(null, '', '#cadernos'); } catch (e) {}
+  return true;
+}
+window.addEventListener('hashchange', () => { if (cadLerLink(location.hash.slice(1))) { cadFecharSessao(); CAD.aberto = null; go('cadernos'); } });
+/* ==== fim cadernos Sprint 5 ==== */
 
 /* =========================================================
    Eventos (delegação)
@@ -4865,7 +5343,8 @@ S = load();
 {
   const h = /access_token=|error_description=/.test(location.hash) ? '' : location.hash.slice(1);
   ui.tab = TABS.some(t => t.id === h) ? h : 'dashboard';
-  if (!S.editais.length && ui.tab !== 'editais' && ui.tab !== 'questoes' && ui.tab !== 'revisao' && ui.tab !== 'desempenho' /* Sprint 4 */) ui.tab = 'dashboard';
+  if (cadLerLink(h)) ui.tab = 'cadernos';   /* cadernos Sprint 5: link compartilhado #caderno=<código> */
+  if (!S.editais.length && ui.tab !== 'editais' && ui.tab !== 'questoes' && ui.tab !== 'revisao' && ui.tab !== 'desempenho' && ui.tab !== 'cadernos' /* Sprint 4 e 5 */) ui.tab = 'dashboard';
 }
 render();
 (async () => {
@@ -4882,7 +5361,8 @@ window.__estudos = {
   setToday(d) { TODAY_OVERRIDE = d; checkDay(); }, today, amap, statsFor, pdfToText,
   v2: V2,   /* resolução v2 */
   syncPull, syncAguardar,   /* correções Sprint 3: ganchos de teste */
-  des: DES   /* desempenho Sprint 4 */
+  des: DES,   /* desempenho Sprint 4 */
+  cad: CAD   /* cadernos Sprint 5 */
 };
 }
 </script>
