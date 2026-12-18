@@ -2958,7 +2958,8 @@ async function syncPush() {
   try {
     const uid = SB.sess.user.id, cur = snapshotOf(S), old = SYNC.pushed;
     const upA = [], upC = [], delA = [], delC = [];
-    for (const [k, v] of cur) if (k !== 'estado' && old.get(k) !== v && !(k[0] === 'a' && SB.respondendo.has(k.slice(2)))) (k[0] === 'a' ? upA : upC).push(k.slice(2));
+    const fora = new Set(SB.respondendo);   // respostas em correção no servidor quando esta sincronização começou
+    for (const [k, v] of cur) if (k !== 'estado' && old.get(k) !== v && !(k[0] === 'a' && fora.has(k.slice(2)))) (k[0] === 'a' ? upA : upC).push(k.slice(2));
     for (const k of old.keys()) if (k !== 'estado' && !cur.has(k)) (k[0] === 'a' ? delA : delC).push(k.slice(2));
     const ups = { prefer: 'resolution=merge-duplicates,return=minimal', method: 'POST' };
     const byId = new Map(S.qb.custom.map(q => [q.id, q]));
@@ -2975,7 +2976,7 @@ async function syncPush() {
     for (let i = 0; i < delA.length; i += 80) await sbRest('respostas?user_id=eq.' + uid + '&questao_id=' + inList(delA.slice(i, i + 80)), { method: 'DELETE' });
     for (let i = 0; i < delC.length; i += 80) await sbRest('questoes?dono=eq.' + uid + '&id=' + inList(delC.slice(i, i + 80)), { method: 'DELETE' });
     await sbRest('estado_usuario?on_conflict=user_id', { ...ups, body: { user_id: uid, dados: JSON.parse(cur.get('estado')), atualizado_em: S.updatedAt || 0 } });
-    for (const id of SB.respondendo) { const k = 'a:' + id; if (old.has(k)) cur.set(k, old.get(k)); else cur.delete(k); }  // continuam pendentes
+    for (const id of fora) { const k = 'a:' + id; if (old.has(k)) cur.set(k, old.get(k)); else cur.delete(k); }  // ficam como o servidor confirmou (old é o mesmo mapa que qRegistrar atualiza)
     SYNC.pushed = cur;
     setSync('ok');
   } catch (e) {

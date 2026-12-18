@@ -57,7 +57,7 @@ function fakeSupabase(opts = {}) {
       for (const r of [].concat(body)) db.respostas.set(r.questao_id, r); return json(route, 201);
     }
     if (p === '/rest/v1/estado_usuario' && m === 'GET') return json(route, 200, db.estado ? [db.estado] : []);
-    if (p === '/rest/v1/estado_usuario' && m === 'POST') { db.estado = body; return json(route, 201); }
+    if (p === '/rest/v1/estado_usuario' && m === 'POST') { if (opts.atrasoEstado) await new Promise(r => setTimeout(r, opts.atrasoEstado)); db.estado = body; return json(route, 201); }
     if (p.startsWith('/rest/v1/rpc/') && opts.semMigracao) return json(route, 404, { code: 'PGRST202', message: 'Could not find the function' });
     if (p === '/rest/v1/rpc/responder') {
       if (opts.atrasoResponder) await new Promise(r => setTimeout(r, opts.atrasoResponder));
@@ -140,8 +140,9 @@ test('resposta lenta do servidor não conta em dobro', async () => {
   await ctx.close();
 });
 
-test('refazer e responder de novo com o servidor lento: nada se perde', async () => {
-  const { page, ctx, fake, problemas } = await abrir({ atrasoResponder: 2500 });
+for (const [nome, opts] of [['servidor lento', { atrasoResponder: 2500 }], ['correção termina no meio da sincronização', { atrasoResponder: 2000, atrasoEstado: 2000 }]])
+test(`refazer e responder de novo (${nome}): nada se perde`, async () => {
+  const { page, ctx, fake, problemas } = await abrir(opts);
   await irPara(page, 'questoes');
   for (let i = 0; i < 2; i++) {
     await page.click('[data-act="q-pick"][data-id="fgv-t-1"][data-l="B"]');
