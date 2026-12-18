@@ -2592,8 +2592,10 @@ async function qbsResponder(q, a) {
     qbsAtualizarFacetas();
     qbsRecarregarQuestao(q);   /* correções Sprint 3: traz o comentário (obs) liberado pela resposta */
   } catch (e) {
+    if (planoErroLimite(e)) planoAvisarLimite(); else {   /* planos Sprint 3: limite diário do plano */
     console.warn(e);
     toast(e && e.status ? 'Não foi possível corrigir esta questão agora. Tente de novo.' : 'Sem conexão: a correção é feita no servidor. Tente de novo quando a internet voltar.', 'err');
+    }
   } finally { SB.respondendo.delete(id); }
   const y = window.scrollY; renderView(); window.scrollTo(0, y);
   if (feito) { const res = document.querySelector('#q-' + CSS.escape(id) + ' .qres'); if (res) res.setAttribute('tabindex', '-1'); }
@@ -3087,7 +3089,15 @@ async function qRegistrar(id, tentativa, anterior) {
     saveLocal();
     if (novo.ok !== cur.ok) { const y = window.scrollY; renderView(); window.scrollTo(0, y); }
   } catch (e) {
-    if (rpcFaltando(e)) SB.rpcAusente.add('responder'); else console.warn(e);
+    if (planoErroLimite(e)) {   /* planos Sprint 3: o servidor recusou (limite do plano); a resposta não conta */
+      if (S.qb.ans[id] === tentativa) {
+        if (anterior) S.qb.ans[id] = anterior; else delete S.qb.ans[id];
+        ui.qsel[id] = a;   // volta a alternativa marcada, sem resposta
+        saveLocal();
+        const y = window.scrollY; renderView(); window.scrollTo(0, y);
+      }
+      planoAvisarLimite();
+    } else if (rpcFaltando(e)) SB.rpcAusente.add('responder'); else console.warn(e);
   } finally {
     SB.respondendo.delete(id);
     schedulePush();           // se o servidor não registrou, a sincronização envia
@@ -3671,6 +3681,7 @@ async function startSession() {
   try { localStorage.setItem(DONO_KEY, uid); } catch (e) {}
   render();
   contaVerificarTermos();   // conta/LGPD (Sprint 2): não bloqueia o carregamento
+  planoLimpar(); planoCarregar();   /* planos Sprint 3: não bloqueia; sem a 0009, degrada */
   setSync('connecting');
   await loadBank();
   await syncPull(true);
@@ -3919,7 +3930,7 @@ function contaModalTermos(atualizacao) {
 async function contaAbrir() {
   if (!SB.sess) return;
   contaDialogo(`<div class="dialog conta-dlg" role="dialog" aria-modal="true" aria-labelledby="contaT"><h2 id="contaT">Minha conta</h2><p class="muted" role="status">Carregando…</p></div>`);
-  const p = await contaCarregarPerfil();
+  const [p] = await Promise.all([contaCarregarPerfil(), planoCarregar() /* planos Sprint 3 */]);
   if (p) CONTA.perfil = p;
   if (!$('#dialog-root [aria-labelledby="contaT"]')) return;   // fechado enquanto carregava
   contaRenderPainel();
@@ -3935,6 +3946,7 @@ function contaRenderPainel() {
       <dt>E-mail</dt><dd id="contaEmail">${esc(SB.sess.user.email || '')}</dd>
       <dt>Papel</dt><dd id="contaPapel">${esc(PAPEL_ROTULO[p.papel] || p.papel || '—')}</dd>
       <dt>Termos aceitos</dt><dd id="contaTermos">${termos}</dd>
+      <dt>Plano</dt><dd id="contaPlano">${esc(planoRotulo()) /* planos Sprint 3 */}</dd>
     </dl>
     ${contaLinksLegais('conta-links')}
     <h3>Seus dados</h3>
@@ -4033,6 +4045,48 @@ document.addEventListener('click', async e => {
   }
 });
 /* ==== fim conta/LGPD ==== */
+
+/* ==== planos (Sprint 3) ==== */
+/* Plano e cotas vêm do servidor (migração 0009: rpc/plano_atual). Enquanto o
+   dono não liga a cobrança (configuracoes.cobranca_ativa = false), é beta
+   gratuito: tudo liberado. Banco sem a 0009 → PLANO.ausente, nada muda no app.
+   O limite é aplicado SÓ no servidor (responder levanta 'limite_plano: ...');
+   aqui só mostramos o plano e um aviso amigável. Sem página de preços ainda. */
+const PLANO = { atual: null, ausente: false, carregando: null };
+async function planoCarregar() {
+  if (!SB.sess || PLANO.ausente) return PLANO.atual;
+  if (PLANO.carregando) return PLANO.carregando;
+  PLANO.carregando = (async () => {
+    try { const r = await sbRest('rpc/plano_atual', { method: 'POST', body: {} }); PLANO.atual = r && typeof r === 'object' ? r : null; }
+    catch (e) { if (rpcFaltando(e)) PLANO.ausente = true; else console.warn(e); }
+    finally { PLANO.carregando = null; }
+    return PLANO.atual;
+  })();
+  return PLANO.carregando;
+}
+function planoLimpar() { PLANO.atual = null; PLANO.ausente = false; }
+const planoErroLimite = e => !!e && /limite_plano:/.test(e.message || '');
+function planoRotulo() {
+  const p = PLANO.atual;
+  if (!p) return PLANO.ausente ? 'Beta gratuito — todos os recursos liberados' : 'Indisponível no momento';
+  if (p.beta) return 'Beta gratuito — todos os recursos liberados';
+  const nome = p.nome || p.plano || 'Grátis';
+  const fim = p.fim ? ' — válido até ' + new Date(p.fim).toLocaleDateString('pt-BR') : '';
+  const lim = p.limites && Number.isFinite(p.limites.questoes_por_dia) && !p.ilimitado ? ` (${plural(p.limites.questoes_por_dia, 'questão', 'questões')} por dia)` : '';
+  return nome + (p.status === 'em_teste' ? ' (teste)' : '') + lim + fim;
+}
+/* aviso quando o servidor recusa por limite do plano (sem link de pagamento) */
+function planoAvisarLimite() {
+  const lim = PLANO.atual && PLANO.atual.limites && PLANO.atual.limites.questoes_por_dia;
+  v2Dialogo(`<div class="dialog qv2-dlg" role="dialog" aria-modal="true" aria-labelledby="plLimT" data-plano="limite">
+    <h2 id="plLimT">Limite diário atingido</h2>
+    <p>Você já respondeu ${Number.isFinite(lim) ? plural(lim, 'questão nova', 'questões novas') : 'todas as questões novas'} permitidas hoje no seu plano. Esta resposta não foi contada.</p>
+    <p>Amanhã o limite recomeça. Até lá, você pode refazer as questões que já respondeu hoje.</p>
+    <div class="actions"><button type="button" class="btn btn-primary" data-v2dlg="fechar" autofocus>Entendi</button></div>
+  </div>`);
+  planoCarregar();   // atualiza o uso de hoje
+}
+/* ==== fim planos (Sprint 3) ==== */
 
 /* =========================================================
    Eventos (delegação)
