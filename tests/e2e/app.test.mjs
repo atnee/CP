@@ -28,7 +28,9 @@ test('responder usa a correção do servidor (responder)', async () => {
   assert.match(await page.locator('#q-fgv-t-1 .qres').innerText(), /Você acertou/);
   await page.waitForFunction(() => window.__estudos.state.qb.ans['fgv-t-1']?.c === 1);
   const rpc = fake.db.chamadas.filter(c => c.p === '/rest/v1/rpc/responder');
-  assert.equal(rpc.length, 1); assert.deepEqual(rpc[0].body, { p_questao_id: 'fgv-t-1', p_resposta: 'B' });
+  assert.equal(rpc.length, 1);
+  const { p_tempo_ms, ...corpo } = rpc[0].body;   // resolução v2: tempo gasto vai junto (parâmetro opcional desde a 0002)
+  assert.deepEqual(corpo, { p_questao_id: 'fgv-t-1', p_resposta: 'B' }); assert.ok(Number.isInteger(p_tempo_ms) && p_tempo_ms >= 0);
   await page.waitForTimeout(1800);   // deixa a sincronização rodar
   assert.equal(fake.db.chamadas.filter(c => c.p === '/rest/v1/respostas' && c.m === 'POST').length, 0, 'não grava respostas direto');
   assert.deepEqual(problemas, []);

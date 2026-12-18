@@ -16,6 +16,7 @@ Arquivos em `supabase/migrations/` são aplicados **em ordem**, depois do `01_es
 - `20261218000002_seguranca.sql`: papéis de acesso, correção das respostas no servidor (histórico de tentativas), proteção dos IDs das questões oficiais, limites de tamanho e colunas de origem/licença. Rode depois que o site novo estiver publicado. Em banco que já tem contas, a primeira conta vira admin. Em instalação nova, depois de criar sua conta rode `update public.perfis set papel = 'admin' where user_id = (select id from auth.users where email = 'SEU_EMAIL');`
 - `20261218000003_favoritos.sql`: tabela de questões favoritas (cada conta só vê as suas).
 - `20261218000004_busca.sql`: busca no servidor (texto em português sem acento, filtros e paginação) pelas RPCs `buscar_questoes`, `contar_questoes` e `opcoes_filtros`. O gabarito de uma questão oficial só chega ao navegador depois que a pessoa a responde, e o select direto em `questoes` passa a mostrar só as questões da própria conta (administradores veem todas). Rode depois que o site novo estiver publicado. Se rodar o `01_estrutura.sql` de novo, rode as migrações de novo em seguida.
+- `20261218000005_estudo.sql`: resolução v2 — anotação pessoal por questão (`anotacoes`), "Reportar erro" (`denuncias` + RPC `denunciar()`, com limite de 20 por dia e 1 em aberto por questão; moderadores, editores e admins leem e resolvem). O tempo por questão usa o parâmetro opcional `p_tempo_ms` que `responder()` já tem desde a 0002. O site funciona antes desta migração: os recursos novos ficam ocultos com um aviso.
 
 ## Testes
 
