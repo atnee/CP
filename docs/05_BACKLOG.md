@@ -47,9 +47,9 @@ Legenda — Prioridade: P0 crítico · P1 alta · P2 média · P3 futura. Impact
 | B-090 | Admin: questões | CRUD, revisão, publicação, importação CSV/JSON com staging | P0 | A | G | B-020, B-010 | Questão só publica após revisão | todo |
 | B-091 | Admin: usuários e assinaturas | Busca, detalhes, ações de suporte | P0 | A | M | B-063 | Ações registradas em auditoria | doing (usuários e papéis no admin.html; assinaturas aguardam pagamento) |
 | B-092 | Logs de auditoria | Trigger em tabelas administrativas | P1 | M | P | B-010 | Toda alteração admin rastreável | doing (logs_auditoria em todas as ações do admin; falta trigger genérico) |
-| B-100 | Landing page | Proposta de valor, planos, FAQ, SEO | P0 | A | M | B-060 | Lighthouse ≥ 90 em todas as categorias | todo |
+| B-100 | Landing page | Proposta de valor, planos, FAQ, SEO | P0 | A | M | B-060 | Lighthouse ≥ 90 em todas as categorias | doing (Sprint 5: inicio.html, robots.txt, sitemap.xml e onboarding de primeiros passos; falta medir Lighthouse no site publicado e preços reais) |
 | B-101 | Termos, privacidade, cookies | Textos revisados por advogado | P0 | A | P | Jurídico | Aceite versionado no cadastro | doing (rascunhos e aceite versionado; falta revisão jurídica) |
-| B-102 | Exclusão e exportação de conta | RPC + Edge Function | P0 | A | P | B-010 | Exclusão remove dados pessoais e cancela assinatura | done (Sprint 2; RPC, sem Edge Function) |
+| B-102 | Exclusão e exportação de conta | RPC + Edge Function | P0 | A | P | B-010 | Exclusão remove dados pessoais e cancela assinatura | done (Sprint 2; RPC, sem Edge Function; Sprint 5: exportação inclui cadernos e simulados, migração 0015) |
 | B-110 | Monitoramento de erros | Sentry front + Edge Functions | P1 | M | PP | — | Erro de teste aparece no painel | todo |
 | B-111 | Backups testados | Plano Pro + dump externo + restauração mensal | P0 | A | P | — | Restauração documentada e cronometrada | todo |
 | B-112 | E-mail transacional | SMTP próprio (domínio) | P1 | M | PP | Domínio | E-mails não caem em spam (SPF/DKIM/DMARC) | todo |
@@ -58,8 +58,8 @@ Legenda — Prioridade: P0 crítico · P1 alta · P2 média · P3 futura. Impact
 
 | ID | Funcionalidade | Prior. | Impacto | Compl. | Depende de |
 |---|---|---|---|---|---|
-| B-120 | Cadernos personalizados (filtros, manuais, auto-inclusão, duplicar, público/privado, reinício sem perder histórico) | P1 | A | G | B-030 |
-| B-130 | Simulados (regras por banca, penalização, pesos, cronômetro, retomada, relatório, ranking opcional) | P1 | A | GG | B-031 |
+| B-120 | Cadernos personalizados (filtros, manuais, auto-inclusão, duplicar, público/privado, reinício sem perder histórico) — **done (Sprint 5, migração 0013)** | P1 | A | G | B-030 |
+| B-130 | Simulados (regras por banca, penalização, pesos, cronômetro, retomada, relatório, ranking opcional) — **doing (Sprint 5, migração 0014: v1 sem ranking)** | P1 | A | GG | B-031 |
 | B-140 | Estatísticas da comunidade e distribuição de respostas | P2 | M | M | B-031 |
 | B-150 | Plano de estudos gerado e replanejamento | P1 | A | G | B-180, B-080 |
 | B-160 | Comentários (professor/comunidade), votos, moderação, bloqueio | P2 | M | G | B-010 |

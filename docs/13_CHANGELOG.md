@@ -2,6 +2,15 @@
 
 Formato: data · fase · o que mudou · arquivos · migrações · testes.
 
+## 21/12/2026 — Sprint 5 (cadernos, simulados v1, landing e onboarding)
+
+- **O que foi implementado:** cadernos personalizados (filtros salvos com auto-inclusão, questões escolhidas à mão, duplicar, público por link `#caderno=<código>`, reiniciar ciclo sem perder histórico, progresso por matéria); simulados v1 (regras de banca com penalidade Cebraspe, sorteio proporcional por matéria/pesos, cronômetro com prazo no servidor, autosave, retomada, resultado bruto/líquido por matéria, cota `simulados_por_mes`); landing `inicio.html` com `robots.txt`/`sitemap.xml` e cartão "Primeiros passos" para conta nova; `exportar_meus_dados` passa a incluir cadernos e simulados.
+- **Arquivos:** `index.html`, `inicio.html`, `robots.txt`, `sitemap.xml`; migrações 0013–0015; testes `11`–`13` do banco; E2E `cadernos`, `simulados`, `landing`, `onboarding`; README; docs.
+- **Migrações (depois do site publicado, em ordem):** `20261218000013_cadernos.sql`, `20261218000014_simulados.sql`, `20261218000015_exportar_cadernos_simulados.sql`. Juntas em `/mnt/project-files/sprint5/sprint5_migracoes_0013_a_0015.sql`.
+- **Revisão do PR:** sair/finalizar o simulado esperam as respostas pendentes serem gravadas (senão ficam bloqueados com aviso); finalizar não troca a última resposta por uma mais velha; a aba Questões atualiza respostas e totais depois de finalizar; se finalizar falhar, o relógio volta a correr; a finalização automática tenta gravar o que falta e nunca atinge outra prova; a questão reaberta pelo ciclo do caderno só fica "para responder" dentro do caderno.
+- **Testes:** banco 14/14 arquivos ok; E2E 100/100.
+- **Limitações:** simulados sem ranking entre alunos; caderno público exige conta para abrir; landing sem preços (planos ainda sem valor); não testado no Supabase real.
+
 ## 18/12/2026 — Sprint 4 (planos no admin, revisão espaçada, desempenho)
 
 - **O que foi implementado:** aba "Planos e cobrança" no `admin.html` (preços, limites, recursos, chave `cobranca_ativa` com confirmação digitada, cortesias); caderno de erros e revisão espaçada FSRS-5 (`revisoes` gravada por gatilho em `tentativas`, "Revisar hoje", motivo do erro, resumo por matéria); painel de desempenho (`meu_desempenho`: 1ª tentativa × repetições com Wilson 95%, por matéria/banca/área, evolução diária, calendário de estudo, sequência, comparação de períodos).

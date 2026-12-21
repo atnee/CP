@@ -193,6 +193,23 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
 .welcome svg{margin:0 auto 18px;width:180px;height:auto}
 .welcome h1{font-size:28px;font-weight:800;letter-spacing:-.02em;margin-bottom:10px}
 .welcome p{color:var(--muted);margin-bottom:24px;font-size:16px}
+/* onboarding (Sprint 5) */
+.onb{max-width:640px;margin:0 auto 24px;padding:24px 26px}
+.onb-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.onb-head h2{margin:0;font-size:20px;font-weight:800}
+.onb-intro{color:var(--muted);margin:6px 0 16px}
+.onb-steps{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.onb-steps > li{border:1px solid var(--border);border-radius:16px;padding:14px 16px;background:var(--glass)}
+.onb-steps fieldset{border:0;margin:0;padding:0;min-width:0}
+.onb-steps legend,.onb-step-t{font-weight:700;padding:0;margin-bottom:8px;display:block}
+.onb-areas{display:flex;flex-wrap:wrap;gap:8px}
+.onb-areas label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid var(--border-2);border-radius:999px;cursor:pointer;background:var(--input-bg)}
+.onb-areas label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.onb-areas input{accent-color:var(--accent);width:18px;height:18px;margin:0}
+.onb-areas input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.onb-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.onb-meta .input{width:110px}
+.onb-foot{display:flex;justify-content:flex-end;margin-top:8px}
 
 /* ---------- dashboard ---------- */
 .dash{display:grid;gap:16px;grid-template-columns:repeat(12,minmax(0,1fr))}
@@ -567,6 +584,8 @@ details.fmt pre{background:var(--input-bg);border:1px solid var(--border);border
 .auth-check{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;margin:4px 0}.auth-check input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--accent)}
 .auth-check a{color:var(--accent-text);text-underline-offset:3px}
 .auth-legal{font-size:12.5px;color:var(--faint);text-align:center;margin:0}
+/* landing page (Sprint 5) */
+.auth-conhecer a{display:inline-block;padding:6px 0}
 .conta-dlg{width:min(100%,540px);max-height:calc(100vh - 40px);overflow:auto}
 .conta-dlg h3{font-size:15px;font-weight:700;margin:18px 0 4px}
 .conta-dlg .input{width:100%;margin-top:6px}
@@ -700,9 +719,94 @@ body.q-foco #view:has(.qb){max-width:900px;margin:0 auto;padding-top:calc(16px +
 .des-nota{font-size:12.5px;color:var(--faint);margin-top:10px}
 .des-alerta{border-color:var(--warn)}
 @media (max-width:600px){.des-chart .ax{font-size:22px}}
+/* ==== cadernos Sprint 5 ==== */
+.cad-item{padding:16px 18px;margin-bottom:12px}
+.cad-item-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.cad-nome{font-size:17px;margin:0}
+.cad-desc{margin:6px 0 0;white-space:pre-line}
+.cad-meta{margin:6px 0 10px;font-size:13px}
+.cad-item-f{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:13.5px}
+.cad-topo{margin-top:8px}
+.cad-acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cad-pub{display:grid;gap:8px;margin:12px 0;font-size:14px}
+.cad-link{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cad-link .input{flex:1;min-width:220px;font-size:13px}
+.cad-prog{margin-top:12px}
+.cad-prog-txt{margin:8px 0;font-size:14px}
+.cad-q-acoes{display:flex;justify-content:flex-end;margin:-6px 0 14px}
+.cad-fs{border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin:14px 0 0;display:grid;gap:8px}
+.cad-fs legend{font-size:13px;color:var(--muted);padding:0 4px}
+.cad-fs .rev-ck,.cad-pub .rev-ck{display:flex;align-items:center;gap:8px;font-size:14px}
+.cad-escolha{max-height:50vh;overflow:auto}
+/* ==== fim cadernos Sprint 5 ==== */
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
+/* ==== simulados Sprint 5 ==== */
+.sim .card+.card,.sim section+section{margin-top:16px}
+.sim-aviso{margin-top:12px}
+.sim-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;align-items:start}
+.sim-form>label,.sim-escolha>label,.sim-pesos-g>label{display:grid;gap:4px;font-size:13.5px;font-weight:600}
+.sim-full{grid-column:1/-1}
+.sim-form label.rev-ck,.sim-origem label.rev-ck{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px}
+.sim-form label.rev-ck input,.sim-q-acoes label.rev-ck input{width:18px;height:18px;flex:none}
+.sim-origem{border:1px solid var(--border);border-radius:14px;padding:10px 14px;display:grid;gap:6px}
+.sim-origem legend{font-weight:700;font-size:13.5px;padding:0 6px}
+.sim-resumo{margin:0 0 4px 26px;font-size:13px}
+.sim-escolha{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-left:26px}
+.sim-dica{font-size:12.5px;font-weight:400}
+.sim-ck{align-self:end;min-height:44px}
+.sim-pesos summary{cursor:pointer;font-weight:700;font-size:13.5px}
+.sim-pesos-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:8px}
+.sim-tab-wrap{overflow-x:auto}
+.sim-hist td{vertical-align:middle}
+.sim-topo{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-start}
+.sim-topo .card-title{margin-bottom:4px}
+.sim-topo-r{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sim-relogio-box{display:grid;justify-items:end;font-size:12.5px;margin-right:6px}
+.sim-relogio{font-variant-numeric:tabular-nums;font-size:26px;font-weight:800;letter-spacing:.02em}
+.sim-relogio.sim-pouco{color:var(--danger)}
+.sim-st{font-size:12.5px;color:var(--muted);min-height:18px;margin:4px 0 0}
+.sim-st-err{color:var(--danger)}
+.sim-grade{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;margin-top:16px;align-items:start}
+@media(max-width:900px){.sim-grade{grid-template-columns:1fr}}
+.sim-q{padding:0;overflow:hidden}
+.sim-q:focus{outline:none}
+.sim-q:focus-visible{box-shadow:0 0 0 3px var(--focus)}
+.sim-q-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--border)}
+.sim-q-h h2,.sim-q-h h3{font-size:16px;margin:0 6px 0 0}
+.sim-ops{border:0;margin:0;padding:16px 18px 0;display:grid;gap:8px}
+.sim-ops.sim-ce{display:flex;flex-wrap:wrap}
+.sim-ops.sim-ce .sim-op{width:auto;min-width:120px;justify-content:center}
+.sim-op input{position:absolute;opacity:0;width:1px;height:1px}
+.sim-op:focus-within{outline:3px solid var(--focus);outline-offset:1px}
+.sim-op.sim-sel{border-color:var(--accent-hi);background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent-hi) inset}
+.sim-op.sim-sel .lt{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.sim-q-acoes{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 18px 0}
+.sim-nav{margin-left:auto;display:flex;gap:8px}
+.sim-q .sim-dica{padding:8px 18px 14px;margin:0}
+.sim-folha-g{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px}
+.sim-cel{position:relative;display:grid;place-items:center;width:100%;min-height:42px;border-radius:10px;border:1px solid var(--border);background:var(--glass);color:var(--text);font-weight:700;font-size:13px;cursor:pointer;padding:2px}
+.sim-cel.resp{background:var(--accent-soft);border-color:var(--accent-hi)}
+.sim-cel.marc::after{content:"";position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:var(--warn)}
+.sim-cel[aria-current=true]{box-shadow:0 0 0 3px var(--focus)}
+.sim-cel-r{font-size:10.5px;color:var(--muted);line-height:1}
+.sim-legenda{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px;font-size:12.5px;color:var(--muted)}
+.sim-legenda li{display:flex;gap:8px;align-items:center}
+.sim-legenda .sim-cel{width:22px;min-height:22px;cursor:default}
+.sim-regra{margin-top:14px;font-weight:400}
+.sim-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.sim-qs-t{margin:20px 0 10px}
+.sim-rq{margin-top:12px}
+.sim-rq .sim-q-h{padding:0 0 10px;margin-bottom:10px}
+.sim-rq-certa{border-color:rgba(74,222,128,.55)}
+.sim-rq-errada{border-color:rgba(239,68,68,.55)}
+.sim-alts{margin:10px 0 0;padding-left:0;list-style:none;display:grid;gap:4px}
+.sim-alts li{padding:6px 10px;border-radius:10px}
+.sim-alts .sim-gab{background:rgba(74,222,128,.16)}
+.sim-alts .sim-errada{background:rgba(239,68,68,.14)}
+.sim-rq-resp{margin-top:10px}
+/* ==== fim simulados Sprint 5 ==== */
 </style>
 </head>
 <body>
@@ -804,7 +908,9 @@ const TABS = [
   { id: 'tracker', label: 'Tracker' },
   { id: 'questoes', label: 'Questões' },
   { id: 'revisao', label: 'Revisão' },   /* revisão Sprint 4: só aparece com login e a migração 0011 (revDisponivel) */
+  { id: 'cadernos', label: 'Cadernos' },   /* cadernos Sprint 5: só com login e a migração 0013 (cadDisponivel) */
   { id: 'desempenho', label: 'Desempenho' },   /* desempenho Sprint 4 */
+  { id: 'simulados', label: 'Simulados' },   /* simulados Sprint 5: só com login e a migração 0014 (simDisponivel) */
   { id: 'editais', label: 'Editais' }
 ];
 
@@ -896,6 +1002,9 @@ function normalize(d) {
   const s = blank();
   const p = obj(d.profile);
   s.profile = { name: String(p.name || ''), role: String(p.role || ''), photo: typeof p.photo === 'string' && p.photo.startsWith('data:image/') ? p.photo : '' };
+  /* onboarding (Sprint 5): meta diária e área de interesse no perfil (sincronizam com estado_usuario); só entram quando definidas */
+  { const mq = Math.round(+p.metaQuestoesDia || 0); if (mq >= 1 && mq <= 500) s.profile.metaQuestoesDia = mq; }
+  if (typeof p.areaInteresse === 'string' && p.areaInteresse.trim()) s.profile.areaInteresse = p.areaInteresse.trim().slice(0, 120);
   s.theme = d.theme === 'light' ? 'light' : 'dark';
   s.editais = d.editais.map(normEdital);
   s.activeId = s.editais.some(e => e.id === d.activeId) ? d.activeId : (s.editais[0] ? s.editais[0].id : null);
@@ -1578,8 +1687,8 @@ function renderSide() {
   $('#side').innerHTML = `
     <div class="brand"><span class="brand-mark">${ICON.jardim}</span><span>Estudos</span></div>
     <nav class="nav-list" aria-label="Seções">
-      ${TABS.filter(t => t.id !== 'revisao' || revDisponivel() /* revisão Sprint 4 */).map(t => {
-        const dis = !has && t.id !== 'editais' && t.id !== 'questoes' && t.id !== 'revisao' && t.id !== 'desempenho';   /* revisão/desempenho Sprint 4: não dependem de edital */
+      ${TABS.filter(t => (t.id !== 'revisao' || revDisponivel() /* revisão Sprint 4 */) && (t.id !== 'cadernos' || cadDisponivel() /* cadernos Sprint 5 */) && (t.id !== 'simulados' || simDisponivel() /* simulados Sprint 5 */)).map(t => {
+        const dis = !has && t.id !== 'editais' && t.id !== 'questoes' && t.id !== 'revisao' && t.id !== 'desempenho' && t.id !== 'cadernos' && t.id !== 'simulados';   /* revisão/desempenho Sprint 4, cadernos/simulados Sprint 5: não dependem de edital */
         return `<button class="nav-btn" data-act="tab" data-tab="${t.id}" ${ui.tab === t.id ? 'aria-current="page"' : ''} ${dis ? 'disabled title="Importe um edital primeiro"' : `title="${t.label}"`} aria-label="${t.label}">${ICON[t.id]}<span class="nav-label">${t.label}</span></button>`;
       }).join('')}
     </nav>
@@ -2174,7 +2283,7 @@ function renderDrawer() {
 function renderView() {
   const ed = active();
   const v = $('#view');
-  if (!ed && ui.tab !== 'editais' && ui.tab !== 'questoes' && ui.tab !== 'revisao' && ui.tab !== 'desempenho' /* revisão/desempenho Sprint 4 */) { v.innerHTML = viewWelcome(); return; }
+  if (!ed && ui.tab !== 'editais' && ui.tab !== 'questoes' && ui.tab !== 'revisao' && ui.tab !== 'desempenho' && ui.tab !== 'cadernos' && ui.tab !== 'simulados' /* revisão/desempenho Sprint 4, cadernos/simulados Sprint 5 */) { v.innerHTML = viewWelcome() + onbCartao() /* onboarding (Sprint 5) */; return; }
   switch (ui.tab) {
     case 'disciplinas': v.innerHTML = viewDisciplinas(ed); break;
     case 'registrar': v.innerHTML = viewRegistrar(ed); break;
@@ -2184,6 +2293,8 @@ function renderView() {
     case 'questoes': v.innerHTML = viewQuestoes(); break;
     case 'revisao': v.innerHTML = viewRevisao(); break;   /* revisão Sprint 4 */
     case 'desempenho': v.innerHTML = viewDesempenho(); break;   /* desempenho Sprint 4 */
+    case 'cadernos': v.innerHTML = viewCadernos(); break;   /* cadernos Sprint 5 */
+    case 'simulados': v.innerHTML = viewSimulados(); break;   /* simulados Sprint 5 */
     default: v.innerHTML = viewDashboard(ed);
   }
 }
@@ -2196,6 +2307,8 @@ function go(tab, opts = {}) {
   if (!TABS.some(t => t.id === tab)) tab = 'dashboard';
   if (tab === 'revisao' && ui.tab !== 'revisao' && typeof REV !== 'undefined') REV.velho = true;   // cartões vencem com o tempo
   if (tab === 'desempenho' && ui.tab !== 'desempenho' && typeof DES !== 'undefined') DES.chave = null;
+  if (typeof CAD !== 'undefined' && ui.tab === 'cadernos' && tab !== 'cadernos') cadSuspenderRedo();   /* cadernos Sprint 5: "responder de novo" do ciclo vale só dentro do caderno */
+  if (typeof CAD !== 'undefined' && tab === 'cadernos' && ui.tab !== 'cadernos') cadRetomarRedo();
   ui.tab = tab;
   ui.drawer = null;
   if (tab !== 'registrar') ui.reg.msg = null;
@@ -2916,6 +3029,7 @@ function qCard(q) {
       ${q.fonte && /^https:\/\//.test(q.fonte) ? `<a class="btn btn-sm btn-ghost" href="${esc(q.fonte)}" target="_blank" rel="noopener">${ICON.file} Prova original</a>` : ''}
       ${q.src === 'minha' ? `<button type="button" class="btn btn-sm btn-ghost" data-act="q-del" data-id="${esc(q.id)}">${ICON.trash} Excluir</button>` : ''}
       ${v2Rodape(q)}
+      ${cadBotao(q) /* cadernos Sprint 5 */}
       ${hist}
     </footer>
     ${v2Nota(q)}
@@ -3118,7 +3232,7 @@ function qAnswer(id) {
   const q = qFind(id); const a = ui.qsel[id];
   if (!q || !a) return;
   v2MarcarTempo(id);   /* resolução v2: tempo gasto */
-  if (!q.gab || REV.sessao.has(id)) { qbsResponder(q, a); return; }   /* busca no servidor (Sprint 2): gabarito só no servidor; revisão Sprint 4: na revisão a resposta sempre passa por rpc/responder (o gatilho atualiza o cartão) */
+  if (!q.gab || REV.sessao.has(id) || (ui.tab === 'cadernos' && CAD.sessao.has(id) /* cadernos Sprint 5: conta no progresso do ciclo */)) { qbsResponder(q, a); return; }   /* busca no servidor (Sprint 2): gabarito só no servidor; revisão Sprint 4: na revisão a resposta sempre passa por rpc/responder (o gatilho atualiza o cartão) */
   const ok = a === q.gab;
   const anterior = S.qb.ans[id];
   const prev = anterior || { c: 0, e: 0 };
@@ -3672,6 +3786,7 @@ function showAuth(msg, kind) {
       ${m === 'entrar' ? `<button type="button" class="linkbtn" data-auth="criar">Criar conta</button><button type="button" class="linkbtn" data-auth="esqueci">Esqueci a senha</button>` : m === 'nova' ? '' : `<button type="button" class="linkbtn" data-auth="entrar">Já tenho conta: entrar</button>`}
     </div>
     ${contaLinksLegais('auth-legal') /* conta/LGPD (Sprint 2) */}
+    <p class="auth-legal auth-conhecer"><a href="inicio.html">Conhecer a plataforma</a></p>${'' /* landing page (Sprint 5) */}
   </form>`;
   el.querySelector('form').addEventListener('submit', authSubmit);
   el.querySelectorAll('[data-auth]').forEach(b => b.addEventListener('click', () => { const em = document.getElementById('authEmail'); if (em) AUTH.email = em.value; AUTH.mode = b.dataset.auth; AUTH.msg = ''; showAuth(); }));
@@ -3754,9 +3869,12 @@ async function startSession() {
   contaVerificarTermos();   // conta/LGPD (Sprint 2): não bloqueia o carregamento
   planoLimpar(); planoCarregar();   /* planos Sprint 3: não bloqueia; sem a 0009, degrada */
   revLimpar(); revCarregarResumo();   /* revisão Sprint 4: não bloqueia; sem a 0011, a aba some */
+  cadLimpar(); cadCarregarLista();   /* cadernos Sprint 5: não bloqueia; sem a 0013, a aba some */
+  simLimpar(); simCarregarLista();   /* simulados Sprint 5: não bloqueia; retoma a prova em andamento; sem a 0014, a aba some */
   setSync('connecting');
   await loadBank();
   await syncPull(true);
+  onbDepoisDoPull();   /* onboarding (Sprint 5): só decide depois de saber se a conta tem respostas */
 }
 async function syncPull(first) {
   if (!SB.sess) return;
@@ -4192,7 +4310,7 @@ const REV_MOTIVOS = [['nao_sabia', 'Não sabia o conteúdo'], ['confundi_conceit
   ['distracao', 'Distração'], ['pegadinha', 'Pegadinha da banca'], ['tempo', 'Falta de tempo'], ['outro', 'Outro']];
 const REV_ESTADO = { nova: 'Nova', aprendendo: 'Aprendendo', revisao: 'Em revisão', reaprendendo: 'Reaprendendo' };
 /* revisão Sprint 4: depois de uma resposta gravada no servidor, resumo, caderno e desempenho ficam velhos */
-function estudoMudou() { if (typeof REV !== 'undefined') REV.velho = true; if (typeof DES !== 'undefined') DES.chave = null; }
+function estudoMudou() { if (typeof REV !== 'undefined') REV.velho = true; if (typeof DES !== 'undefined') DES.chave = null; if (typeof CAD !== 'undefined') CAD.velho = true; /* cadernos Sprint 5 */ }
 const REV = {
   velho: false,            // há respostas novas: recarregar resumo e caderno ao abrir a aba
   ausente: false,          // banco sem a migração 0011
@@ -4639,6 +4757,1057 @@ function desConteudo(d) {
   return kpis + evol + desTabelaGrupos(d) + desHeatmap(d) + nota;
 }
 /* ==== fim desempenho Sprint 4 ==== */
+/* ==== cadernos Sprint 5 ==== */
+/* Cadernos personalizados (migração 0013). Cada caderno junta as questões que casam com os
+   filtros salvos (as mesmas chaves da busca; questões novas compatíveis entram sozinhas) e as
+   escolhidas à mão ("Adicionar ao caderno" no cartão da questão). Tudo vem do servidor:
+   rpc/meus_cadernos (lista com progresso), rpc/questoes_do_caderno (mesmas regras da busca:
+   sem gabarito antes de responder), rpc/progresso_caderno (ciclo atual), salvar/excluir/
+   duplicar/reiniciar_caderno, adicionar_ao_caderno/remover_do_caderno e caderno_publico
+   (link #caderno=<código>). Dentro do caderno a resposta vai SEMPRE para rpc/responder, para
+   contar no progresso do ciclo. Reiniciar abre um ciclo novo sem apagar tentativas.
+   Banco sem a 0013 (RPC ausente): a aba some e o botão do cartão não aparece. */
+ICON.cadernos = I('<path d="M6 3.5h11.5a1.5 1.5 0 0 1 1.5 1.5v15.5H7.5A2.5 2.5 0 0 1 5 18V4.5a1 1 0 0 1 1-1z"/><path d="M5 18a2.5 2.5 0 0 1 2.5-2.5H19"/><path d="M9 7.5h6M9 11h4"/>');
+const CAD_PAG = 20;
+const CAD = {
+  ausente: false,          // banco sem a migração 0013
+  lista: null, listaErro: '', carregandoLista: null,
+  velho: false,            // houve resposta gravada: progresso e lista ficaram velhos
+  aberto: null,            // { meta, ger, itens, cursor, carregando, erro, prog, progErro }
+  sessao: new Set(),       // ids do caderno aberto (resposta sempre corrigida no servidor)
+  redo: new Set(),         // ids que o caderno pôs em ui.qredo (respondidas fora do ciclo atual)
+  suspensos: new Map(),    // redo guardado enquanto a aba Cadernos não está aberta (id -> resposta na hora)
+  link: null,              // código vindo de #caderno=<código>
+  pub: null,               // { codigo, dados, erro, carregando }
+  ocupado: false
+};
+function cadDisponivel() { return !!(SB.sess && !CAD.ausente); }
+function cadFecharSessao() {
+  for (const id of CAD.redo) ui.qredo.delete(id);
+  CAD.redo.clear(); CAD.sessao.clear(); CAD.suspensos.clear();
+}
+/* revisão Sprint 5: ao sair da aba, as questões que o caderno reabriu (respondidas antes do ciclo
+   atual e ainda não respondidas nele) voltam a mostrar a resposta em Questões; ao voltar ao mesmo
+   caderno, reabrem de novo, exceto as que foram respondidas enquanto isso. */
+function cadSuspenderRedo() {
+  CAD.suspensos.clear();
+  for (const id of CAD.redo) if (ui.qredo.has(id)) { CAD.suspensos.set(id, JSON.stringify(S.qb.ans[id] || null)); ui.qredo.delete(id); }
+  CAD.redo.clear();
+}
+function cadRetomarRedo() {
+  if (CAD.aberto) for (const [id, antes] of CAD.suspensos)
+    if (JSON.stringify(S.qb.ans[id] || null) === antes && !ui.qredo.has(id)) { ui.qredo.add(id); CAD.redo.add(id); delete ui.qsel[id]; }
+  CAD.suspensos.clear();
+}
+function cadLimpar() { cadFecharSessao(); CAD.ausente = false; CAD.lista = null; CAD.listaErro = ''; CAD.aberto = null; CAD.velho = false; if (!CAD.link || (CAD.pub && CAD.pub.erro)) CAD.pub = null; }   // o caderno do link (#caderno=) já pedido no 1º render continua
+function cadSemMigracao() {
+  if (CAD.ausente) return;
+  CAD.ausente = true; cadFecharSessao(); CAD.aberto = null;
+  renderSide();
+  if (ui.tab === 'cadernos' || ui.tab === 'questoes') { const y = window.scrollY; renderView(); window.scrollTo(0, y); }   // tira o botão "Adicionar ao caderno"
+}
+function cadRender() { if (ui.tab === 'cadernos') { const y = window.scrollY; renderView(); window.scrollTo(0, y); } }
+async function cadRpc(nome, body) {
+  try { return await sbRest('rpc/' + nome, { method: 'POST', body }); }
+  catch (e) { if (rpcFaltando(e)) { e.ausente = true; cadSemMigracao(); } throw e; }
+}
+/* mensagem do servidor só quando é uma das nossas (limites e validações em português) */
+function cadMsgErro(e, padrao) {
+  const m = String((e && e.message) || ''); let txt = '';
+  try { txt = JSON.parse(m.slice(m.indexOf('{'))).message || ''; } catch (x) {}
+  return /^(Limite de|Caderno não encontrado|O nome do caderno|A descrição|Envie no máximo|Filtro|Ano inválido)/.test(txt) ? txt : padrao;
+}
+const cadLink = codigo => location.origin + location.pathname + '#caderno=' + encodeURIComponent(codigo);
+/* filtros atuais da aba Questões (mesmas chaves da busca no servidor). "Situação" fica de fora:
+   num caderno ela tiraria as questões conforme você responde. */
+function cadFiltrosQuestoes() { const o = qbsFiltros(); delete o.status; return o; }
+function cadDescFiltros(f) {
+  f = f || {};
+  return [f.area, f.banca, f.prova, f.materia, f.ano, f.tipo === 'CE' ? 'Certo/Errado' : f.tipo === 'ME' ? 'Múltipla escolha' : '',
+    f.src === 'minha' ? 'minhas questões' : '', f.texto ? '“' + f.texto + '”' : '', f.favoritas ? 'só favoritas' : '',
+    f.status ? ({ respondidas: 'respondidas', nao_respondidas: 'não respondidas', acertadas: 'acertadas', erradas: 'erradas' }[f.status] || '') : '']
+    .filter(Boolean).join(' · ');
+}
+const cadTemFiltros = f => !!(f && Object.keys(f).length);
+
+/* ---------- lista ---------- */
+function cadCarregarLista() {
+  if (!SB.sess || CAD.ausente) return Promise.resolve();
+  if (CAD.carregandoLista) return CAD.carregandoLista;
+  CAD.carregandoLista = (async () => {
+    try { const r = await cadRpc('meus_cadernos', {}); CAD.lista = Array.isArray(r) ? r : []; CAD.listaErro = ''; }
+    catch (e) { if (e.ausente) return; console.warn(e); CAD.listaErro = 'Não consegui carregar seus cadernos agora (verifique a internet).'; }
+    finally { CAD.carregandoLista = null; }
+    if (ui.tab === 'cadernos' && !CAD.aberto && !CAD.link) cadRender();
+  })();
+  return CAD.carregandoLista;
+}
+function cadBarra(total, resp, ok, rotulo) {
+  const w = n => total ? Math.min(100, n / total * 100).toFixed(2) : 0;
+  return `<div class="qprog-bar" role="img" aria-label="${esc(rotulo)}"><i class="g" style="width:${w(ok)}%"></i><i class="r" style="width:${w(resp - ok)}%"></i></div>`;
+}
+function cadItemLista(c) {
+  const total = +c.total || 0, resp = +c.respondidas || 0, ok = +c.acertos || 0;
+  const desc = cadDescFiltros(c.filtros);
+  return `<article class="card cad-item" id="cad-${esc(c.id)}" data-cad-id="${esc(c.id)}">
+    <div class="cad-item-h">
+      <h2 class="cad-nome">${esc(c.nome)}</h2>
+      ${c.publico ? '<span class="chip chip-ok">Público</span>' : ''}
+      ${+c.ciclo > 1 ? `<span class="chip">Ciclo ${+c.ciclo}</span>` : ''}
+    </div>
+    ${c.descricao ? `<p class="muted cad-desc">${esc(c.descricao)}</p>` : ''}
+    <p class="muted cad-meta">${desc ? 'Filtros: ' + esc(desc) : 'Sem filtros'}${+c.n_manuais ? ' · ' + plural(+c.n_manuais, 'questão escolhida', 'questões escolhidas') : ''}</p>
+    ${cadBarra(total, resp, ok, `${resp} de ${total} resolvidas no ciclo: ${ok} certas e ${resp - ok} erradas`)}
+    <div class="cad-item-f"><span class="cad-prog-txt" data-cad="prog">${resp} de ${plural(total, 'questão resolvida', 'questões resolvidas')}${resp ? ` · ${pct(ok, resp)}% de acerto` : ''}</span>
+      <button type="button" class="btn btn-sm btn-primary" data-act="cad-abrir" data-id="${esc(c.id)}">Abrir</button></div>
+  </article>`;
+}
+function cadViewLista() {
+  if (CAD.lista === null && !CAD.listaErro) cadCarregarLista();
+  const l = CAD.lista || [];
+  return `<section class="card">
+      <div class="rev-head">
+        <div><h1 class="qtitle">Cadernos</h1>
+        <p class="muted">Monte cadernos com os filtros da aba Questões (questões novas compatíveis entram sozinhas) ou escolhendo questões uma a uma. Resolva, acompanhe o progresso e recomece quando quiser.</p></div>
+        <button type="button" class="btn btn-primary" data-act="cad-novo">${ICON.plus} Novo caderno</button>
+      </div>
+    </section>
+    <div id="cadLista">
+      ${CAD.listaErro ? `<section class="card"><p class="qwarn">${esc(CAD.listaErro)}</p><button type="button" class="btn btn-sm" data-act="cad-recarregar">Tentar de novo</button></section>`
+        : CAD.lista === null ? '<section class="card"><p class="empty">Carregando…</p></section>'
+        : l.length ? l.map(cadItemLista).join('')
+        : '<section class="card"><p class="empty">Você ainda não tem cadernos. Crie um com os filtros da aba Questões ou use “Adicionar ao caderno” em qualquer questão.</p></section>'}
+    </div>`;
+}
+
+/* ---------- caderno aberto ---------- */
+function cadAbrir(meta) {
+  cadFecharSessao();
+  CAD.pub = null;
+  CAD.aberto = { meta, ger: ((CAD.aberto && CAD.aberto.ger) || 0) + 1, itens: [], cursor: null, carregando: false, erro: '', prog: null, progErro: '' };
+  CAD.velho = false;
+  if (ui.tab !== 'cadernos') go('cadernos'); else { renderView(); window.scrollTo(0, 0); }
+  if (SB.sess) { v2Local(SB.sess.user.id); v2Carregar(); }   // favoritos e anotações aparecem nos cartões
+  cadCarregarProgresso(); cadCarregarQuestoes();
+}
+async function cadCarregarQuestoes(mais) {
+  const a = CAD.aberto; if (!a || a.carregando) return;
+  const ger = a.ger;
+  a.carregando = true; a.erro = '';
+  try {
+    const linhas = await cadRpc('questoes_do_caderno', { p_id: a.meta.id, p_cursor: mais ? a.cursor : null, p_limite: CAD_PAG });
+    const rows = (Array.isArray(linhas) ? linhas : []).map(qbsNorm);
+    await qbsImagens(rows);
+    if (CAD.aberto !== a || a.ger !== ger) return;
+    const ids = new Set(rows.map(q => q.id));
+    QB.q = QB.q.filter(q => !ids.has(q.id)).concat(rows);   // qFind/qCard trabalham com as questões em memória
+    for (const q of rows) {
+      CAD.sessao.add(q.id);
+      // respondida antes do ciclo atual: mostra de novo para responder (o histórico fica no servidor)
+      if (!q.respondida_ciclo && S.qb.ans[q.id] && !ui.qredo.has(q.id)) { ui.qredo.add(q.id); CAD.redo.add(q.id); delete ui.qsel[q.id]; }
+    }
+    a.itens = mais ? a.itens.concat(rows) : rows;
+    a.cursor = rows.length === CAD_PAG ? rows[rows.length - 1].proximo_cursor : null;
+  } catch (e) {
+    if (e.ausente || CAD.aberto !== a) return;
+    console.warn(e); a.erro = cadMsgErro(e, 'Não consegui carregar as questões do caderno agora (verifique a internet).');
+  } finally { a.carregando = false; }
+  cadRender();
+}
+async function cadCarregarProgresso() {
+  const a = CAD.aberto; if (!a) return;
+  const ger = a.ger;
+  try {
+    const r = await cadRpc('progresso_caderno', { p_id: a.meta.id });
+    if (CAD.aberto !== a || a.ger !== ger) return;
+    a.prog = r && typeof r === 'object' ? r : null; a.progErro = a.prog ? '' : 'Resposta inesperada do servidor.';
+  } catch (e) {
+    if (e.ausente || CAD.aberto !== a) return;
+    console.warn(e); a.progErro = cadMsgErro(e, 'Não consegui calcular o progresso agora.');
+  }
+  cadAtualizarProg();
+}
+/* troca só o bloco do progresso (não tira o foco de uma anotação aberta) */
+function cadAtualizarProg() {
+  if (ui.tab !== 'cadernos' || !CAD.aberto) return;
+  const el = document.getElementById('cadProg');
+  if (el) el.outerHTML = cadProgHTML(CAD.aberto); else cadRender();
+}
+function cadProgHTML(a) {
+  const p = a.prog;
+  if (!p) return `<div id="cadProg" class="cad-prog" aria-live="polite">${a.progErro ? `<p class="qwarn">${esc(a.progErro)}</p>` : '<p class="muted">Calculando o progresso…</p>'}</div>`;
+  const total = +p.total || 0, resp = +p.respondidas || 0, ok = +p.acertos || 0;
+  const mats = Array.isArray(p.por_materia) ? p.por_materia : [];
+  return `<div id="cadProg" class="cad-prog" aria-live="polite">
+    ${cadBarra(total, resp, ok, `${resp} de ${total} resolvidas no ciclo: ${ok} certas e ${resp - ok} erradas`)}
+    <p class="cad-prog-txt" data-cad="progresso"><b>${resp} de ${plural(total, 'questão resolvida', 'questões resolvidas')}</b>${resp ? ` · ${ok} certas (${pct(ok, resp)}%) · ${resp - ok} erradas` : ''}</p>
+    ${mats.length > 1 ? `<table class="rev-resumo" data-cad="materias"><thead><tr><th scope="col">Matéria</th><th scope="col">Questões</th><th scope="col">Resolvidas</th><th scope="col">Certas</th></tr></thead>
+      <tbody>${mats.map(m => `<tr><td>${esc(m.materia)}</td><td>${+m.total || 0}</td><td>${+m.respondidas || 0}</td><td>${+m.acertos || 0}</td></tr>`).join('')}</tbody></table>` : ''}
+  </div>`;
+}
+function cadViewAberto() {
+  const a = CAD.aberto, c = a.meta;
+  if (CAD.velho) { CAD.velho = false; CAD.lista = null; cadCarregarProgresso(); }
+  const desc = cadDescFiltros(c.filtros);
+  const minhas = new Set(S.qb.custom.map(q => q.id));
+  const vis = a.itens.filter(q => q.src !== 'minha' || minhas.has(q.id));
+  const desde = c.ciclo_iniciado_em ? new Date(c.ciclo_iniciado_em) : null;
+  return `<section class="card" id="cadAberto" data-cad-id="${esc(c.id)}">
+      <button type="button" class="btn btn-sm btn-ghost" data-act="cad-voltar">${ICON.left} Todos os cadernos</button>
+      <div class="rev-head cad-topo">
+        <div><h1 class="qtitle">${esc(c.nome)}</h1>
+          ${c.descricao ? `<p class="muted cad-desc">${esc(c.descricao)}</p>` : ''}
+          <p class="muted cad-meta">${desc ? 'Filtros: ' + esc(desc) : 'Sem filtros (só questões escolhidas)'}${+c.ciclo > 1 ? ` · ciclo ${+c.ciclo}${desde && !isNaN(desde) ? ' desde ' + desde.toLocaleDateString('pt-BR') : ''}` : ''}</p></div>
+        <div class="cad-acoes">
+          <button type="button" class="btn btn-sm" data-act="cad-editar">Editar</button>
+          <button type="button" class="btn btn-sm" data-act="cad-reiniciar" ${CAD.ocupado ? 'disabled' : ''}>Reiniciar</button>
+          <button type="button" class="btn btn-sm" data-act="cad-duplicar" ${CAD.ocupado ? 'disabled' : ''}>Duplicar</button>
+          <button type="button" class="btn btn-sm btn-ghost" data-act="cad-excluir" ${CAD.ocupado ? 'disabled' : ''}>${ICON.trash} Excluir</button>
+        </div>
+      </div>
+      <div class="cad-pub">
+        <label class="rev-ck" for="cadPub"><input type="checkbox" id="cadPub" data-cad-pub ${c.publico ? 'checked' : ''} ${CAD.ocupado ? 'disabled' : ''}> Público: quem tiver o link (e uma conta) pode ver e duplicar</label>
+        ${c.publico ? `<div class="cad-link"><label class="sr-only" for="cadLink">Link para compartilhar</label><input id="cadLink" class="input" readonly value="${esc(cadLink(c.codigo))}">
+          <button type="button" class="btn btn-sm" data-act="cad-copiar">Copiar link</button></div>` : ''}
+      </div>
+      ${cadProgHTML(a)}
+    </section>
+    <div id="cadQs" aria-busy="${a.carregando}">
+      ${vis.map(q => `<div class="cad-q" data-cad-q="${esc(q.id)}">${qCard(qFind(q.id) || q)}${q.manual ? `<div class="cad-q-acoes"><button type="button" class="btn btn-sm btn-ghost" data-act="cad-remover" data-id="${esc(q.id)}">Remover do caderno</button></div>` : ''}</div>`).join('')}
+      ${a.erro ? `<section class="card"><p class="qwarn">${esc(a.erro)}</p><button type="button" class="btn btn-sm" data-act="cad-mais">Tentar de novo</button></section>`
+        : !vis.length ? (a.carregando ? '<section class="card"><p class="empty">Carregando questões…</p></section>'
+          : `<section class="card"><p class="empty">Nenhuma questão neste caderno ainda. ${cadTemFiltros(c.filtros) ? 'Nenhuma questão casa com os filtros.' : 'Use “Adicionar ao caderno” nas questões da aba Questões.'}</p></section>`) : ''}
+      ${a.cursor && !a.erro ? `<button type="button" class="btn" data-act="cad-mais" ${a.carregando ? 'disabled' : ''}>${a.carregando ? 'Carregando…' : 'Carregar mais'}</button>` : ''}
+    </div>`;
+}
+
+/* ---------- caderno público (#caderno=<código>) ---------- */
+async function cadCarregarPublico(codigo) {
+  CAD.pub = { codigo, dados: null, erro: '', carregando: true };
+  try {
+    const r = await cadRpc('caderno_publico', { p_codigo: codigo });
+    if (!CAD.pub || CAD.pub.codigo !== codigo) return;
+    CAD.pub.dados = r && typeof r === 'object' ? r : null;
+    if (!CAD.pub.dados) CAD.pub.erro = 'Resposta inesperada do servidor.';
+  } catch (e) {
+    if (e.ausente || !CAD.pub || CAD.pub.codigo !== codigo) return;
+    console.warn(e);
+    CAD.pub.erro = e && e.status === 400 ? 'Este caderno não existe mais ou deixou de ser público.' : 'Não consegui abrir o caderno compartilhado agora (verifique a internet).';
+  } finally { if (CAD.pub && CAD.pub.codigo === codigo) CAD.pub.carregando = false; }
+  cadRender();
+}
+function cadViewPublico() {
+  if (!CAD.pub || CAD.pub.codigo !== CAD.link) cadCarregarPublico(CAD.link);
+  const p = CAD.pub || { carregando: true }, d = p.dados;
+  return `<section class="card" id="cadPublico" data-cad="publico">
+      <p class="muted">Caderno compartilhado</p>
+      ${p.carregando ? '<p class="empty">Carregando…</p>' : p.erro ? `<p class="qwarn">${esc(p.erro)}</p>` : `
+        <h1 class="qtitle">${esc(d.nome)}</h1>
+        ${d.descricao ? `<p class="cad-desc">${esc(d.descricao)}</p>` : ''}
+        <p class="muted cad-meta">${cadTemFiltros(d.filtros) ? 'Filtros: ' + esc(cadDescFiltros(d.filtros)) + ' · ' : ''}${plural(+d.total || 0, 'questão', 'questões')} para você${d.meu ? ' · este caderno é seu' : ''}</p>
+        <p class="muted">Ao duplicar, você recebe uma cópia particular para resolver e editar. O progresso de quem criou não é compartilhado.</p>`}
+      <div class="cad-acoes">
+        ${d ? `<button type="button" class="btn btn-primary" data-act="cad-dup-publico" ${CAD.ocupado ? 'disabled' : ''}>Duplicar para mim</button>` : ''}
+        <button type="button" class="btn" data-act="cad-fechar-publico">${d ? 'Agora não' : 'Ver meus cadernos'}</button>
+      </div>
+    </section>`;
+}
+
+function viewCadernos() {
+  if (!SB.sess) return `<div class="view-anim"><section class="card"><h1 class="card-title">Cadernos</h1><p class="muted">Entre na sua conta para criar cadernos de questões.</p></section></div>`;
+  if (CAD.ausente) return `<div class="view-anim"><section class="card" data-cad="indisponivel"><h1 class="card-title">Cadernos</h1><p class="muted">Os cadernos personalizados ainda não estão disponíveis no servidor. Você pode continuar resolvendo questões normalmente na aba Questões.</p></section></div>`;
+  if (CAD.link) return `<div class="view-anim cad">${cadViewPublico()}</div>`;
+  if (CAD.aberto) return `<div class="view-anim cad">${cadViewAberto()}</div>`;
+  if (CAD.velho) { CAD.velho = false; CAD.lista = null; CAD.listaErro = ''; }
+  return `<div class="view-anim cad">${cadViewLista()}</div>`;
+}
+
+/* ---------- diálogos ---------- */
+function cadDialogo(c) {   // c = caderno existente (editar) ou null (novo)
+  const f = cadFiltrosQuestoes(), desc = cadDescFiltros(f);
+  const atual = c ? cadDescFiltros(c.filtros) : '';
+  v2Dialogo(`<form class="dialog qv2-dlg cad-dlg" role="dialog" aria-modal="true" aria-labelledby="cadDlgT" novalidate>
+    <h2 id="cadDlgT">${c ? 'Editar caderno' : 'Novo caderno'}</h2>
+    <label class="label" for="cadNome">Nome</label>
+    <input id="cadNome" class="input" maxlength="120" required value="${esc(c ? c.nome : '')}" placeholder="Ex.: Constitucional FGV" autofocus>
+    <label class="label" for="cadDesc">Descrição (opcional)</label>
+    <textarea id="cadDesc" class="input" maxlength="1000" rows="3">${esc(c ? c.descricao : '')}</textarea>
+    <fieldset class="cad-fs"><legend>Questões por filtro</legend>
+      ${c ? `<label class="rev-ck"><input type="radio" name="cadF" value="manter" checked> Manter ${atual ? 'os filtros: ' + esc(atual) : 'sem filtros'}</label>` : ''}
+      <label class="rev-ck"><input type="radio" name="cadF" value="atuais" ${!c && desc ? 'checked' : ''} ${desc ? '' : 'disabled'}> Usar os filtros atuais da aba Questões${desc ? ': ' + esc(desc) : ' (nenhum filtro escolhido lá)'}</label>
+      <label class="rev-ck"><input type="radio" name="cadF" value="nenhum" ${!c && !desc ? 'checked' : ''}> Sem filtros (só as questões que eu adicionar)</label>
+    </fieldset>
+    <p class="msg msg-err" id="cadDlgErr" role="alert" hidden></p>
+    <div class="actions"><button type="button" class="btn" data-v2dlg="fechar">Cancelar</button><button type="submit" class="btn btn-primary" id="cadDlgOk">${c ? 'Salvar' : 'Criar caderno'}</button></div>
+  </form>`, (dlg, fechar) => {
+    dlg.addEventListener('submit', async e => {
+      e.preventDefault();
+      const err = dlg.querySelector('#cadDlgErr'), ok = dlg.querySelector('#cadDlgOk');
+      const nome = dlg.querySelector('#cadNome').value.trim(), descricao = dlg.querySelector('#cadDesc').value.trim();
+      const modo = (dlg.querySelector('input[name=cadF]:checked') || {}).value || 'nenhum';
+      if (!nome) { err.textContent = 'Dê um nome ao caderno.'; err.hidden = false; dlg.querySelector('#cadNome').focus(); return; }
+      ok.disabled = true; err.hidden = true;
+      try {
+        const r = await cadRpc('salvar_caderno', { p_id: c ? c.id : null, p_nome: nome.slice(0, 120), p_descricao: descricao.slice(0, 1000),
+          p_filtros: modo === 'manter' ? null : modo === 'atuais' ? f : {}, p_publico: null });
+        fechar();
+        toast(c ? 'Caderno salvo.' : 'Caderno criado.', 'ok');
+        CAD.lista = null;
+        if (r && r.id) cadAbrir(r);
+      } catch (x) {
+        ok.disabled = false;
+        if (x.ausente) { fechar(); return; }
+        console.warn(x); err.textContent = cadMsgErro(x, 'Não foi possível salvar agora. Tente de novo.'); err.hidden = false;
+      }
+    });
+  });
+}
+async function cadAdicionarDialogo(qid) {
+  if (!cadDisponivel()) return;
+  if (CAD.lista === null) { await cadCarregarLista(); if (CAD.ausente) return; }
+  const l = CAD.lista || [];
+  const q = qFind(qid);
+  v2Dialogo(`<form class="dialog qv2-dlg cad-dlg" role="dialog" aria-modal="true" aria-labelledby="cadAddT" aria-describedby="cadAddD" novalidate>
+    <h2 id="cadAddT">Adicionar ao caderno</h2>
+    <p id="cadAddD" class="muted">${q ? esc([q.banca, q.ano, q.materia].filter(Boolean).join(' · ')) : ''}</p>
+    <fieldset class="cad-fs cad-escolha"><legend>Escolha o caderno</legend>
+      ${l.map((c, i) => `<label class="rev-ck"><input type="radio" name="cadAdd" value="${esc(c.id)}" ${i === 0 ? 'checked' : ''}> ${esc(c.nome)}</label>`).join('')}
+      <label class="rev-ck"><input type="radio" name="cadAdd" value="" ${l.length ? '' : 'checked'}> Novo caderno:</label>
+      <label class="sr-only" for="cadAddNome">Nome do novo caderno</label>
+      <input id="cadAddNome" class="input" maxlength="120" placeholder="Nome do novo caderno">
+    </fieldset>
+    ${CAD.listaErro ? `<p class="qwarn">${esc(CAD.listaErro)}</p>` : ''}
+    <p class="msg msg-err" id="cadAddErr" role="alert" hidden></p>
+    <div class="actions"><button type="button" class="btn" data-v2dlg="fechar">Cancelar</button><button type="submit" class="btn btn-primary" id="cadAddOk" autofocus>Adicionar</button></div>
+  </form>`, (dlg, fechar) => {
+    const nomeEl = dlg.querySelector('#cadAddNome');
+    nomeEl.addEventListener('input', () => { const n = dlg.querySelector('input[name=cadAdd][value=""]'); if (n) n.checked = true; });
+    dlg.addEventListener('submit', async e => {
+      e.preventDefault();
+      const err = dlg.querySelector('#cadAddErr'), ok = dlg.querySelector('#cadAddOk');
+      let id = (dlg.querySelector('input[name=cadAdd]:checked') || {}).value || '';
+      const nome = nomeEl.value.trim();
+      if (!id && !nome) { err.textContent = 'Escolha um caderno ou dê um nome ao novo.'; err.hidden = false; nomeEl.focus(); return; }
+      ok.disabled = true; err.hidden = true;
+      try {
+        let alvo = l.find(c => c.id === id);
+        if (!id) { alvo = await cadRpc('salvar_caderno', { p_id: null, p_nome: nome.slice(0, 120), p_descricao: '', p_filtros: {}, p_publico: null }); id = alvo.id; }
+        const r = await cadRpc('adicionar_ao_caderno', { p_caderno: id, p_questoes: [qid] });
+        fechar();
+        toast(r && +r.adicionadas ? `Questão adicionada ao caderno “${alvo ? alvo.nome : ''}”.` : 'Esta questão já estava nesse caderno.', 'ok');
+        CAD.lista = null;
+        if (CAD.aberto && CAD.aberto.meta.id === id) cadRecarregarAberto();
+      } catch (x) {
+        ok.disabled = false;
+        if (x.ausente) { fechar(); return; }
+        console.warn(x); err.textContent = cadMsgErro(x, 'Não foi possível adicionar agora. Tente de novo.'); err.hidden = false;
+      }
+    });
+  });
+}
+/* botão no rodapé do cartão da questão (qCard) */
+function cadBotao(q) {
+  return cadDisponivel() ? `<button type="button" class="btn btn-sm btn-ghost" data-act="cad-add" data-id="${esc(q.id)}">${ICON.cadernos} Adicionar ao caderno</button>` : '';
+}
+
+/* ---------- ações ---------- */
+function cadRecarregarAberto(meta) {
+  const a = CAD.aberto; if (!a) return;
+  cadAbrir(meta || a.meta);
+}
+async function cadAcao(fn) {
+  if (CAD.ocupado) return;
+  CAD.ocupado = true; cadRender();
+  try { await fn(); }
+  catch (e) { if (!e.ausente) { console.warn(e); toast(cadMsgErro(e, 'Não foi possível concluir agora. Tente de novo.'), 'err'); } }
+  finally { CAD.ocupado = false; cadRender(); }
+}
+async function cadClick(act, el) {
+  const a = CAD.aberto;
+  switch (act) {
+    case 'cad-novo': cadDialogo(null); break;
+    case 'cad-add': cadAdicionarDialogo(el.dataset.id); break;
+    case 'cad-recarregar': CAD.lista = null; CAD.listaErro = ''; cadRender(); break;
+    case 'cad-abrir': { const c = (CAD.lista || []).find(x => x.id === el.dataset.id); if (c) cadAbrir(c); break; }
+    case 'cad-voltar': cadFecharSessao(); CAD.aberto = null; CAD.lista = null; renderView(); window.scrollTo(0, 0); break;
+    case 'cad-mais': if (a) { a.erro = ''; cadCarregarQuestoes(a.itens.length > 0 && !!a.cursor); cadRender(); } break;
+    case 'cad-editar': if (a) cadDialogo(a.meta); break;
+    case 'cad-copiar': {
+      const inp = document.getElementById('cadLink'); if (!inp) break;
+      try { await navigator.clipboard.writeText(inp.value); toast('Link copiado.', 'ok'); }
+      catch (e) { inp.focus(); inp.select(); toast('Selecione e copie o link (Ctrl+C).', 'ok'); }
+      break;
+    }
+    case 'cad-reiniciar': {
+      if (!a) break;
+      const ok = await confirmDlg({ title: 'Reiniciar este caderno?', msg: 'O progresso do caderno volta a zero para você resolver tudo de novo. Suas respostas antigas continuam guardadas no histórico, no desempenho e na revisão.', ok: 'Reiniciar' });
+      if (!ok) break;
+      await cadAcao(async () => {
+        const r = await cadRpc('reiniciar_caderno', { p_id: a.meta.id });
+        toast('Caderno reiniciado. Bom estudo!', 'ok');
+        CAD.lista = null;
+        cadRecarregarAberto({ ...a.meta, ...(r || {}) });
+      });
+      break;
+    }
+    case 'cad-duplicar': {
+      if (!a) break;
+      await cadAcao(async () => {
+        const r = await cadRpc('duplicar_caderno', { p_id: a.meta.id, p_codigo: null });
+        toast('Cópia criada.', 'ok'); CAD.lista = null;
+        if (r && r.id) cadAbrir(r);
+      });
+      break;
+    }
+    case 'cad-excluir': {
+      if (!a) break;
+      const ok = await confirmDlg({ title: 'Excluir este caderno?', msg: `“${a.meta.nome}” será apagado. Suas respostas e o histórico das questões continuam guardados.`, ok: 'Excluir', danger: true });
+      if (!ok) break;
+      await cadAcao(async () => {
+        await cadRpc('excluir_caderno', { p_id: a.meta.id });
+        toast('Caderno excluído.', 'ok');
+        cadFecharSessao(); CAD.aberto = null; CAD.lista = null;
+      });
+      break;
+    }
+    case 'cad-remover': {
+      if (!a) break;
+      const id = el.dataset.id;
+      await cadAcao(async () => {
+        await cadRpc('remover_do_caderno', { p_caderno: a.meta.id, p_questao: id });
+        toast('Questão removida do caderno.', 'ok'); CAD.lista = null;
+        cadRecarregarAberto();
+      });
+      break;
+    }
+    case 'cad-dup-publico': {
+      const p = CAD.pub; if (!p || !p.dados) break;
+      await cadAcao(async () => {
+        const r = await cadRpc('duplicar_caderno', { p_id: null, p_codigo: p.codigo });
+        toast('Caderno duplicado para você.', 'ok');
+        CAD.link = null; CAD.pub = null; CAD.lista = null;
+        if (r && r.id) cadAbrir(r);
+      });
+      break;
+    }
+    case 'cad-fechar-publico': CAD.link = null; CAD.pub = null; renderView(); break;
+  }
+}
+async function cadPublico(el) {
+  const a = CAD.aberto; if (!a) return;
+  const quer = el.checked;
+  await cadAcao(async () => {
+    try {
+      const r = await cadRpc('salvar_caderno', { p_id: a.meta.id, p_nome: a.meta.nome, p_descricao: a.meta.descricao || '', p_filtros: null, p_publico: quer });
+      if (CAD.aberto === a && r) a.meta = { ...a.meta, ...r };
+      CAD.lista = null;
+      toast(quer ? 'Caderno público: copie o link para compartilhar.' : 'Caderno voltou a ser particular.', 'ok');
+    } catch (e) { el.checked = !quer; throw e; }
+  });
+  const n = document.getElementById(quer ? 'cadLink' : 'cadPub'); if (n) n.focus({ preventScroll: true });
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act^="cad-"]');
+  if (!el || el.disabled) return;
+  cadClick(el.dataset.act, el);
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el && el.matches && el.matches('[data-cad-pub]')) cadPublico(el);
+});
+/* link compartilhado: #caderno=<código> (lido também no início, antes do primeiro render) */
+function cadLerLink(h) {
+  const m = /^caderno=([A-Za-z0-9_-]{1,64})$/.exec(h || '');
+  if (!m) return false;
+  CAD.link = m[1]; CAD.pub = null;
+  try { history.replaceState(null, '', '#cadernos'); } catch (e) {}
+  return true;
+}
+window.addEventListener('hashchange', () => { if (cadLerLink(location.hash.slice(1))) { cadFecharSessao(); CAD.aberto = null; go('cadernos'); } });
+/* ==== fim cadernos Sprint 5 ==== */
+
+/* ==== simulados Sprint 5 ==== */
+/* Simulados (migração 0014). O servidor sorteia as questões (rpc/criar_simulado), guarda as
+   respostas SEM dizer se estão certas (rpc/responder_simulado, uma chamada por resposta = autosave),
+   controla o prazo (prazo_em calculado no servidor; o relógio daqui só mostra) e corrige tudo ao
+   finalizar (rpc/finalizar_simulado), gravando as tentativas que alimentam revisão e desempenho.
+   Gabarito e comentário só chegam depois de finalizado (rpc/resultado_simulado).
+   Recarregar a página durante a prova retoma o simulado (id em localStorage + rpc/simulado_questoes_lista).
+   Banco sem a 0014 (RPC ausente: 404/PGRST202): a aba some e, se aberta pelo endereço, mostra um aviso. */
+ICON.simulados = I('<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/><circle cx="17.5" cy="17.5" r="3.5"/><path d="M17.5 16v1.6l1 .9"/>');
+const SIM_KEY = 'estudos-simulado-atual';
+const SIM_REGRAS_PADRAO = [
+  { codigo: 'padrao', nome: 'Padrão (sem penalidade)', penalidade: 0, em_branco_permitido: true },
+  { codigo: 'cebraspe', nome: 'Cebraspe (um erro anula um acerto)', penalidade: 1, em_branco_permitido: true }
+];
+const SIM = {
+  ausente: false,          // banco sem a migração 0014
+  lista: null, listaErro: '', carregandoLista: null,
+  regras: null,
+  tela: 'inicio',          // inicio | prova | resultado
+  atual: null,             // { simulado, questoes } de simulado_questoes_lista
+  i: 0,                    // questão aberta na prova
+  offset: 0,               // relógio do servidor − relógio daqui (ms)
+  sujas: new Set(),        // questões com resposta/marcação ainda não gravada
+  salvando: false, salvo: '', erroSalvar: '', retry: null,
+  timer: null, finalizando: false, abrindo: false,
+  res: null, resErro: '',
+  criando: false, criarErro: '',
+  form: { titulo: '', origem: 'questoes', area: '', banca: '', materia: '', tipo: '', quantidade: 20, regra: 'padrao', duracao: 60, semTempo: false, proporcional: false, pesos: {} }
+};
+function simDisponivel() { return !!(SB.sess && !SIM.ausente); }
+function simLimpar() {
+  simPararRelogio(); clearTimeout(SIM.retry);
+  Object.assign(SIM, { ausente: false, lista: null, listaErro: '', carregandoLista: null, regras: null, tela: 'inicio', atual: null, i: 0, res: null, resErro: '', criando: false, criarErro: '', finalizando: false, abrindo: false, salvando: false, salvo: '', erroSalvar: '' });
+  SIM.sujas.clear();
+}
+function simSemMigracao() {
+  SIM.ausente = true; simPararRelogio();
+  renderSide();
+  if (ui.tab === 'simulados') renderView();
+}
+function simRender() {
+  if (ui.tab !== 'simulados') return;
+  const fid = document.activeElement && document.activeElement.id, y = window.scrollY;
+  renderView(); window.scrollTo(0, y);
+  if (fid) { const el = document.getElementById(fid); if (el) try { el.focus({ preventScroll: true }); } catch (e) {} }
+}
+/* mensagem do PostgREST ("http 400 {json}") → texto para a pessoa */
+function simErro(e, padrao) {
+  const m = /^http \d+ (.*)$/s.exec((e && e.message) || '');
+  let j = null; try { j = m ? JSON.parse(m[1]) : null; } catch (x) {}
+  const msg = j && j.message ? String(j.message) : '';
+  if (/^limite_plano:/.test(msg)) return 'Você atingiu o limite do seu plano para simulados. ' + msg.replace(/^limite_plano:\s*/, '');
+  // regras do servidor (22023 → 400; P0001 → 400; 55000/P0002 → 500 no PostgREST) trazem mensagem própria
+  return msg && (e.status < 500 || ['55000', 'P0002'].includes(j.code)) ? msg : padrao;
+}
+const simCodigo = e => { const m = /^http \d+ (.*)$/s.exec((e && e.message) || ''); try { return m ? (JSON.parse(m[1]).code || '') : ''; } catch (x) { return ''; } };
+async function simRpc(nome, body) {
+  try { return await sbRest('rpc/' + nome, { method: 'POST', body }); }
+  catch (e) { if (rpcFaltando(e) && simCodigo(e) !== 'P0002') { SB.rpcAusente.add(nome); simSemMigracao(); e.semMigracao = true; } throw e; }
+}
+const simLer = () => { try { return localStorage.getItem(SIM_KEY); } catch (e) { return null; } };
+const simGuardar = id => { try { if (id) localStorage.setItem(SIM_KEY, id); else localStorage.removeItem(SIM_KEY); } catch (e) {} };
+
+/* ---------- histórico + retomada ---------- */
+async function simCarregarLista() {
+  if (!SB.sess || SIM.ausente) return;
+  if (SIM.carregandoLista) return SIM.carregandoLista;
+  SIM.carregandoLista = (async () => {
+    try {
+      const r = await simRpc('meus_simulados', { p_limite: 50 });
+      SIM.lista = Array.isArray(r) ? r : []; SIM.listaErro = '';
+      const guardado = simLer();
+      if (guardado && !SIM.atual && SIM.tela === 'inicio') {
+        const s = SIM.lista.find(x => x.id === guardado);
+        if (s && s.status === 'em_andamento') simAbrir(guardado);
+        else simGuardar(null);
+      }
+    } catch (e) {
+      if (e.semMigracao) return;
+      console.warn(e); SIM.listaErro = 'Não consegui carregar seus simulados agora (verifique a internet).';
+    } finally { SIM.carregandoLista = null; }
+    simRender();
+  })();
+  return SIM.carregandoLista;
+}
+async function simCarregarRegras() {
+  if (SIM.regras) return;
+  SIM.regras = SIM_REGRAS_PADRAO;
+  try {
+    const r = await sbRest('regras_banca?select=codigo,nome,penalidade,em_branco_permitido,descricao&order=penalidade.asc,codigo.asc');
+    if (Array.isArray(r) && r.length) { SIM.regras = r; simRender(); }
+  } catch (e) { /* sem a tabela: fica com as duas regras padrão */ }
+}
+
+/* ---------- abrir / prova ---------- */
+async function simAbrir(id) {
+  if (SIM.abrindo) return;
+  SIM.abrindo = true; simRender();
+  try {
+    const r = await simRpc('simulado_questoes_lista', { p_id: id });
+    if (!r || !r.simulado) throw new Error('resposta inesperada');
+    if (r.simulado.status !== 'em_andamento') { simGuardar(null); SIM.abrindo = false; if (r.simulado.status === 'finalizado') await simVerResultado(id); else { SIM.tela = 'inicio'; simRender(); } return; }
+    SIM.atual = { simulado: r.simulado, questoes: (r.questoes || []).map(q => ({ ...q, img: Array.isArray(q.img) ? q.img : [], resposta: q.resposta || null, marcada_revisao: !!q.marcada_revisao })) };
+    SIM.offset = Date.parse(r.simulado.agora) - Date.now(); if (!Number.isFinite(SIM.offset)) SIM.offset = 0;
+    const iBranco = SIM.atual.questoes.findIndex(q => !q.resposta);
+    SIM.i = iBranco >= 0 ? iBranco : 0;
+    SIM.tela = 'prova'; SIM.res = null; SIM.salvo = ''; SIM.erroSalvar = ''; SIM.sujas.clear();
+    simGuardar(id);
+    simIniciarRelogio();
+    if (SIM.atual.questoes.some(q => q.img.length) && typeof qbsImagens === 'function') qbsImagens(SIM.atual.questoes).then(simRender);
+  } catch (e) {
+    if (!e.semMigracao) { console.warn(e); toast(simErro(e, 'Não consegui abrir o simulado agora.'), 'err'); }
+    if (e.status === 404 || simCodigo(e) === 'P0002') simGuardar(null);
+  } finally { SIM.abrindo = false; }
+  simRender();
+  simFocarQuestao();
+}
+const simQ = () => SIM.atual && SIM.atual.questoes[SIM.i];
+function simRestanteMs() {
+  const p = SIM.atual && SIM.atual.simulado.prazo_em;
+  return p ? Date.parse(p) - (Date.now() + SIM.offset) : null;
+}
+function simFmtRelogio(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : String(m).padStart(2, '0')) + ':' + String(ss).padStart(2, '0');
+}
+function simPararRelogio() { if (SIM.timer) clearInterval(SIM.timer); SIM.timer = null; }
+function simIniciarRelogio() {
+  simPararRelogio();
+  if (!SIM.atual || !SIM.atual.simulado.prazo_em) return;
+  SIM.timer = setInterval(() => {
+    const ms = simRestanteMs();
+    const el = document.getElementById('simRelogio');
+    if (el) { el.textContent = simFmtRelogio(ms); el.classList.toggle('sim-pouco', ms < 300000); }
+    if (ms <= 0) { simPararRelogio(); simFinalizar(true); }
+  }, 1000);
+}
+function simFocarQuestao() { const c = document.getElementById('simQ'); if (c && ui.tab === 'simulados') c.focus({ preventScroll: true }); }
+function simIr(i) {
+  if (!SIM.atual) return;
+  const n = SIM.atual.questoes.length;
+  if (i < 0 || i >= n || i === SIM.i) return;
+  SIM.i = i; simRender(); simFocarQuestao();
+}
+/* autosave: muda na tela na hora e grava em fila (uma questão por vez, sempre o estado mais recente) */
+function simMarcarResposta(id, resposta, marcada) {
+  if (!SIM.atual || SIM.finalizando || SIM.atual.simulado.status !== 'em_andamento') return;
+  const q = SIM.atual.questoes.find(x => x.questao_id === id); if (!q) return;
+  if (resposta !== undefined) q.resposta = resposta || null;
+  if (marcada !== undefined) q.marcada_revisao = !!marcada;
+  SIM.sujas.add(id); SIM.salvo = 'Salvando…'; SIM.erroSalvar = '';
+  simRender();
+  simSalvar();
+}
+async function simSalvar() {
+  if (SIM.salvando || !SIM.atual) return;
+  clearTimeout(SIM.retry);
+  SIM.salvando = true;
+  const sid = SIM.atual.simulado.id;
+  try {
+    while (SIM.sujas.size && SIM.atual && SIM.atual.simulado.id === sid) {
+      const id = SIM.sujas.values().next().value; SIM.sujas.delete(id);
+      const q = SIM.atual.questoes.find(x => x.questao_id === id); if (!q) continue;
+      try {
+        await simRpc('responder_simulado', { p_id: sid, p_questao: id, p_resposta: q.resposta || '', p_marcada: !!q.marcada_revisao });
+      } catch (e) {
+        if (e.semMigracao) return;
+        const cod = simCodigo(e);
+        if (cod === '55000') { SIM.salvando = false; toast(simErro(e, 'O simulado foi encerrado.'), 'err'); simFinalizar(true); return; }
+        if (cod === '22023' || cod === 'P0002') { SIM.erroSalvar = simErro(e, 'Resposta recusada.'); continue; }
+        SIM.sujas.add(id);   // rede/servidor: tenta de novo daqui a pouco
+        SIM.erroSalvar = 'Sem conexão: a resposta ainda não foi salva. Tentando de novo…';
+        SIM.retry = setTimeout(simSalvar, 3000);
+        break;
+      }
+    }
+    if (!SIM.sujas.size && !SIM.erroSalvar) SIM.salvo = 'Respostas salvas.';
+  } finally { SIM.salvando = false; }
+  const st = document.getElementById('simSalvo');
+  if (st) { st.textContent = SIM.erroSalvar || SIM.salvo; st.classList.toggle('sim-st-err', !!SIM.erroSalvar); }
+}
+async function simEsperarGravacao(ms = 8000) {
+  const t = Date.now();
+  while ((SIM.salvando || SIM.sujas.size) && Date.now() - t < ms) {
+    if (!SIM.salvando && SIM.sujas.size) simSalvar();
+    await new Promise(r => setTimeout(r, 120));
+  }
+}
+async function simConfirmarFinalizar() {
+  if (!SIM.atual) return;
+  const qs = SIM.atual.questoes, br = qs.filter(q => !q.resposta).length, mc = qs.filter(q => q.marcada_revisao).length;
+  const s = SIM.atual.simulado, pen = +s.penalidade || 0;
+  const partes = [br ? `Você deixou ${plural(br, 'questão', 'questões')} em branco.` : 'Você respondeu todas as questões.'];
+  if (mc) partes.push(`${plural(mc, 'questão está marcada', 'questões estão marcadas')} para revisar.`);
+  if (br && s.em_branco_permitido === false) partes.push('Nesta regra, questão em branco conta como erro.');
+  else if (pen > 0) partes.push('Lembre: nesta regra cada erro desconta pontos; em branco não desconta.');
+  partes.push('Depois de finalizar não dá para mudar as respostas.');
+  if (await confirmDlg({ title: 'Finalizar o simulado?', msg: partes.join(' '), ok: 'Finalizar' })) simFinalizar(false);
+}
+async function simFinalizar(auto) {
+  if (!SIM.atual || SIM.finalizando) return;
+  const id = SIM.atual.simulado.id;
+  SIM.finalizando = true; simPararRelogio(); simRender();
+  try {
+    if (auto) await simEsperarGravacao(1500);   /* revisão Sprint 5: tenta gravar o que falta dentro da tolerância de 2 s do servidor */
+    if (!SIM.atual || SIM.atual.simulado.id !== id) { SIM.finalizando = false; return; }
+    if (!auto) {
+      await simEsperarGravacao();
+      if (SIM.salvando || SIM.sujas.size) {   // revisão Sprint 5: não finaliza com resposta ainda não salva
+        SIM.finalizando = false; simIniciarRelogio();
+        toast('Ainda há respostas não salvas (verifique a internet). O simulado continua aberto; tente finalizar de novo.', 'err');
+        simRender(); return;
+      }
+    }
+    await simRpc('finalizar_simulado', { p_id: id });
+    simGuardar(null);
+    simDepoisDeFinalizar();
+    toast(auto ? 'Tempo esgotado: o simulado foi finalizado com as respostas salvas.' : 'Simulado finalizado.', 'ok');
+    SIM.finalizando = false;
+    SIM.lista = null;
+    await simVerResultado(id);
+  } catch (e) {
+    SIM.finalizando = false;
+    if (e.semMigracao) return;
+    console.warn(e); toast(simErro(e, 'Não consegui finalizar agora. Verifique a internet e tente de novo.'), 'err');
+    if (SIM.atual && simRestanteMs() !== null && simRestanteMs() <= 0) setTimeout(() => { if (SIM.atual && SIM.atual.simulado.id === id) simFinalizar(true); }, 5000);   /* revisão Sprint 5: só a mesma prova */
+    else if (SIM.atual) simIniciarRelogio();   /* revisão Sprint 5: a prova continua; o relógio volta a correr e finaliza no prazo */
+    simRender();
+  }
+}
+async function simVerResultado(id) {
+  SIM.resErro = '';
+  try {
+    const r = await simRpc('resultado_simulado', { p_id: id });
+    SIM.res = r; SIM.tela = 'resultado'; SIM.atual = null; simPararRelogio();
+    if (r && r.questoes && r.questoes.some(q => Array.isArray(q.img) && q.img.length) && typeof qbsImagens === 'function') qbsImagens(r.questoes).then(simRender);
+  } catch (e) {
+    if (e.semMigracao) return;
+    console.warn(e); toast(simErro(e, 'Não consegui carregar o resultado agora.'), 'err');
+  }
+  simRender(); window.scrollTo(0, 0);
+  const h = document.getElementById('simResT'); if (h) h.focus({ preventScroll: true });
+}
+async function simAbandonar() {
+  if (!SIM.atual) return;
+  if (!await confirmDlg({ title: 'Abandonar o simulado?', msg: 'As respostas deste simulado serão descartadas: ele não conta no desempenho nem mostra o gabarito.', ok: 'Abandonar', danger: true })) return;
+  const id = SIM.atual.simulado.id;
+  try {
+    const r = await simRpc('abandonar_simulado', { p_id: id });
+    simGuardar(null); simPararRelogio();
+    if (r && r.status === 'finalizado') { toast('O tempo já tinha acabado: o simulado foi finalizado.', 'ok'); simDepoisDeFinalizar(); await simVerResultado(id); return; }
+    SIM.atual = null; SIM.tela = 'inicio'; SIM.lista = null; toast('Simulado abandonado.', 'ok');
+  } catch (e) { if (!e.semMigracao) { console.warn(e); toast(simErro(e, 'Não consegui abandonar agora.'), 'err'); } }
+  simRender();
+}
+/* revisão Sprint 5: a finalização grava respostas/tentativas no servidor. Revisão, desempenho e
+   cadernos recarregam (estudoMudou); a aba Questões puxa as respostas e descarta o cache das páginas
+   e dos totais, para "respondidas/erradas" e os cartões refletirem o simulado sem recarregar. */
+function simDepoisDeFinalizar() {
+  if (typeof estudoMudou === 'function') estudoMudou();
+  if (typeof QBS !== 'undefined' && QBS.on) { qbsInvalidar(); qbsAtualizarFacetas(); }
+  if (SB.sess && SYNC.pushed) syncPull(false).then(() => {
+    if (typeof QBS !== 'undefined' && QBS.on) qbsInvalidar();
+    if (ui.tab === 'questoes') { const y = window.scrollY; renderView(); window.scrollTo(0, y); }
+  }).catch(e => console.warn(e));
+}
+/* revisão Sprint 5: só sai depois de gravar as respostas pendentes; sem conseguir, fica na prova */
+async function simSair() {
+  if (!SIM.atual || SIM.saindo) return;
+  SIM.saindo = true;
+  try {
+    await simEsperarGravacao();
+    if (!SIM.atual || SIM.tela !== 'prova') return;   // o servidor encerrou a prova enquanto gravava
+    if (SIM.salvando || SIM.sujas.size) {
+      toast('Ainda há respostas não salvas (verifique a internet). Continue aqui e tente sair de novo.', 'err');
+      return;
+    }
+    simPararRelogio(); simGuardar(null);
+    SIM.atual = null; SIM.tela = 'inicio'; SIM.lista = null;
+    simRender(); window.scrollTo(0, 0);
+  } finally { SIM.saindo = false; }
+}
+
+/* ---------- criar ---------- */
+function simFiltrosForm() {
+  const f = SIM.form;
+  if (f.origem === 'questoes') return typeof qbsFiltros === 'function' ? qbsFiltros() : {};
+  const o = {};
+  for (const k of ['area', 'banca', 'materia', 'tipo']) if (f[k]) o[k] = f[k];
+  return o;
+}
+function simResumoFiltros(o) {
+  const nomes = { area: 'Área', banca: 'Banca', prova: 'Prova', materia: 'Matéria', texto: 'Texto', status: 'Situação', tipo: 'Tipo' };
+  const st = { respondidas: 'respondidas', nao_respondidas: 'não respondidas', acertadas: 'acertadas', erradas: 'erradas' };
+  const p = Object.entries(o).filter(([k]) => nomes[k]).map(([k, v]) => `${nomes[k]}: ${k === 'status' ? st[v] || v : k === 'tipo' ? (v === 'CE' ? 'Certo/Errado' : 'Múltipla escolha') : v}`);
+  if (o.favoritas) p.push('Só favoritas');
+  return p.length ? p.join(' · ') : 'Todas as questões (sem filtro)';
+}
+/* matérias disponíveis para os filtros escolhidos (das facetas da aba Questões, quando houver) */
+function simMaterias() {
+  const fac = (typeof QBS !== 'undefined' && QBS.facetas) || [], o = simFiltrosForm();
+  const m = new Map();
+  for (const r of fac) {
+    if ((o.area && r.area !== o.area) || (o.banca && r.banca !== o.banca) || (o.prova && r.prova !== o.prova) || (o.materia && r.materia !== o.materia) || (o.tipo && r.tipo !== o.tipo)) continue;
+    const k = r.materia && String(r.materia).trim() ? r.materia : '(sem matéria)';
+    m.set(k, (m.get(k) || 0) + (+r.total || 0));
+  }
+  return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0], 'pt-BR'));
+}
+function simLerForm() {
+  const f = SIM.form, v = id => { const el = document.getElementById(id); return el ? el : null; };
+  if (v('simTitulo')) f.titulo = v('simTitulo').value;
+  const orig = document.querySelector('input[name="simOrigem"]:checked'); if (orig) f.origem = orig.value;
+  for (const [id, k] of [['simArea', 'area'], ['simBanca', 'banca'], ['simMateria', 'materia'], ['simTipo', 'tipo'], ['simRegra', 'regra']]) if (v(id)) f[k] = v(id).value;
+  if (v('simQtd')) f.quantidade = v('simQtd').value;
+  if (v('simDur')) f.duracao = v('simDur').value;
+  if (v('simSemTempo')) f.semTempo = v('simSemTempo').checked;
+  if (v('simProp')) f.proporcional = v('simProp').checked;
+  $$('[data-sim-peso]').forEach(el => { const n = el.value.trim(); if (n === '' || +n === 1) delete f.pesos[el.dataset.simPeso]; else f.pesos[el.dataset.simPeso] = n; });
+}
+async function simCriar() {
+  if (SIM.criando) return;
+  simLerForm();
+  const f = SIM.form;
+  const titulo = String(f.titulo || '').trim() || 'Simulado de ' + new Date().toLocaleDateString('pt-BR');
+  const qtd = Math.round(+f.quantidade), dur = f.semTempo ? null : Math.round(+f.duracao);
+  const erro = (msg, campo) => { SIM.criarErro = msg; simRender(); const el = document.getElementById(campo); if (el) el.focus(); };
+  if (!Number.isFinite(qtd) || qtd < 5 || qtd > 120) return erro('A quantidade deve ser de 5 a 120 questões.', 'simQtd');
+  if (dur !== null && (!Number.isFinite(dur) || dur < 5 || dur > 600)) return erro('A duração deve ser de 5 a 600 minutos, ou marque “Sem limite de tempo”.', 'simDur');
+  const pesos = {};
+  for (const [k, n] of Object.entries(f.pesos)) {
+    const x = +String(n).replace(',', '.');
+    if (!Number.isFinite(x) || x < 0 || x > 100) return erro(`Peso inválido para ${k}: use um número de 0 a 100.`, 'simPesos');
+    pesos[k] = x;
+  }
+  SIM.criando = true; SIM.criarErro = ''; simRender();
+  try {
+    const id = await simRpc('criar_simulado', { p_titulo: titulo.slice(0, 120), p_filtros: simFiltrosForm(), p_quantidade: qtd, p_regra: f.regra || 'padrao', p_duracao_min: dur, p_proporcional: !!f.proporcional, p_pesos: pesos });
+    SIM.criando = false; SIM.lista = null; f.titulo = '';
+    await simAbrir(typeof id === 'string' ? id : (id && id.id) || id);
+  } catch (e) {
+    SIM.criando = false;
+    if (e.semMigracao) return;
+    console.warn(e); SIM.criarErro = simErro(e, 'Não consegui criar o simulado agora. Verifique a internet e tente de novo.');
+    simRender(); const el = document.getElementById('simCriarErro'); if (el) el.focus();
+  }
+}
+
+/* ---------- telas ---------- */
+const simData = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
+const simNum = (x, casas = 2) => { const n = +x; return Number.isFinite(n) ? n.toLocaleString('pt-BR', { maximumFractionDigits: casas }) : '–'; };
+const simPct = x => x == null || !Number.isFinite(+x) ? '–' : Math.round(+x * 1000) / 10 + '%';
+const simLetra = (tipo, r) => !r ? '—' : tipo === 'CE' ? (r === 'C' ? 'Certo' : 'Errado') : r;
+function simFmtTempo(s) { s = Math.max(0, +s || 0); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = Math.floor(s % 60); return (h ? h + ' h ' : '') + (h || m ? m + ' min ' : '') + (h ? '' : ss + ' s'); }
+function simViewInicio() {
+  if (SIM.lista === null && !SIM.listaErro) simCarregarLista();
+  simCarregarRegras();
+  const f = SIM.form, regras = SIM.regras || SIM_REGRAS_PADRAO;
+  const fac = (typeof QBS !== 'undefined' && QBS.facetas) || [];
+  const uniq = k => [...new Set(fac.map(r => r[k]).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), 'pt-BR'));
+  const sel = (id, k, rot, vals) => `<label for="${id}">${rot}<select id="${id}" class="input" data-sim-campo><option value="">Todas</option>${vals.map(x => `<option value="${esc(x)}" ${f[k] === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label>`;
+  const regra = regras.find(r => r.codigo === f.regra) || regras[0];
+  const mats = simMaterias();
+  const lista = SIM.lista || [];
+  const emAndamento = lista.filter(s => s.status === 'em_andamento');
+  const statusTxt = { em_andamento: 'Em andamento', finalizado: 'Finalizado', abandonado: 'Abandonado' };
+  return `<div class="view-anim sim">
+    <section class="card">
+      <h1 class="qtitle">Simulados</h1>
+      <p class="muted">Monte uma prova com tempo, responda sem ver o gabarito e veja a nota no fim, com a regra de correção da banca.</p>
+      ${emAndamento.length ? `<p class="msg msg-info sim-aviso" id="simAndamento">Você tem ${plural(emAndamento.length, 'simulado em andamento', 'simulados em andamento')}. <button type="button" class="linkbtn" data-act="sim-abrir" data-id="${esc(emAndamento[0].id)}">Continuar “${esc(emAndamento[0].titulo)}”</button></p>` : ''}
+    </section>
+    <section class="card" aria-labelledby="simNovoT">
+      <h2 class="card-title" id="simNovoT">Novo simulado</h2>
+      <form id="simForm" class="sim-form" novalidate>
+        <label for="simTitulo" class="sim-full">Título<input id="simTitulo" class="input" maxlength="120" data-sim-campo placeholder="Ex.: Simulado TRF – semana 3" value="${esc(f.titulo)}"></label>
+        <fieldset class="sim-full sim-origem"><legend>Questões</legend>
+          <label class="rev-ck"><input type="radio" name="simOrigem" value="questoes" data-sim-campo ${f.origem === 'questoes' ? 'checked' : ''}> Usar os filtros atuais da aba Questões</label>
+          <p class="muted sim-resumo" id="simResumoFiltros">${esc(simResumoFiltros(typeof qbsFiltros === 'function' ? qbsFiltros() : {}))}</p>
+          <label class="rev-ck"><input type="radio" name="simOrigem" value="escolher" data-sim-campo ${f.origem === 'escolher' ? 'checked' : ''}> Escolher aqui</label>
+          ${f.origem === 'escolher' ? `<div class="sim-escolha">
+            ${fac.length ? sel('simArea', 'area', 'Área', uniq('area')) + sel('simBanca', 'banca', 'Banca', uniq('banca')) + sel('simMateria', 'materia', 'Matéria', uniq('materia'))
+              : `<label for="simArea">Área<input id="simArea" class="input" data-sim-campo value="${esc(f.area)}"></label><label for="simBanca">Banca<input id="simBanca" class="input" data-sim-campo value="${esc(f.banca)}"></label><label for="simMateria">Matéria<input id="simMateria" class="input" data-sim-campo value="${esc(f.materia)}"></label>`}
+            <label for="simTipo">Tipo<select id="simTipo" class="input" data-sim-campo><option value="">Todos</option><option value="ME" ${f.tipo === 'ME' ? 'selected' : ''}>Múltipla escolha</option><option value="CE" ${f.tipo === 'CE' ? 'selected' : ''}>Certo/Errado</option></select></label>
+          </div>` : ''}
+        </fieldset>
+        <label for="simQtd">Quantidade de questões<input id="simQtd" class="input" type="number" min="5" max="120" step="1" inputmode="numeric" data-sim-campo value="${esc(f.quantidade)}" aria-describedby="simQtdD"><span class="muted sim-dica" id="simQtdD">De 5 a 120.</span></label>
+        <label for="simRegra">Regra de correção<select id="simRegra" class="input" data-sim-campo aria-describedby="simRegraD">${regras.map(r => `<option value="${esc(r.codigo)}" ${regra && regra.codigo === r.codigo ? 'selected' : ''}>${esc(r.nome)}</option>`).join('')}</select>
+          <span class="muted sim-dica" id="simRegraD">${esc(simExplicarRegra(regra))}</span></label>
+        <label for="simDur">Duração (minutos)<input id="simDur" class="input" type="number" min="5" max="600" step="5" inputmode="numeric" data-sim-campo value="${esc(f.duracao)}" ${f.semTempo ? 'disabled' : ''}></label>
+        <label class="rev-ck sim-ck"><input type="checkbox" id="simSemTempo" data-sim-campo ${f.semTempo ? 'checked' : ''}> Sem limite de tempo</label>
+        <label class="rev-ck sim-full"><input type="checkbox" id="simProp" data-sim-campo ${f.proporcional ? 'checked' : ''} aria-describedby="simPropD"> Distribuir as questões entre as matérias</label>
+        <p class="muted sim-dica sim-full" id="simPropD">Ligado: cada matéria recebe uma parte proporcional ao peso (pesos iguais = partes iguais; peso 0 deixa a matéria de fora). Desligado: sorteio livre entre todas.</p>
+        ${mats.length ? `<details class="sim-full sim-pesos" id="simPesos" ${Object.keys(f.pesos).length ? 'open' : ''}><summary>Pesos por matéria (opcional)</summary>
+          <p class="muted sim-dica">O peso multiplica a nota da matéria no resultado (padrão 1).</p>
+          <div class="sim-pesos-g">${mats.slice(0, 40).map(([m, n], k) => `<label for="simPeso${k}">${esc(m)} <span class="muted">(${n})</span><input id="simPeso${k}" class="input" type="number" min="0" max="100" step="0.5" inputmode="decimal" data-sim-peso="${esc(m)}" value="${esc(f.pesos[m] ?? '')}" placeholder="1"></label>`).join('')}</div>
+        </details>` : ''}
+        ${SIM.criarErro ? `<p class="msg msg-err sim-full" id="simCriarErro" role="alert" tabindex="-1">${esc(SIM.criarErro)}</p>` : ''}
+        <div class="sim-full"><button type="submit" class="btn btn-primary" id="simCriarBtn" ${SIM.criando || SIM.abrindo ? 'disabled' : ''}>${SIM.criando || SIM.abrindo ? 'Preparando…' : 'Começar simulado'}</button></div>
+      </form>
+    </section>
+    <section class="card" aria-labelledby="simHistT">
+      <h2 class="card-title" id="simHistT">Meus simulados</h2>
+      ${SIM.listaErro ? `<p class="qwarn">${esc(SIM.listaErro)}</p><button type="button" class="btn btn-sm" data-act="sim-recarregar">Tentar de novo</button>`
+        : SIM.lista === null ? '<p class="empty" role="status">Carregando…</p>'
+        : !lista.length ? '<p class="empty" id="simHistVazio">Você ainda não fez nenhum simulado.</p>'
+        : `<div class="sim-tab-wrap"><table class="rev-resumo sim-hist" id="simHist"><thead><tr><th scope="col">Simulado</th><th scope="col">Início</th><th scope="col">Questões</th><th scope="col">Situação</th><th scope="col">Nota líquida</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
+          <tbody>${lista.map(s => `<tr data-sim="${esc(s.id)}"><td>${esc(s.titulo)}<br><span class="muted">${esc(s.regra_nome || s.regra || '')}</span></td><td>${esc(simData(s.iniciado_em))}</td>
+            <td>${s.status === 'em_andamento' ? `${+s.respondidas || 0}/${+s.total_questoes || +s.quantidade || 0}` : +s.total_questoes || +s.quantidade || 0}</td>
+            <td>${statusTxt[s.status] || esc(s.status)}</td>
+            <td>${s.resumo ? `${simNum(s.resumo.nota_liquida)} de ${simNum(s.resumo.nota_maxima)} <span class="muted">(${simPct(s.resumo.percentual_liquido)})</span>` : '—'}</td>
+            <td>${s.status === 'em_andamento' ? `<button type="button" class="btn btn-sm" data-act="sim-abrir" data-id="${esc(s.id)}">Continuar</button>` : s.status === 'finalizado' ? `<button type="button" class="btn btn-sm" data-act="sim-resultado" data-id="${esc(s.id)}">Ver resultado</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`}
+      <p class="muted sim-dica">Ranking entre estudantes ainda não está disponível.</p>
+    </section>
+  </div>`;
+}
+function simExplicarRegra(r) {
+  if (!r) return '';
+  const pen = +r.penalidade || 0;
+  const branco = r.em_branco_permitido === false ? ' Questão em branco conta como erro.' : pen > 0 ? ' Em branco não pontua nem desconta.' : '';
+  if (!pen) return 'Erros não descontam: a nota é o número de acertos.' + branco;
+  return (pen === 1 ? 'Cada erro anula um acerto.' : `Cada erro desconta ${simNum(pen, 4)} de um acerto.`) + branco;
+}
+function simViewProva() {
+  const a = SIM.atual, s = a.simulado, qs = a.questoes, q = simQ(), n = qs.length;
+  if (!q) return '<div class="view-anim"><section class="card"><p class="empty">Este simulado não tem questões.</p></section></div>';
+  const resp = qs.filter(x => x.resposta).length;
+  const isCE = q.tipo === 'CE';
+  const ops = isCE ? [['C', 'Certo'], ['E', 'Errado']] : Object.keys(q.alts || {}).sort().map(k => [k, q.alts[k]]);
+  const imgs = (q.img || []).map(k => QB.img && QB.img[k]).filter(x => typeof x === 'string' && x.startsWith('data:image/'));
+  const ms = simRestanteMs();
+  const estado = x => x.resposta ? 'respondida' : 'em branco';
+  return `<div class="view-anim sim sim-prova-v">
+    <section class="card sim-topo" aria-labelledby="simT">
+      <div class="sim-topo-l"><h1 class="card-title" id="simT">${esc(s.titulo)}</h1>
+        <p class="muted">${esc(s.regra_nome || '')} · <span id="simProgresso">${resp} de ${n} respondidas</span></p>
+        <p class="sim-st ${SIM.erroSalvar ? 'sim-st-err' : ''}" id="simSalvo" role="status" aria-live="polite">${esc(SIM.erroSalvar || SIM.salvo)}</p></div>
+      <div class="sim-topo-r">
+        ${ms !== null ? `<div class="sim-relogio-box"><span class="muted">Tempo restante</span><span class="sim-relogio ${ms < 300000 ? 'sim-pouco' : ''}" id="simRelogio" role="timer" aria-live="off">${simFmtRelogio(ms)}</span></div>` : '<div class="sim-relogio-box"><span class="muted">Sem limite de tempo</span></div>'}
+        <button type="button" class="btn btn-primary" data-act="sim-finalizar" id="simFinalizarBtn" ${SIM.finalizando ? 'disabled' : ''}>${SIM.finalizando ? 'Finalizando…' : 'Finalizar'}</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-act="sim-sair">Sair e continuar depois</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-act="sim-abandonar">Abandonar</button>
+      </div>
+    </section>
+    <div class="sim-grade">
+      <article class="card sim-q" id="simQ" tabindex="-1" aria-labelledby="simQT" data-q="${esc(q.questao_id)}">
+        <header class="sim-q-h"><h2 id="simQT">${isCE ? 'Item' : 'Questão'} ${SIM.i + 1} de ${n}</h2>
+          <span class="chip chip-acc">${esc(q.materia || 'Sem matéria')}</span>
+          <span class="muted">${esc([q.banca, q.orgao, q.ano].filter(Boolean).join(' · '))}</span></header>
+        <div class="qc-body">
+          ${imgs.map(src => `<div class="qimg"><img src="${src}" alt="Trecho da prova original com o enunciado da questão" loading="lazy"></div>`).join('')}
+          ${q.ctx ? `<p class="qctx">${esc(q.ctx)}</p>` : ''}
+          <p class="qtext">${esc(q.enun)}</p>
+        </div>
+        <fieldset class="sim-ops ${isCE ? 'sim-ce' : ''}"><legend class="sr-only">Sua resposta</legend>
+          ${ops.map(([k, t]) => `<label class="qopt sim-op ${q.resposta === k ? 'sim-sel' : ''}"><input type="radio" name="simResp" value="${esc(k)}" data-sim-resp="${esc(q.questao_id)}" ${q.resposta === k ? 'checked' : ''} ${SIM.finalizando ? 'disabled' : ''}>${isCE ? `<span class="tx"><b>${esc(t)}</b></span>` : `<span class="lt">${esc(k)}</span><span class="tx">${esc(t)}</span>`}</label>`).join('')}
+        </fieldset>
+        <div class="sim-q-acoes">
+          <label class="rev-ck"><input type="checkbox" id="simMarcar" data-sim-marcar="${esc(q.questao_id)}" ${q.marcada_revisao ? 'checked' : ''}> Marcar para revisar</label>
+          <button type="button" class="btn btn-sm btn-ghost" data-act="sim-limpar" ${q.resposta ? '' : 'disabled'}>Limpar resposta</button>
+          <span class="sim-nav">
+            <button type="button" class="btn btn-sm" data-act="sim-ant" id="simAnt" ${SIM.i === 0 ? 'disabled' : ''} aria-keyshortcuts="ArrowLeft">← Anterior</button>
+            <button type="button" class="btn btn-sm" data-act="sim-prox" id="simProx" ${SIM.i === n - 1 ? 'disabled' : ''} aria-keyshortcuts="ArrowRight">Próxima →</button>
+          </span>
+        </div>
+        <p class="muted sim-dica">Atalhos: ← → mudam de questão; ${isCE ? 'C / E' : 'A – E'} respondem; M marca para revisar.</p>
+      </article>
+      <nav class="card sim-folha" aria-labelledby="simFolhaT">
+        <h2 class="card-title" id="simFolhaT">Folha de respostas</h2>
+        <ol class="sim-folha-g" id="simFolha">${qs.map((x, k) => `<li><button type="button" class="sim-cel ${x.resposta ? 'resp' : 'branco'}${x.marcada_revisao ? ' marc' : ''}" data-act="sim-ir" data-i="${k}" ${k === SIM.i ? 'aria-current="true"' : ''} aria-label="${x.tipo === 'CE' ? 'Item' : 'Questão'} ${k + 1}: ${estado(x)}${x.resposta ? ' (' + esc(simLetra(x.tipo, x.resposta)) + ')' : ''}${x.marcada_revisao ? ', marcada para revisar' : ''}"><span class="sim-cel-n">${k + 1}</span><span class="sim-cel-r" aria-hidden="true">${x.resposta ? esc(x.resposta) : ''}</span></button></li>`).join('')}</ol>
+        <ul class="sim-legenda" aria-label="Legenda"><li><span class="sim-cel resp" aria-hidden="true"></span> Respondida</li><li><span class="sim-cel branco" aria-hidden="true"></span> Em branco</li><li><span class="sim-cel branco marc" aria-hidden="true"></span> Marcada</li></ul>
+      </nav>
+    </div>
+  </div>`;
+}
+function simViewResultado() {
+  const r = SIM.res, s = r.simulado || {}, x = r.resultado || {}, rg = x.regra || {};
+  const pen = +rg.penalidade || 0, errosEf = (+x.erros || 0) + (rg.em_branco_permitido === false ? +x.brancos || 0 : 0);
+  const conta = pen > 0
+    ? `Nota líquida = acertos − ${simNum(pen, 4)} × ${rg.em_branco_permitido === false ? '(erros + brancos)' : 'erros'} = ${+x.acertos || 0} − ${simNum(pen, 4)} × ${errosEf} = ${simNum(x.nota_liquida, 4)}.`
+    : `Nota líquida = acertos = ${simNum(x.nota_liquida, 4)}.`;
+  const pm = Array.isArray(x.por_materia) ? x.por_materia : [];
+  const temPeso = pm.some(m => +m.peso !== 1);
+  const sit = { certa: ['Certa', 'chip-ok'], errada: ['Errada', 'chip-rec'], branco: ['Em branco', ''] };
+  return `<div class="view-anim sim sim-res">
+    <section class="card" aria-labelledby="simResT">
+      <h1 class="qtitle" id="simResT" tabindex="-1">Resultado: ${esc(s.titulo || '')}</h1>
+      <p class="muted">${esc(simData(s.iniciado_em))} · ${esc(rg.nome || s.regra_nome || '')} · tempo ${esc(simFmtTempo(x.tempo_s))}${x.encerrado_por === 'prazo' ? ' · encerrado pelo fim do tempo' : ''}</p>
+      <div class="des-kpis sim-kpis">
+        <div class="card des-kpi des-destaque" id="simNotaLiq"><h3>Nota líquida</h3><span class="des-num">${simNum(x.nota_liquida)}</span><p>de ${simNum(x.nota_maxima)} (${simPct(x.percentual_liquido)})</p></div>
+        <div class="card des-kpi" id="simNotaBruta"><h3>Nota bruta</h3><span class="des-num">${simNum(x.nota_bruta)}</span><p>acertos sem desconto</p></div>
+        <div class="card des-kpi" id="simContagem"><h3>Acertos · erros · brancos</h3><span class="des-num">${+x.acertos || 0} · ${+x.erros || 0} · ${+x.brancos || 0}</span><p>de ${+x.total || 0} questões</p></div>
+        ${temPeso ? `<div class="card des-kpi" id="simNotaPond"><h3>Nota ponderada</h3><span class="des-num">${simNum(x.nota_ponderada)}</span><p>de ${simNum(x.nota_ponderada_maxima)} (${simPct(x.percentual_ponderado)})</p></div>` : ''}
+      </div>
+      <p class="msg msg-info sim-regra" id="simRegraExp"><b>Como a nota foi calculada.</b> ${esc(simExplicarRegra(rg))} ${esc(conta)}</p>
+      ${+x.nao_contabilizadas ? `<p class="qwarn" id="simNaoCont">${plural(+x.nao_contabilizadas, 'questão não entrou', 'questões não entraram')} no seu histórico de desempenho e revisão porque o limite diário de questões do seu plano acabou. A nota acima considera todas.</p>` : ''}
+      <div class="sim-acoes"><button type="button" class="btn btn-primary" data-act="sim-novo">Novo simulado</button><button type="button" class="btn" data-act="sim-voltar">Meus simulados</button></div>
+    </section>
+    <section class="card" aria-labelledby="simPmT">
+      <h2 class="card-title" id="simPmT">Por matéria</h2>
+      <div class="sim-tab-wrap"><table class="rev-resumo" id="simPorMateria"><thead><tr><th scope="col">Matéria</th><th scope="col">Peso</th><th scope="col">Questões</th><th scope="col">Acertos</th><th scope="col">Erros</th><th scope="col">Brancos</th><th scope="col">Nota líquida</th><th scope="col">Pontos (peso × líquida)</th></tr></thead>
+        <tbody>${pm.map(m => `<tr data-materia="${esc(m.materia)}"><td>${esc(m.materia)}</td><td>${simNum(m.peso)}</td><td>${+m.total || 0}</td><td>${+m.acertos || 0}</td><td>${+m.erros || 0}</td><td>${+m.brancos || 0}</td><td>${simNum(m.nota_liquida)}</td><td>${simNum(m.nota_ponderada)} / ${simNum(m.maximo_ponderado)}</td></tr>`).join('')}</tbody></table></div>
+    </section>
+    <section aria-labelledby="simQsT">
+      <h2 class="card-title sim-qs-t" id="simQsT">Questões e gabarito</h2>
+      ${(r.questoes || []).map(q => {
+        const [rot, cls] = sit[q.situacao] || ['', ''];
+        const imgs = (q.img || []).map(k => QB.img && QB.img[k]).filter(v => typeof v === 'string' && v.startsWith('data:image/'));
+        const alts = q.tipo === 'ME' && q.alts ? Object.keys(q.alts).sort().map(k => `<li class="${k === q.gab ? 'sim-gab' : k === q.resposta ? 'sim-errada' : ''}"><b>${esc(k)})</b> ${esc(q.alts[k])}${k === q.gab ? ' <span class="sr-only">(gabarito)</span>' : k === q.resposta ? ' <span class="sr-only">(sua resposta)</span>' : ''}</li>`).join('') : '';
+        return `<article class="card sim-rq sim-rq-${esc(q.situacao)}" id="simR-${+q.ordem}" aria-labelledby="simRT-${+q.ordem}">
+          <header class="sim-q-h"><h3 id="simRT-${+q.ordem}">${q.tipo === 'CE' ? 'Item' : 'Questão'} ${+q.ordem}</h3><span class="chip ${cls}">${rot}</span><span class="chip chip-acc">${esc(q.materia || '')}</span>${q.marcada_revisao ? '<span class="chip">Marcada</span>' : ''}${q.contabilizada === false ? '<span class="chip" title="Fora do limite diário do plano">Não contabilizada</span>' : ''}</header>
+          ${imgs.map(src => `<div class="qimg"><img src="${src}" alt="Trecho da prova original com o enunciado da questão" loading="lazy"></div>`).join('')}
+          ${q.ctx ? `<p class="qctx">${esc(q.ctx)}</p>` : ''}<p class="qtext">${esc(q.enun)}</p>
+          ${alts ? `<ul class="sim-alts">${alts}</ul>` : ''}
+          <p class="sim-rq-resp">Sua resposta: <b>${esc(simLetra(q.tipo, q.resposta))}</b> · Gabarito: <b>${esc(simLetra(q.tipo, q.gab))}</b></p>
+          ${q.obs ? `<p class="muted qobs">${esc(q.obs)}</p>` : ''}
+        </article>`;
+      }).join('')}
+    </section>
+  </div>`;
+}
+function viewSimulados() {
+  if (!SB.sess) return `<div class="view-anim"><section class="card"><h1 class="card-title">Simulados</h1><p class="muted">Entre na sua conta para fazer simulados.</p></section></div>`;
+  if (SIM.ausente) return `<div class="view-anim"><section class="card" id="simIndisponivel"><h1 class="card-title">Simulados</h1><p class="muted">Os simulados ainda não estão disponíveis no servidor. Enquanto isso, continue resolvendo questões na aba Questões.</p></section></div>`;
+  if (SIM.tela === 'prova' && SIM.atual) return simViewProva();
+  if (SIM.tela === 'resultado' && SIM.res) return simViewResultado();
+  if (SIM.abrindo && !SIM.atual) return '<div class="view-anim"><section class="card"><p class="empty" role="status">Abrindo o simulado…</p></section></div>';
+  return simViewInicio();
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act^="sim-"]');
+  if (!el || el.disabled) return;
+  const q = simQ();
+  switch (el.dataset.act) {
+    case 'sim-abrir': simAbrir(el.dataset.id); break;
+    case 'sim-resultado': simVerResultado(el.dataset.id); break;
+    case 'sim-recarregar': SIM.listaErro = ''; SIM.lista = null; simRender(); break;
+    case 'sim-ir': simIr(+el.dataset.i); break;
+    case 'sim-ant': simIr(SIM.i - 1); break;
+    case 'sim-prox': simIr(SIM.i + 1); break;
+    case 'sim-limpar': if (q) simMarcarResposta(q.questao_id, null); break;
+    case 'sim-finalizar': simConfirmarFinalizar(); break;
+    case 'sim-sair': simSair(); break;
+    case 'sim-abandonar': simAbandonar(); break;
+    case 'sim-novo': SIM.res = null; SIM.tela = 'inicio'; SIM.lista = null; simRender(); window.scrollTo(0, 0); { const t = document.getElementById('simTitulo'); if (t) t.focus(); } break;
+    case 'sim-voltar': SIM.res = null; SIM.tela = 'inicio'; SIM.lista = null; simRender(); window.scrollTo(0, 0); break;
+  }
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (!el.dataset) return;
+  if (el.dataset.simResp) { simMarcarResposta(el.dataset.simResp, el.value); const n = document.querySelector(`input[name="simResp"][value="${el.value}"]`); if (n) n.focus({ preventScroll: true }); return; }
+  if (el.dataset.simMarcar) { simMarcarResposta(el.dataset.simMarcar, undefined, el.checked); return; }
+  if (el.dataset.simCampo !== undefined || el.dataset.simPeso !== undefined) {
+    simLerForm();
+    // trocar a origem, a regra ou os filtros muda o que aparece no formulário
+    if (el.name === 'simOrigem' || ['simRegra', 'simSemTempo', 'simArea', 'simBanca', 'simMateria', 'simTipo'].includes(el.id)) { SIM.criarErro = ''; simRender(); }
+  }
+});
+document.addEventListener('input', e => { const el = e.target; if (el.dataset && (el.dataset.simCampo !== undefined || el.dataset.simPeso !== undefined) && el.closest('#simForm')) simLerForm(); });
+document.addEventListener('submit', e => { if (e.target && e.target.id === 'simForm') { e.preventDefault(); simCriar(); } });
+/* teclado na prova: ← → navegam, letras respondem, M marca (fora de campos de texto e diálogos) */
+document.addEventListener('keydown', e => {
+  if (ui.tab !== 'simulados' || SIM.tela !== 'prova' || !SIM.atual || SIM.finalizando) return;
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || $('#dialog-root').children.length) return;
+  const t = e.target;
+  if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) && !(t.type === 'checkbox')) {
+    if (!(t.name === 'simResp' && /^[a-eA-EmM]$/.test(e.key))) return;   // nos rádios as setas ficam com o navegador
+  }
+  const q = simQ(); if (!q) return;
+  if (e.key === 'ArrowLeft') { e.preventDefault(); simIr(SIM.i - 1); return; }
+  if (e.key === 'ArrowRight') { e.preventDefault(); simIr(SIM.i + 1); return; }
+  if (e.key === 'm' || e.key === 'M') { e.preventDefault(); simMarcarResposta(q.questao_id, undefined, !q.marcada_revisao); return; }
+  const k = e.key.length === 1 ? e.key.toUpperCase() : '';
+  const validas = q.tipo === 'CE' ? ['C', 'E'] : Object.keys(q.alts || {});
+  if (k && validas.includes(k)) { e.preventDefault(); simMarcarResposta(q.questao_id, k); }
+});
+/* ao voltar para a aba do navegador, confere o prazo com o servidor */
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && SIM.atual && SIM.tela === 'prova' && simRestanteMs() !== null && simRestanteMs() <= 0) simFinalizar(true);
+});
+/* ==== fim simulados Sprint 5 ==== */
 
 /* =========================================================
    Eventos (delegação)
@@ -4858,6 +6027,95 @@ window.addEventListener('hashchange', () => {
   if (h && h !== ui.tab && TABS.some(t => t.id === h)) go(h, { keepScroll: true });
 });
 
+/* ==== onboarding (Sprint 5) ====
+   Primeira entrada de uma conta sem respostas, sem editais e sem a marca de concluído/dispensado
+   (localStorage por usuário): cartão de 3 passos abaixo das boas-vindas — área de interesse (de
+   opcoes_filtros quando a 0004 existe; senão das questões carregadas no navegador), meta diária de
+   questões (S.profile.metaQuestoesDia, sincroniza com estado_usuario) e "Resolver minhas primeiras
+   questões", que abre Questões com a área já filtrada. Concluir ou dispensar não mostra de novo. */
+const ONB = { pronto: false, area: null, meta: null, marcado: new Set() };
+const onbChave = () => 'estudosConcurso.onboarding.' + (SB.sess && SB.sess.user ? SB.sess.user.id : '');
+function onbMarcado() {
+  if (!SB.sess) return true;
+  if (ONB.marcado.has(onbChave())) return true;
+  try { return !!localStorage.getItem(onbChave()); } catch (e) { return false; }
+}
+function onbMarcar(v) {
+  ONB.marcado.add(onbChave());   // vale nesta página mesmo se o navegador bloquear o armazenamento
+  try { localStorage.setItem(onbChave(), JSON.stringify({ v, em: new Date().toISOString() })); } catch (e) {}
+}
+function onbVisivel() {
+  return ONB.pronto && !!SB.sess && !S.editais.length && !Object.keys(S.qb.ans || {}).length && !onbMarcado();
+}
+/* chamado ao fim do primeiro syncPull: se a sincronização falhou, não sabemos se a conta tem respostas */
+function onbDepoisDoPull() {
+  ONB.pronto = SYNC.status !== 'err';
+  if (onbVisivel() && !active() && !document.getElementById('onbCard')) renderView();
+}
+/* áreas com questões: facetas do servidor (0004) ou o banco carregado no navegador (sem a 0004) */
+function onbAreas() {
+  const m = new Map();
+  if (QBS.on) { for (const r of QBS.facetas) if (r.area) m.set(r.area, (m.get(r.area) || 0) + (+r.total || 0)); }
+  else if (qbState === 'ok') { for (const q of QB.q) if (q.area) m.set(q.area, (m.get(q.area) || 0) + 1); }
+  return [...m.entries()].sort((a, b) => String(a[0]).localeCompare(String(b[0]), 'pt-BR'));
+}
+function onbCartao() {
+  if (!onbVisivel()) return '';
+  const areas = onbAreas();
+  if (ONB.area === null) ONB.area = S.profile.areaInteresse && areas.some(([a]) => a === S.profile.areaInteresse) ? S.profile.areaInteresse : '';
+  if (ONB.meta === null) ONB.meta = S.profile.metaQuestoesDia || 10;
+  const opc = [['', 'Todas as áreas', 0], ...areas.map(([a, n]) => [a, a, n])];
+  return `<section class="card onb view-anim" id="onbCard" aria-labelledby="onbT">
+    <div class="onb-head"><h2 id="onbT">Primeiros passos</h2>
+      <button type="button" class="icon-btn" data-act="onb-dispensar" aria-label="Dispensar primeiros passos" title="Dispensar">${ICON.x}</button></div>
+    <p class="onb-intro">Três passos rápidos para começar a resolver questões. Dá para mudar tudo depois.</p>
+    <ol class="onb-steps">
+      <li><fieldset><legend>1. Escolha sua área de interesse</legend>
+        <div class="onb-areas">${opc.map(([v, rot, n], i) => `<label><input type="radio" name="onbArea" id="onbArea${i}" value="${esc(v)}" ${ONB.area === v ? 'checked' : ''}><span>${esc(rot)}${n ? ` <span class="muted">(${n})</span>` : ''}</span></label>`).join('')}</div>
+        ${areas.length ? '' : '<p class="muted" style="margin:8px 0 0">As áreas aparecem aqui assim que as questões forem carregadas.</p>'}
+      </fieldset></li>
+      <li><label class="onb-step-t" for="onbMeta">2. Defina sua meta diária</label>
+        <div class="onb-meta"><input class="input" type="number" id="onbMeta" min="1" max="200" step="1" inputmode="numeric" value="${esc(String(ONB.meta))}" aria-describedby="onbMetaU"><span id="onbMetaU">questões por dia</span></div></li>
+      <li><span class="onb-step-t">3. Comece agora</span>
+        <button type="button" class="btn btn-primary" data-act="onb-iniciar">Resolver minhas primeiras questões</button></li>
+    </ol>
+    <div class="onb-foot"><button type="button" class="linkbtn" data-act="onb-dispensar">Agora não</button></div>
+  </section>`;
+}
+function onbIniciar() {
+  const r = document.querySelector('input[name="onbArea"]:checked');
+  if (r) ONB.area = r.value;
+  const mi = document.getElementById('onbMeta');
+  if (mi) ONB.meta = mi.value;
+  const meta = Math.max(1, Math.min(200, Math.round(+ONB.meta) || 10));
+  S.profile.metaQuestoesDia = meta;
+  if (ONB.area) S.profile.areaInteresse = ONB.area; else delete S.profile.areaInteresse;
+  save();
+  onbMarcar('concluido');
+  ui.qf = { ...ui.qf, area: ONB.area || '', banca: '', prova: '', materia: '', st: 'todas', q: '', fav: false };
+  ui.qpage = 0; ui.qkeep.clear();
+  go('questoes');
+  toast(`Meta de ${meta} ${meta === 1 ? 'questão' : 'questões'} por dia salva. Bons estudos!`, 'ok');
+}
+function onbDispensar() {
+  onbMarcar('dispensado');
+  renderView();
+  const b = document.querySelector('[data-act="go-import"]'); if (b) b.focus();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-act^="onb-"]');
+  if (!b) return;
+  if (b.dataset.act === 'onb-iniciar') onbIniciar();
+  else if (b.dataset.act === 'onb-dispensar') onbDispensar();
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el && el.name === 'onbArea') ONB.area = el.value;
+  else if (el && el.id === 'onbMeta') ONB.meta = el.value;
+});
+document.addEventListener('input', e => { if (e.target && e.target.id === 'onbMeta') ONB.meta = e.target.value; });
+/* ==== fim onboarding (Sprint 5) ==== */
+
 /* =========================================================
    Início
    ========================================================= */
@@ -4865,7 +6123,8 @@ S = load();
 {
   const h = /access_token=|error_description=/.test(location.hash) ? '' : location.hash.slice(1);
   ui.tab = TABS.some(t => t.id === h) ? h : 'dashboard';
-  if (!S.editais.length && ui.tab !== 'editais' && ui.tab !== 'questoes' && ui.tab !== 'revisao' && ui.tab !== 'desempenho' /* Sprint 4 */) ui.tab = 'dashboard';
+  if (cadLerLink(h)) ui.tab = 'cadernos';   /* cadernos Sprint 5: link compartilhado #caderno=<código> */
+  if (!S.editais.length && ui.tab !== 'editais' && ui.tab !== 'questoes' && ui.tab !== 'revisao' && ui.tab !== 'desempenho' && ui.tab !== 'cadernos' && ui.tab !== 'simulados' /* Sprint 4 e 5 */) ui.tab = 'dashboard';
 }
 render();
 (async () => {
@@ -4882,7 +6141,9 @@ window.__estudos = {
   setToday(d) { TODAY_OVERRIDE = d; checkDay(); }, today, amap, statsFor, pdfToText,
   v2: V2,   /* resolução v2 */
   syncPull, syncAguardar,   /* correções Sprint 3: ganchos de teste */
-  des: DES   /* desempenho Sprint 4 */
+  des: DES,   /* desempenho Sprint 4 */
+  cad: CAD,   /* cadernos Sprint 5 */
+  sim: SIM   /* simulados Sprint 5 */
 };
 }
 </script>
