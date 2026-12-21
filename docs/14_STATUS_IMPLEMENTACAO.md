@@ -1,6 +1,6 @@
 # 14 — Status de implementação (memória do projeto)
 
-**Última atualização:** 18/12/2026 · **Fase atual:** Sprint 4 (migrações até 0006 aplicadas; 0007–0009 entregues ao dono; 0010–0012 no PR do Sprint 4).
+**Última atualização:** 21/12/2026 · **Fase atual:** Sprint 5 mesclado (migrações até 0006 aplicadas; 0007–0009, 0010–0012 e 0013–0015 entregues ao dono para colar no SQL Editor).
 
 ## Contexto técnico em uma página
 
@@ -11,6 +11,7 @@
 - Sprint 2: questões oficiais só por RPC (`buscar_questoes`); `favoritos`, `anotacoes`, `denuncias`, `logs_auditoria`, `exclusoes_conta`; RPCs `exportar_meus_dados`, `excluir_minha_conta`, `aceitar_termos`. Versão dos termos: `TERMOS_VERSAO` em index.html = `#versao` em termos/privacidade.
 - Sprint 3: `admin.html` (painel separado, RPCs `admin_*` com checagem de papel); planos em `planos`/`assinaturas`/`configuracoes` (`cobranca_ativa` false = beta ilimitado); `plano_atual()`; cota em `responder()`.
 - Sprint 4: aba Planos no admin; `revisoes` (FSRS-5, gatilho em `tentativas`), abas "Revisão" e "Desempenho" (`meu_desempenho`).
+- Sprint 5: `cadernos`/`caderno_questoes` (0013, aba Cadernos, link público `#caderno=`), `regras_banca`/`simulados`/`simulado_questoes` (0014, aba Simulados, prazo no servidor), `exportar_meus_dados` com cadernos e simulados (0015); landing `inicio.html` e onboarding "Primeiros passos" (perfil ganha meta diária e área).
 - Testes: `supabase/tests/run.sh` (banco, Postgres local/CI) e `tests/e2e/*.test.mjs` (infra comum em `_infra.mjs`) (Playwright com Supabase simulado). CI em `.github/workflows/ci.yml`.
 - Migrações: base = `supabase/01_estrutura.sql` (até haver dump do banco real); novas em `supabase/migrations/` (aplicar no SQL Editor, em ordem).
 - Papéis: `perfis.papel` (admin, editor, professor, moderador, suporte, estudante). Correção de respostas: RPC `responder()`; histórico em `tentativas`.
@@ -18,7 +19,7 @@
 
 ## Maturidade (ver 00, seção 6)
 
-Média ~15%. Maiores: Autenticação 46%, Sincronização 40%, Questões do usuário 36%. Zerados: cadernos, simulados, comunidade, IA, billing, admin, landing, LGPD, testes/CI, monitoramento.
+Média ~15%. Maiores: Autenticação 46%, Sincronização 40%, Questões do usuário 36%. Zerados na Fase 0: cadernos, simulados, comunidade, IA, billing, admin, landing, LGPD, testes/CI, monitoramento. Já entregues desde então: testes/CI, LGPD (sem revisão jurídica), admin v1, cadernos, simulados v1, landing v1.
 
 ## Bloqueios P0 abertos
 
@@ -36,11 +37,11 @@ D-01/S-05 repo público com dados · D-02/S-01 gabaritos legíveis (resolvido no
 
 1. Autorizar tornar o repositório privado (e decidir se limpa o histórico com os dados).
 2. Fornecer dump do esquema real do Supabase.
-3. Rodar as migrações 0003–0006 no SQL Editor depois que o site do Sprint 2 estiver publicado.
+3. Colar no SQL Editor, em ordem, os arquivos de `/mnt/project-files/` `sprint3/` (0007–0009), `sprint4/` (0010–0012) e `sprint5/` (0013–0015), se ainda não colou (0003–0006 já aplicadas).
 4. Aprovar o provedor de pagamento recomendado (Asaas).
 4. Criar projeto Supabase de homologação.
 5. Contratar validação jurídica sobre conteúdo.
 
 ## Próxima etapa recomendada
 
-Sprint 5: cadernos personalizados (filtros salvos, públicos/privados), simulados v1 (regras de banca, cronômetro, correção), landing page e onboarding. Pagamento (Asaas) depende da conta do dono. Imagens no Storage e taxonomia normalizada continuam no backlog.
+Sprint 6: pagamento (Asaas, depende da conta do dono), imagens no Storage, taxonomia normalizada (matérias/assuntos), relatório de simulado com comparação entre tentativas e ranking opcional. Antes de cobrar: repo privado, Supabase Pro e revisão jurídica.
