@@ -261,7 +261,10 @@ begin
     values (v_uid, v_it.questao_id, v_it.resposta, v_ok, case when v_ok then 1 else 0 end,
             case when v_ok then 0 else 1 end, v_quando)
     on conflict (user_id, questao_id) do update set
-      marcada = excluded.marcada, acertou = excluded.acertou,
+      -- a última resposta só muda se a do simulado for mais nova (respondeu a mesma questão
+      -- depois, em Questões ou noutro simulado: aquela continua valendo); contadores sempre somam
+      marcada = case when r.respondida_em is null or excluded.respondida_em >= r.respondida_em then excluded.marcada else r.marcada end,
+      acertou = case when r.respondida_em is null or excluded.respondida_em >= r.respondida_em then excluded.acertou else r.acertou end,
       acertos = r.acertos + excluded.acertos, erros = r.erros + excluded.erros,
       respondida_em = greatest(r.respondida_em, excluded.respondida_em);
   end loop;

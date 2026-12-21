@@ -1,5 +1,7 @@
 -- Migração 0015: exportar_meus_dados inclui cadernos (com questões escolhidas)
 -- e simulados (com questões e respostas), só os da própria conta.
+-- Também (0014, revisão do PR): finalizar um simulado não troca por uma resposta
+-- mais velha a última resposta dada depois em Questões.
 -- Transação desfeita no fim.
 \set ON_ERROR_STOP 1
 set client_min_messages = notice;
@@ -42,5 +44,22 @@ do $$ declare j jsonb; c jsonb; s jsonb; v_cad uuid; v_sim uuid; begin
     raise exception 'FALHA: simulado exportado %', s; end if;
   if j::text like '%Da outra conta%' then raise exception 'FALHA: exportação vazou dados de outra conta'; end if;
   raise notice 'ok  exportar_meus_dados inclui cadernos e simulados (com questões) só da própria conta';
+end $$;
+-- finalizar não sobrescreve resposta mais nova dada fora do simulado
+do $$ declare v_sim uuid; v_q text; r record; begin
+  v_sim := public.criar_simulado('Ordem', '{"area":"ExpTeste"}', 5);
+  select questao_id into v_q from public.simulado_questoes where simulado_id = v_sim and ordem = 1;
+  perform public.responder_simulado(v_sim, v_q, 'E');   -- errada (gab C), dada "antes"
+  reset role;
+  update public.simulado_questoes set respondida_em = now() - interval '1 hour' where simulado_id = v_sim and ordem = 1;
+  insert into public.respostas (user_id, questao_id, marcada, acertou, acertos, erros, respondida_em)
+  values (auth.uid(), v_q, 'C', true, 1, 0, now())   -- respondida depois em Questões
+  on conflict (user_id, questao_id) do update set marcada = 'C', acertou = true, acertos = 1, erros = 0, respondida_em = now();
+  set local role authenticated;
+  perform public.finalizar_simulado(v_sim);
+  select * into r from public.respostas where user_id = auth.uid() and questao_id = v_q;
+  if r.marcada <> 'C' or not r.acertou or r.erros <> 1 or r.acertos <> 1 then
+    raise exception 'FALHA: finalizar trocou a resposta mais nova pela do simulado %', row_to_json(r); end if;
+  raise notice 'ok  finalizar soma o erro no histórico mas mantém a resposta mais nova dada em Questões';
 end $$;
 rollback;

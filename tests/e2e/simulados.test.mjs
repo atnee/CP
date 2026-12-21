@@ -78,6 +78,7 @@ function backend(est = {}) {
       }
       case 'responder_simulado': {
         est.chamadas.push({ nome, body });
+        if (est.falharResponder) return erro(503, 'XX000', 'Serviço indisponível.');
         const s = doUsuario(); if (!s) return erro(500, 'P0002', 'Simulado não encontrado.');
         if (s.status !== 'em_andamento') return erro(500, '55000', 'Este simulado já foi encerrado.');
         if (vencido(s)) return erro(500, '55000', 'Tempo esgotado: a resposta não foi gravada.');
@@ -235,6 +236,32 @@ test('simulados: erro do servidor aparece no formulário e abandonar volta ao in
   await page.locator('#simHist tr[data-sim="sim-1"]').waitFor();
   assert.match(await page.textContent('#simHist tr[data-sim="sim-1"]'), /Abandonado/);
   assert.equal(await page.locator('#simHist tr[data-sim="sim-1"] button').count(), 0);
+  assert.deepEqual(problemas, []);
+  await ctx.close();
+});
+
+test('simulados: com resposta não salva, sair e finalizar ficam bloqueados até gravar', async () => {
+  const est = {};
+  const { page, ctx, problemas } = await abrirSim(est);
+  await page.waitForSelector('#simForm');
+  await page.fill('#simQtd', '5');
+  await page.check('#simSemTempo');
+  await page.click('#simCriarBtn');
+  await page.waitForSelector('#simQ');
+  est.falharResponder = true;
+  await page.click('#simQ label.sim-op:has-text("Certo")');
+  await page.click('[data-act="sim-sair"]');
+  await page.locator('.toast.err:has-text("não salvas")').first().waitFor({ timeout: 15000 });
+  assert.equal(await page.locator('#simQ').count(), 1, 'continua na prova');
+  await page.click('[data-act="sim-finalizar"]');
+  await page.click('[data-dlg=yes]');
+  await page.locator('.toast.err:has-text("continua aberto")').waitFor({ timeout: 15000 });
+  assert.equal(chamadas(est, 'finalizar_simulado').length, 0, 'não finalizou com resposta pendente');
+  assert.equal(await page.locator('#simQ').count(), 1);
+  est.falharResponder = false;
+  await page.click('[data-act="sim-sair"]');
+  await page.waitForSelector('#simForm', { timeout: 15000 });
+  assert.equal(est.sims.get('sim-1').qs[0].resposta, 'C', 'a resposta pendente foi gravada antes de sair');
   assert.deepEqual(problemas, []);
   await ctx.close();
 });

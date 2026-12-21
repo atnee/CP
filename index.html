@@ -5414,10 +5414,17 @@ async function simFinalizar(auto) {
   const id = SIM.atual.simulado.id;
   SIM.finalizando = true; simPararRelogio(); simRender();
   try {
-    if (!auto) await simEsperarGravacao();
+    if (!auto) {
+      await simEsperarGravacao();
+      if (SIM.salvando || SIM.sujas.size) {   // revisão Sprint 5: não finaliza com resposta ainda não salva
+        SIM.finalizando = false; simIniciarRelogio();
+        toast('Ainda há respostas não salvas (verifique a internet). O simulado continua aberto; tente finalizar de novo.', 'err');
+        simRender(); return;
+      }
+    }
     await simRpc('finalizar_simulado', { p_id: id });
     simGuardar(null);
-    if (typeof estudoMudou === 'function') estudoMudou();   // revisão e desempenho recarregam
+    simDepoisDeFinalizar();
     toast(auto ? 'Tempo esgotado: o simulado foi finalizado com as respostas salvas.' : 'Simulado finalizado.', 'ok');
     SIM.finalizando = false;
     SIM.lista = null;
@@ -5450,15 +5457,37 @@ async function simAbandonar() {
   try {
     const r = await simRpc('abandonar_simulado', { p_id: id });
     simGuardar(null); simPararRelogio();
-    if (r && r.status === 'finalizado') { toast('O tempo já tinha acabado: o simulado foi finalizado.', 'ok'); if (typeof estudoMudou === 'function') estudoMudou(); await simVerResultado(id); return; }
+    if (r && r.status === 'finalizado') { toast('O tempo já tinha acabado: o simulado foi finalizado.', 'ok'); simDepoisDeFinalizar(); await simVerResultado(id); return; }
     SIM.atual = null; SIM.tela = 'inicio'; SIM.lista = null; toast('Simulado abandonado.', 'ok');
   } catch (e) { if (!e.semMigracao) { console.warn(e); toast(simErro(e, 'Não consegui abandonar agora.'), 'err'); } }
   simRender();
 }
-function simSair() {
-  simPararRelogio(); simGuardar(null);
-  SIM.atual = null; SIM.tela = 'inicio'; SIM.lista = null;
-  simRender(); window.scrollTo(0, 0);
+/* revisão Sprint 5: a finalização grava respostas/tentativas no servidor. Revisão, desempenho e
+   cadernos recarregam (estudoMudou); a aba Questões puxa as respostas e descarta o cache das páginas
+   e dos totais, para "respondidas/erradas" e os cartões refletirem o simulado sem recarregar. */
+function simDepoisDeFinalizar() {
+  if (typeof estudoMudou === 'function') estudoMudou();
+  if (typeof QBS !== 'undefined' && QBS.on) { qbsInvalidar(); qbsAtualizarFacetas(); }
+  if (SB.sess && SYNC.pushed) syncPull(false).then(() => {
+    if (typeof QBS !== 'undefined' && QBS.on) qbsInvalidar();
+    if (ui.tab === 'questoes') { const y = window.scrollY; renderView(); window.scrollTo(0, y); }
+  }).catch(e => console.warn(e));
+}
+/* revisão Sprint 5: só sai depois de gravar as respostas pendentes; sem conseguir, fica na prova */
+async function simSair() {
+  if (!SIM.atual || SIM.saindo) return;
+  SIM.saindo = true;
+  try {
+    await simEsperarGravacao();
+    if (!SIM.atual || SIM.tela !== 'prova') return;   // o servidor encerrou a prova enquanto gravava
+    if (SIM.salvando || SIM.sujas.size) {
+      toast('Ainda há respostas não salvas (verifique a internet). Continue aqui e tente sair de novo.', 'err');
+      return;
+    }
+    simPararRelogio(); simGuardar(null);
+    SIM.atual = null; SIM.tela = 'inicio'; SIM.lista = null;
+    simRender(); window.scrollTo(0, 0);
+  } finally { SIM.saindo = false; }
 }
 
 /* ---------- criar ---------- */
