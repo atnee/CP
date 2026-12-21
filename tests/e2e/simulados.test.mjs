@@ -90,6 +90,7 @@ function backend(est = {}) {
       }
       case 'finalizar_simulado': {
         est.chamadas.push({ nome, body });
+        if (est.falharFinalizar) return erro(503, 'XX000', 'Serviço indisponível.');
         const s = doUsuario(); if (!s) return erro(500, 'P0002', 'Simulado não encontrado.');
         await json(route, 200, finalizar(s)); return true;
       }
@@ -262,6 +263,26 @@ test('simulados: com resposta não salva, sair e finalizar ficam bloqueados até
   await page.click('[data-act="sim-sair"]');
   await page.waitForSelector('#simForm', { timeout: 15000 });
   assert.equal(est.sims.get('sim-1').qs[0].resposta, 'C', 'a resposta pendente foi gravada antes de sair');
+  assert.deepEqual(problemas, []);
+  await ctx.close();
+});
+
+test('simulados: se finalizar falhar, o relógio volta a correr e finaliza sozinho no prazo', async () => {
+  const est = { prazoMs: 6000 };
+  const { page, ctx, problemas } = await abrirSim(est);
+  await page.waitForSelector('#simForm');
+  await page.fill('#simQtd', '5');
+  await page.click('#simCriarBtn');
+  await page.waitForSelector('#simQ');
+  est.falharFinalizar = true;
+  await page.click('[data-act="sim-finalizar"]');
+  await page.click('[data-dlg=yes]');
+  await page.locator('.toast.err').first().waitFor();
+  assert.equal(await page.locator('#simQ').count(), 1, 'a prova continua aberta');
+  const r1 = await page.textContent('#simRelogio');
+  await page.waitForFunction(r => document.getElementById('simRelogio') && document.getElementById('simRelogio').textContent !== r, r1, { timeout: 4000 });
+  est.falharFinalizar = false;
+  await page.waitForSelector('#simNotaLiq', { timeout: 15000 });
   assert.deepEqual(problemas, []);
   await ctx.close();
 });

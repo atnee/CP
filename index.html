@@ -5434,6 +5434,7 @@ async function simFinalizar(auto) {
     if (e.semMigracao) return;
     console.warn(e); toast(simErro(e, 'Não consegui finalizar agora. Verifique a internet e tente de novo.'), 'err');
     if (SIM.atual && simRestanteMs() !== null && simRestanteMs() <= 0) setTimeout(() => simFinalizar(true), 5000);
+    else if (SIM.atual) simIniciarRelogio();   /* revisão Sprint 5: a prova continua; o relógio volta a correr e finaliza no prazo */
     simRender();
   }
 }
