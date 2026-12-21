@@ -193,6 +193,23 @@ textarea.input{min-height:120px;resize:vertical;line-height:1.5}
 .welcome svg{margin:0 auto 18px;width:180px;height:auto}
 .welcome h1{font-size:28px;font-weight:800;letter-spacing:-.02em;margin-bottom:10px}
 .welcome p{color:var(--muted);margin-bottom:24px;font-size:16px}
+/* onboarding (Sprint 5) */
+.onb{max-width:640px;margin:0 auto 24px;padding:24px 26px}
+.onb-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.onb-head h2{margin:0;font-size:20px;font-weight:800}
+.onb-intro{color:var(--muted);margin:6px 0 16px}
+.onb-steps{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.onb-steps > li{border:1px solid var(--border);border-radius:16px;padding:14px 16px;background:var(--glass)}
+.onb-steps fieldset{border:0;margin:0;padding:0;min-width:0}
+.onb-steps legend,.onb-step-t{font-weight:700;padding:0;margin-bottom:8px;display:block}
+.onb-areas{display:flex;flex-wrap:wrap;gap:8px}
+.onb-areas label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid var(--border-2);border-radius:999px;cursor:pointer;background:var(--input-bg)}
+.onb-areas label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.onb-areas input{accent-color:var(--accent);width:18px;height:18px;margin:0}
+.onb-areas input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.onb-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.onb-meta .input{width:110px}
+.onb-foot{display:flex;justify-content:flex-end;margin-top:8px}
 
 /* ---------- dashboard ---------- */
 .dash{display:grid;gap:16px;grid-template-columns:repeat(12,minmax(0,1fr))}
@@ -567,6 +584,8 @@ details.fmt pre{background:var(--input-bg);border:1px solid var(--border);border
 .auth-check{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;margin:4px 0}.auth-check input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--accent)}
 .auth-check a{color:var(--accent-text);text-underline-offset:3px}
 .auth-legal{font-size:12.5px;color:var(--faint);text-align:center;margin:0}
+/* landing page (Sprint 5) */
+.auth-conhecer a{display:inline-block;padding:6px 0}
 .conta-dlg{width:min(100%,540px);max-height:calc(100vh - 40px);overflow:auto}
 .conta-dlg h3{font-size:15px;font-weight:700;margin:18px 0 4px}
 .conta-dlg .input{width:100%;margin-top:6px}
@@ -983,6 +1002,9 @@ function normalize(d) {
   const s = blank();
   const p = obj(d.profile);
   s.profile = { name: String(p.name || ''), role: String(p.role || ''), photo: typeof p.photo === 'string' && p.photo.startsWith('data:image/') ? p.photo : '' };
+  /* onboarding (Sprint 5): meta diária e área de interesse no perfil (sincronizam com estado_usuario); só entram quando definidas */
+  { const mq = Math.round(+p.metaQuestoesDia || 0); if (mq >= 1 && mq <= 500) s.profile.metaQuestoesDia = mq; }
+  if (typeof p.areaInteresse === 'string' && p.areaInteresse.trim()) s.profile.areaInteresse = p.areaInteresse.trim().slice(0, 120);
   s.theme = d.theme === 'light' ? 'light' : 'dark';
   s.editais = d.editais.map(normEdital);
   s.activeId = s.editais.some(e => e.id === d.activeId) ? d.activeId : (s.editais[0] ? s.editais[0].id : null);
@@ -2261,7 +2283,7 @@ function renderDrawer() {
 function renderView() {
   const ed = active();
   const v = $('#view');
-  if (!ed && ui.tab !== 'editais' && ui.tab !== 'questoes' && ui.tab !== 'revisao' && ui.tab !== 'desempenho' && ui.tab !== 'cadernos' && ui.tab !== 'simulados' /* revisão/desempenho Sprint 4, cadernos/simulados Sprint 5 */) { v.innerHTML = viewWelcome(); return; }
+  if (!ed && ui.tab !== 'editais' && ui.tab !== 'questoes' && ui.tab !== 'revisao' && ui.tab !== 'desempenho' && ui.tab !== 'cadernos' && ui.tab !== 'simulados' /* revisão/desempenho Sprint 4, cadernos/simulados Sprint 5 */) { v.innerHTML = viewWelcome() + onbCartao() /* onboarding (Sprint 5) */; return; }
   switch (ui.tab) {
     case 'disciplinas': v.innerHTML = viewDisciplinas(ed); break;
     case 'registrar': v.innerHTML = viewRegistrar(ed); break;
@@ -3762,6 +3784,7 @@ function showAuth(msg, kind) {
       ${m === 'entrar' ? `<button type="button" class="linkbtn" data-auth="criar">Criar conta</button><button type="button" class="linkbtn" data-auth="esqueci">Esqueci a senha</button>` : m === 'nova' ? '' : `<button type="button" class="linkbtn" data-auth="entrar">Já tenho conta: entrar</button>`}
     </div>
     ${contaLinksLegais('auth-legal') /* conta/LGPD (Sprint 2) */}
+    <p class="auth-legal auth-conhecer"><a href="inicio.html">Conhecer a plataforma</a></p>${'' /* landing page (Sprint 5) */}
   </form>`;
   el.querySelector('form').addEventListener('submit', authSubmit);
   el.querySelectorAll('[data-auth]').forEach(b => b.addEventListener('click', () => { const em = document.getElementById('authEmail'); if (em) AUTH.email = em.value; AUTH.mode = b.dataset.auth; AUTH.msg = ''; showAuth(); }));
@@ -3849,6 +3872,7 @@ async function startSession() {
   setSync('connecting');
   await loadBank();
   await syncPull(true);
+  onbDepoisDoPull();   /* onboarding (Sprint 5): só decide depois de saber se a conta tem respostas */
 }
 async function syncPull(first) {
   if (!SB.sess) return;
@@ -5954,6 +5978,95 @@ window.addEventListener('hashchange', () => {
   const h = location.hash.slice(1);
   if (h && h !== ui.tab && TABS.some(t => t.id === h)) go(h, { keepScroll: true });
 });
+
+/* ==== onboarding (Sprint 5) ====
+   Primeira entrada de uma conta sem respostas, sem editais e sem a marca de concluído/dispensado
+   (localStorage por usuário): cartão de 3 passos abaixo das boas-vindas — área de interesse (de
+   opcoes_filtros quando a 0004 existe; senão das questões carregadas no navegador), meta diária de
+   questões (S.profile.metaQuestoesDia, sincroniza com estado_usuario) e "Resolver minhas primeiras
+   questões", que abre Questões com a área já filtrada. Concluir ou dispensar não mostra de novo. */
+const ONB = { pronto: false, area: null, meta: null, marcado: new Set() };
+const onbChave = () => 'estudosConcurso.onboarding.' + (SB.sess && SB.sess.user ? SB.sess.user.id : '');
+function onbMarcado() {
+  if (!SB.sess) return true;
+  if (ONB.marcado.has(onbChave())) return true;
+  try { return !!localStorage.getItem(onbChave()); } catch (e) { return false; }
+}
+function onbMarcar(v) {
+  ONB.marcado.add(onbChave());   // vale nesta página mesmo se o navegador bloquear o armazenamento
+  try { localStorage.setItem(onbChave(), JSON.stringify({ v, em: new Date().toISOString() })); } catch (e) {}
+}
+function onbVisivel() {
+  return ONB.pronto && !!SB.sess && !S.editais.length && !Object.keys(S.qb.ans || {}).length && !onbMarcado();
+}
+/* chamado ao fim do primeiro syncPull: se a sincronização falhou, não sabemos se a conta tem respostas */
+function onbDepoisDoPull() {
+  ONB.pronto = SYNC.status !== 'err';
+  if (onbVisivel() && !active() && !document.getElementById('onbCard')) renderView();
+}
+/* áreas com questões: facetas do servidor (0004) ou o banco carregado no navegador (sem a 0004) */
+function onbAreas() {
+  const m = new Map();
+  if (QBS.on) { for (const r of QBS.facetas) if (r.area) m.set(r.area, (m.get(r.area) || 0) + (+r.total || 0)); }
+  else if (qbState === 'ok') { for (const q of QB.q) if (q.area) m.set(q.area, (m.get(q.area) || 0) + 1); }
+  return [...m.entries()].sort((a, b) => String(a[0]).localeCompare(String(b[0]), 'pt-BR'));
+}
+function onbCartao() {
+  if (!onbVisivel()) return '';
+  const areas = onbAreas();
+  if (ONB.area === null) ONB.area = S.profile.areaInteresse && areas.some(([a]) => a === S.profile.areaInteresse) ? S.profile.areaInteresse : '';
+  if (ONB.meta === null) ONB.meta = S.profile.metaQuestoesDia || 10;
+  const opc = [['', 'Todas as áreas', 0], ...areas.map(([a, n]) => [a, a, n])];
+  return `<section class="card onb view-anim" id="onbCard" aria-labelledby="onbT">
+    <div class="onb-head"><h2 id="onbT">Primeiros passos</h2>
+      <button type="button" class="icon-btn" data-act="onb-dispensar" aria-label="Dispensar primeiros passos" title="Dispensar">${ICON.x}</button></div>
+    <p class="onb-intro">Três passos rápidos para começar a resolver questões. Dá para mudar tudo depois.</p>
+    <ol class="onb-steps">
+      <li><fieldset><legend>1. Escolha sua área de interesse</legend>
+        <div class="onb-areas">${opc.map(([v, rot, n], i) => `<label><input type="radio" name="onbArea" id="onbArea${i}" value="${esc(v)}" ${ONB.area === v ? 'checked' : ''}><span>${esc(rot)}${n ? ` <span class="muted">(${n})</span>` : ''}</span></label>`).join('')}</div>
+        ${areas.length ? '' : '<p class="muted" style="margin:8px 0 0">As áreas aparecem aqui assim que as questões forem carregadas.</p>'}
+      </fieldset></li>
+      <li><label class="onb-step-t" for="onbMeta">2. Defina sua meta diária</label>
+        <div class="onb-meta"><input class="input" type="number" id="onbMeta" min="1" max="200" step="1" inputmode="numeric" value="${esc(String(ONB.meta))}" aria-describedby="onbMetaU"><span id="onbMetaU">questões por dia</span></div></li>
+      <li><span class="onb-step-t">3. Comece agora</span>
+        <button type="button" class="btn btn-primary" data-act="onb-iniciar">Resolver minhas primeiras questões</button></li>
+    </ol>
+    <div class="onb-foot"><button type="button" class="linkbtn" data-act="onb-dispensar">Agora não</button></div>
+  </section>`;
+}
+function onbIniciar() {
+  const r = document.querySelector('input[name="onbArea"]:checked');
+  if (r) ONB.area = r.value;
+  const mi = document.getElementById('onbMeta');
+  if (mi) ONB.meta = mi.value;
+  const meta = Math.max(1, Math.min(200, Math.round(+ONB.meta) || 10));
+  S.profile.metaQuestoesDia = meta;
+  if (ONB.area) S.profile.areaInteresse = ONB.area; else delete S.profile.areaInteresse;
+  save();
+  onbMarcar('concluido');
+  ui.qf = { ...ui.qf, area: ONB.area || '', banca: '', prova: '', materia: '', st: 'todas', q: '', fav: false };
+  ui.qpage = 0; ui.qkeep.clear();
+  go('questoes');
+  toast(`Meta de ${meta} ${meta === 1 ? 'questão' : 'questões'} por dia salva. Bons estudos!`, 'ok');
+}
+function onbDispensar() {
+  onbMarcar('dispensado');
+  renderView();
+  const b = document.querySelector('[data-act="go-import"]'); if (b) b.focus();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-act^="onb-"]');
+  if (!b) return;
+  if (b.dataset.act === 'onb-iniciar') onbIniciar();
+  else if (b.dataset.act === 'onb-dispensar') onbDispensar();
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el && el.name === 'onbArea') ONB.area = el.value;
+  else if (el && el.id === 'onbMeta') ONB.meta = el.value;
+});
+document.addEventListener('input', e => { if (e.target && e.target.id === 'onbMeta') ONB.meta = e.target.value; });
+/* ==== fim onboarding (Sprint 5) ==== */
 
 /* =========================================================
    Início
