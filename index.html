@@ -2307,6 +2307,8 @@ function go(tab, opts = {}) {
   if (!TABS.some(t => t.id === tab)) tab = 'dashboard';
   if (tab === 'revisao' && ui.tab !== 'revisao' && typeof REV !== 'undefined') REV.velho = true;   // cartões vencem com o tempo
   if (tab === 'desempenho' && ui.tab !== 'desempenho' && typeof DES !== 'undefined') DES.chave = null;
+  if (typeof CAD !== 'undefined' && ui.tab === 'cadernos' && tab !== 'cadernos') cadSuspenderRedo();   /* cadernos Sprint 5: "responder de novo" do ciclo vale só dentro do caderno */
+  if (typeof CAD !== 'undefined' && tab === 'cadernos' && ui.tab !== 'cadernos') cadRetomarRedo();
   ui.tab = tab;
   ui.drawer = null;
   if (tab !== 'registrar') ui.reg.msg = null;
@@ -4774,6 +4776,7 @@ const CAD = {
   aberto: null,            // { meta, ger, itens, cursor, carregando, erro, prog, progErro }
   sessao: new Set(),       // ids do caderno aberto (resposta sempre corrigida no servidor)
   redo: new Set(),         // ids que o caderno pôs em ui.qredo (respondidas fora do ciclo atual)
+  suspensos: new Map(),    // redo guardado enquanto a aba Cadernos não está aberta (id -> resposta na hora)
   link: null,              // código vindo de #caderno=<código>
   pub: null,               // { codigo, dados, erro, carregando }
   ocupado: false
@@ -4781,7 +4784,20 @@ const CAD = {
 function cadDisponivel() { return !!(SB.sess && !CAD.ausente); }
 function cadFecharSessao() {
   for (const id of CAD.redo) ui.qredo.delete(id);
-  CAD.redo.clear(); CAD.sessao.clear();
+  CAD.redo.clear(); CAD.sessao.clear(); CAD.suspensos.clear();
+}
+/* revisão Sprint 5: ao sair da aba, as questões que o caderno reabriu (respondidas antes do ciclo
+   atual e ainda não respondidas nele) voltam a mostrar a resposta em Questões; ao voltar ao mesmo
+   caderno, reabrem de novo, exceto as que foram respondidas enquanto isso. */
+function cadSuspenderRedo() {
+  CAD.suspensos.clear();
+  for (const id of CAD.redo) if (ui.qredo.has(id)) { CAD.suspensos.set(id, JSON.stringify(S.qb.ans[id] || null)); ui.qredo.delete(id); }
+  CAD.redo.clear();
+}
+function cadRetomarRedo() {
+  if (CAD.aberto) for (const [id, antes] of CAD.suspensos)
+    if (JSON.stringify(S.qb.ans[id] || null) === antes && !ui.qredo.has(id)) { ui.qredo.add(id); CAD.redo.add(id); delete ui.qsel[id]; }
+  CAD.suspensos.clear();
 }
 function cadLimpar() { cadFecharSessao(); CAD.ausente = false; CAD.lista = null; CAD.listaErro = ''; CAD.aberto = null; CAD.velho = false; if (!CAD.link || (CAD.pub && CAD.pub.erro)) CAD.pub = null; }   // o caderno do link (#caderno=) já pedido no 1º render continua
 function cadSemMigracao() {
@@ -5414,6 +5430,8 @@ async function simFinalizar(auto) {
   const id = SIM.atual.simulado.id;
   SIM.finalizando = true; simPararRelogio(); simRender();
   try {
+    if (auto) await simEsperarGravacao(1500);   /* revisão Sprint 5: tenta gravar o que falta dentro da tolerância de 2 s do servidor */
+    if (!SIM.atual || SIM.atual.simulado.id !== id) { SIM.finalizando = false; return; }
     if (!auto) {
       await simEsperarGravacao();
       if (SIM.salvando || SIM.sujas.size) {   // revisão Sprint 5: não finaliza com resposta ainda não salva
@@ -5433,7 +5451,7 @@ async function simFinalizar(auto) {
     SIM.finalizando = false;
     if (e.semMigracao) return;
     console.warn(e); toast(simErro(e, 'Não consegui finalizar agora. Verifique a internet e tente de novo.'), 'err');
-    if (SIM.atual && simRestanteMs() !== null && simRestanteMs() <= 0) setTimeout(() => simFinalizar(true), 5000);
+    if (SIM.atual && simRestanteMs() !== null && simRestanteMs() <= 0) setTimeout(() => { if (SIM.atual && SIM.atual.simulado.id === id) simFinalizar(true); }, 5000);   /* revisão Sprint 5: só a mesma prova */
     else if (SIM.atual) simIniciarRelogio();   /* revisão Sprint 5: a prova continua; o relógio volta a correr e finaliza no prazo */
     simRender();
   }

@@ -193,6 +193,32 @@ test('cadernos: reiniciar pede confirmação, zera o progresso e a questão volt
   await ctx.close();
 });
 
+test('cadernos: questão reaberta pelo ciclo só fica "para responder" dentro do caderno', async () => {
+  const st = {};
+  const ext = cadExtras(st);
+  st.criar({ nome: 'Circuitos', filtros: { materia: 'Circuitos' } });
+  const { page, ctx, fake, problemas } = await abrir({ extras: [ext] });
+  await irPara(page, 'cadernos');
+  await page.click('#cadLista [data-act="cad-abrir"]');
+  await page.locator('#cadQs #q-ceb-t-1').waitFor();
+  await page.click('#cadQs [data-act="q-pick"][data-id="ceb-t-1"][data-l="E"]');
+  await page.click('#cadQs [data-act="q-answer"][data-id="ceb-t-1"]');
+  await page.locator('#cadQs #q-ceb-t-1 .qres.bad').waitFor();
+  await page.click('[data-act="cad-reiniciar"]');
+  await page.click('[data-dlg="yes"]');
+  await page.locator('#cadQs #q-ceb-t-1 [data-act="q-answer"]').waitFor();
+  assert.equal(await page.evaluate(() => window.__estudos.ui.qredo.has('ceb-t-1')), true);
+  await irPara(page, 'questoes');
+  assert.equal(await page.evaluate(() => window.__estudos.ui.qredo.has('ceb-t-1')), false, 'fora do caderno a resposta volta a aparecer');
+  await irPara(page, 'cadernos');
+  await page.locator('#cadQs #q-ceb-t-1 [data-act="q-answer"]').waitFor();
+  assert.equal(await page.locator('#cadQs #q-ceb-t-1 .qres').count(), 0, 'de volta ao caderno, continua para responder no ciclo');
+  assert.equal(await page.evaluate(() => window.__estudos.ui.qredo.has('ceb-t-1')), true);
+  assert.equal(chamadas(fake, 'responder').length, 1);
+  assert.deepEqual(problemas, []);
+  await ctx.close();
+});
+
 test('cadernos: tornar público mostra o link; link #caderno= abre o caderno de outra pessoa com "Duplicar para mim"', async () => {
   const st = {};
   const ext = cadExtras(st);
