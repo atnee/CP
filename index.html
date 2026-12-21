@@ -723,6 +723,71 @@ body.q-foco #view:has(.qb){max-width:900px;margin:0 auto;padding-top:calc(16px +
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
+/* ==== simulados Sprint 5 ==== */
+.sim .card+.card,.sim section+section{margin-top:16px}
+.sim-aviso{margin-top:12px}
+.sim-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;align-items:start}
+.sim-form>label,.sim-escolha>label,.sim-pesos-g>label{display:grid;gap:4px;font-size:13.5px;font-weight:600}
+.sim-full{grid-column:1/-1}
+.sim-form label.rev-ck,.sim-origem label.rev-ck{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px}
+.sim-form label.rev-ck input,.sim-q-acoes label.rev-ck input{width:18px;height:18px;flex:none}
+.sim-origem{border:1px solid var(--border);border-radius:14px;padding:10px 14px;display:grid;gap:6px}
+.sim-origem legend{font-weight:700;font-size:13.5px;padding:0 6px}
+.sim-resumo{margin:0 0 4px 26px;font-size:13px}
+.sim-escolha{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-left:26px}
+.sim-dica{font-size:12.5px;font-weight:400}
+.sim-ck{align-self:end;min-height:44px}
+.sim-pesos summary{cursor:pointer;font-weight:700;font-size:13.5px}
+.sim-pesos-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:8px}
+.sim-tab-wrap{overflow-x:auto}
+.sim-hist td{vertical-align:middle}
+.sim-topo{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-start}
+.sim-topo .card-title{margin-bottom:4px}
+.sim-topo-r{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sim-relogio-box{display:grid;justify-items:end;font-size:12.5px;margin-right:6px}
+.sim-relogio{font-variant-numeric:tabular-nums;font-size:26px;font-weight:800;letter-spacing:.02em}
+.sim-relogio.sim-pouco{color:var(--danger)}
+.sim-st{font-size:12.5px;color:var(--muted);min-height:18px;margin:4px 0 0}
+.sim-st-err{color:var(--danger)}
+.sim-grade{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;margin-top:16px;align-items:start}
+@media(max-width:900px){.sim-grade{grid-template-columns:1fr}}
+.sim-q{padding:0;overflow:hidden}
+.sim-q:focus{outline:none}
+.sim-q:focus-visible{box-shadow:0 0 0 3px var(--focus)}
+.sim-q-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--border)}
+.sim-q-h h2,.sim-q-h h3{font-size:16px;margin:0 6px 0 0}
+.sim-ops{border:0;margin:0;padding:16px 18px 0;display:grid;gap:8px}
+.sim-ops.sim-ce{display:flex;flex-wrap:wrap}
+.sim-ops.sim-ce .sim-op{width:auto;min-width:120px;justify-content:center}
+.sim-op input{position:absolute;opacity:0;width:1px;height:1px}
+.sim-op:focus-within{outline:3px solid var(--focus);outline-offset:1px}
+.sim-op.sim-sel{border-color:var(--accent-hi);background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent-hi) inset}
+.sim-op.sim-sel .lt{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.sim-q-acoes{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 18px 0}
+.sim-nav{margin-left:auto;display:flex;gap:8px}
+.sim-q .sim-dica{padding:8px 18px 14px;margin:0}
+.sim-folha-g{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px}
+.sim-cel{position:relative;display:grid;place-items:center;width:100%;min-height:42px;border-radius:10px;border:1px solid var(--border);background:var(--glass);color:var(--text);font-weight:700;font-size:13px;cursor:pointer;padding:2px}
+.sim-cel.resp{background:var(--accent-soft);border-color:var(--accent-hi)}
+.sim-cel.marc::after{content:"";position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:var(--warn)}
+.sim-cel[aria-current=true]{box-shadow:0 0 0 3px var(--focus)}
+.sim-cel-r{font-size:10.5px;color:var(--muted);line-height:1}
+.sim-legenda{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px;font-size:12.5px;color:var(--muted)}
+.sim-legenda li{display:flex;gap:8px;align-items:center}
+.sim-legenda .sim-cel{width:22px;min-height:22px;cursor:default}
+.sim-regra{margin-top:14px;font-weight:400}
+.sim-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.sim-qs-t{margin:20px 0 10px}
+.sim-rq{margin-top:12px}
+.sim-rq .sim-q-h{padding:0 0 10px;margin-bottom:10px}
+.sim-rq-certa{border-color:rgba(74,222,128,.55)}
+.sim-rq-errada{border-color:rgba(239,68,68,.55)}
+.sim-alts{margin:10px 0 0;padding-left:0;list-style:none;display:grid;gap:4px}
+.sim-alts li{padding:6px 10px;border-radius:10px}
+.sim-alts .sim-gab{background:rgba(74,222,128,.16)}
+.sim-alts .sim-errada{background:rgba(239,68,68,.14)}
+.sim-rq-resp{margin-top:10px}
+/* ==== fim simulados Sprint 5 ==== */
 </style>
 </head>
 <body>
@@ -826,6 +891,7 @@ const TABS = [
   { id: 'revisao', label: 'Revisão' },   /* revisão Sprint 4: só aparece com login e a migração 0011 (revDisponivel) */
   { id: 'cadernos', label: 'Cadernos' },   /* cadernos Sprint 5: só com login e a migração 0013 (cadDisponivel) */
   { id: 'desempenho', label: 'Desempenho' },   /* desempenho Sprint 4 */
+  { id: 'simulados', label: 'Simulados' },   /* simulados Sprint 5: só com login e a migração 0014 (simDisponivel) */
   { id: 'editais', label: 'Editais' }
 ];
 
@@ -1599,8 +1665,8 @@ function renderSide() {
   $('#side').innerHTML = `
     <div class="brand"><span class="brand-mark">${ICON.jardim}</span><span>Estudos</span></div>
     <nav class="nav-list" aria-label="Seções">
-      ${TABS.filter(t => (t.id !== 'revisao' || revDisponivel() /* revisão Sprint 4 */) && (t.id !== 'cadernos' || cadDisponivel() /* cadernos Sprint 5 */)).map(t => {
-        const dis = !has && t.id !== 'editais' && t.id !== 'questoes' && t.id !== 'revisao' && t.id !== 'desempenho' && t.id !== 'cadernos';   /* revisão/desempenho Sprint 4, cadernos Sprint 5: não dependem de edital */
+      ${TABS.filter(t => (t.id !== 'revisao' || revDisponivel() /* revisão Sprint 4 */) && (t.id !== 'cadernos' || cadDisponivel() /* cadernos Sprint 5 */) && (t.id !== 'simulados' || simDisponivel() /* simulados Sprint 5 */)).map(t => {
+        const dis = !has && t.id !== 'editais' && t.id !== 'questoes' && t.id !== 'revisao' && t.id !== 'desempenho' && t.id !== 'cadernos' && t.id !== 'simulados';   /* revisão/desempenho Sprint 4, cadernos/simulados Sprint 5: não dependem de edital */
         return `<button class="nav-btn" data-act="tab" data-tab="${t.id}" ${ui.tab === t.id ? 'aria-current="page"' : ''} ${dis ? 'disabled title="Importe um edital primeiro"' : `title="${t.label}"`} aria-label="${t.label}">${ICON[t.id]}<span class="nav-label">${t.label}</span></button>`;
       }).join('')}
     </nav>
@@ -2195,7 +2261,7 @@ function renderDrawer() {
 function renderView() {
   const ed = active();
   const v = $('#view');
-  if (!ed && ui.tab !== 'editais' && ui.tab !== 'questoes' && ui.tab !== 'revisao' && ui.tab !== 'desempenho' && ui.tab !== 'cadernos' /* revisão/desempenho Sprint 4, cadernos Sprint 5 */) { v.innerHTML = viewWelcome(); return; }
+  if (!ed && ui.tab !== 'editais' && ui.tab !== 'questoes' && ui.tab !== 'revisao' && ui.tab !== 'desempenho' && ui.tab !== 'cadernos' && ui.tab !== 'simulados' /* revisão/desempenho Sprint 4, cadernos/simulados Sprint 5 */) { v.innerHTML = viewWelcome(); return; }
   switch (ui.tab) {
     case 'disciplinas': v.innerHTML = viewDisciplinas(ed); break;
     case 'registrar': v.innerHTML = viewRegistrar(ed); break;
@@ -2206,6 +2272,7 @@ function renderView() {
     case 'revisao': v.innerHTML = viewRevisao(); break;   /* revisão Sprint 4 */
     case 'desempenho': v.innerHTML = viewDesempenho(); break;   /* desempenho Sprint 4 */
     case 'cadernos': v.innerHTML = viewCadernos(); break;   /* cadernos Sprint 5 */
+    case 'simulados': v.innerHTML = viewSimulados(); break;   /* simulados Sprint 5 */
     default: v.innerHTML = viewDashboard(ed);
   }
 }
@@ -3778,6 +3845,7 @@ async function startSession() {
   planoLimpar(); planoCarregar();   /* planos Sprint 3: não bloqueia; sem a 0009, degrada */
   revLimpar(); revCarregarResumo();   /* revisão Sprint 4: não bloqueia; sem a 0011, a aba some */
   cadLimpar(); cadCarregarLista();   /* cadernos Sprint 5: não bloqueia; sem a 0013, a aba some */
+  simLimpar(); simCarregarLista();   /* simulados Sprint 5: não bloqueia; retoma a prova em andamento; sem a 0014, a aba some */
   setSync('connecting');
   await loadBank();
   await syncPull(true);
@@ -5118,6 +5186,557 @@ function cadLerLink(h) {
 window.addEventListener('hashchange', () => { if (cadLerLink(location.hash.slice(1))) { cadFecharSessao(); CAD.aberto = null; go('cadernos'); } });
 /* ==== fim cadernos Sprint 5 ==== */
 
+/* ==== simulados Sprint 5 ==== */
+/* Simulados (migração 0014). O servidor sorteia as questões (rpc/criar_simulado), guarda as
+   respostas SEM dizer se estão certas (rpc/responder_simulado, uma chamada por resposta = autosave),
+   controla o prazo (prazo_em calculado no servidor; o relógio daqui só mostra) e corrige tudo ao
+   finalizar (rpc/finalizar_simulado), gravando as tentativas que alimentam revisão e desempenho.
+   Gabarito e comentário só chegam depois de finalizado (rpc/resultado_simulado).
+   Recarregar a página durante a prova retoma o simulado (id em localStorage + rpc/simulado_questoes_lista).
+   Banco sem a 0014 (RPC ausente: 404/PGRST202): a aba some e, se aberta pelo endereço, mostra um aviso. */
+ICON.simulados = I('<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/><circle cx="17.5" cy="17.5" r="3.5"/><path d="M17.5 16v1.6l1 .9"/>');
+const SIM_KEY = 'estudos-simulado-atual';
+const SIM_REGRAS_PADRAO = [
+  { codigo: 'padrao', nome: 'Padrão (sem penalidade)', penalidade: 0, em_branco_permitido: true },
+  { codigo: 'cebraspe', nome: 'Cebraspe (um erro anula um acerto)', penalidade: 1, em_branco_permitido: true }
+];
+const SIM = {
+  ausente: false,          // banco sem a migração 0014
+  lista: null, listaErro: '', carregandoLista: null,
+  regras: null,
+  tela: 'inicio',          // inicio | prova | resultado
+  atual: null,             // { simulado, questoes } de simulado_questoes_lista
+  i: 0,                    // questão aberta na prova
+  offset: 0,               // relógio do servidor − relógio daqui (ms)
+  sujas: new Set(),        // questões com resposta/marcação ainda não gravada
+  salvando: false, salvo: '', erroSalvar: '', retry: null,
+  timer: null, finalizando: false, abrindo: false,
+  res: null, resErro: '',
+  criando: false, criarErro: '',
+  form: { titulo: '', origem: 'questoes', area: '', banca: '', materia: '', tipo: '', quantidade: 20, regra: 'padrao', duracao: 60, semTempo: false, proporcional: false, pesos: {} }
+};
+function simDisponivel() { return !!(SB.sess && !SIM.ausente); }
+function simLimpar() {
+  simPararRelogio(); clearTimeout(SIM.retry);
+  Object.assign(SIM, { ausente: false, lista: null, listaErro: '', carregandoLista: null, regras: null, tela: 'inicio', atual: null, i: 0, res: null, resErro: '', criando: false, criarErro: '', finalizando: false, abrindo: false, salvando: false, salvo: '', erroSalvar: '' });
+  SIM.sujas.clear();
+}
+function simSemMigracao() {
+  SIM.ausente = true; simPararRelogio();
+  renderSide();
+  if (ui.tab === 'simulados') renderView();
+}
+function simRender() {
+  if (ui.tab !== 'simulados') return;
+  const fid = document.activeElement && document.activeElement.id, y = window.scrollY;
+  renderView(); window.scrollTo(0, y);
+  if (fid) { const el = document.getElementById(fid); if (el) try { el.focus({ preventScroll: true }); } catch (e) {} }
+}
+/* mensagem do PostgREST ("http 400 {json}") → texto para a pessoa */
+function simErro(e, padrao) {
+  const m = /^http \d+ (.*)$/s.exec((e && e.message) || '');
+  let j = null; try { j = m ? JSON.parse(m[1]) : null; } catch (x) {}
+  const msg = j && j.message ? String(j.message) : '';
+  if (/^limite_plano:/.test(msg)) return 'Você atingiu o limite do seu plano para simulados. ' + msg.replace(/^limite_plano:\s*/, '');
+  // regras do servidor (22023 → 400; P0001 → 400; 55000/P0002 → 500 no PostgREST) trazem mensagem própria
+  return msg && (e.status < 500 || ['55000', 'P0002'].includes(j.code)) ? msg : padrao;
+}
+const simCodigo = e => { const m = /^http \d+ (.*)$/s.exec((e && e.message) || ''); try { return m ? (JSON.parse(m[1]).code || '') : ''; } catch (x) { return ''; } };
+async function simRpc(nome, body) {
+  try { return await sbRest('rpc/' + nome, { method: 'POST', body }); }
+  catch (e) { if (rpcFaltando(e) && simCodigo(e) !== 'P0002') { SB.rpcAusente.add(nome); simSemMigracao(); e.semMigracao = true; } throw e; }
+}
+const simLer = () => { try { return localStorage.getItem(SIM_KEY); } catch (e) { return null; } };
+const simGuardar = id => { try { if (id) localStorage.setItem(SIM_KEY, id); else localStorage.removeItem(SIM_KEY); } catch (e) {} };
+
+/* ---------- histórico + retomada ---------- */
+async function simCarregarLista() {
+  if (!SB.sess || SIM.ausente) return;
+  if (SIM.carregandoLista) return SIM.carregandoLista;
+  SIM.carregandoLista = (async () => {
+    try {
+      const r = await simRpc('meus_simulados', { p_limite: 50 });
+      SIM.lista = Array.isArray(r) ? r : []; SIM.listaErro = '';
+      const guardado = simLer();
+      if (guardado && !SIM.atual && SIM.tela === 'inicio') {
+        const s = SIM.lista.find(x => x.id === guardado);
+        if (s && s.status === 'em_andamento') simAbrir(guardado);
+        else simGuardar(null);
+      }
+    } catch (e) {
+      if (e.semMigracao) return;
+      console.warn(e); SIM.listaErro = 'Não consegui carregar seus simulados agora (verifique a internet).';
+    } finally { SIM.carregandoLista = null; }
+    simRender();
+  })();
+  return SIM.carregandoLista;
+}
+async function simCarregarRegras() {
+  if (SIM.regras) return;
+  SIM.regras = SIM_REGRAS_PADRAO;
+  try {
+    const r = await sbRest('regras_banca?select=codigo,nome,penalidade,em_branco_permitido,descricao&order=penalidade.asc,codigo.asc');
+    if (Array.isArray(r) && r.length) { SIM.regras = r; simRender(); }
+  } catch (e) { /* sem a tabela: fica com as duas regras padrão */ }
+}
+
+/* ---------- abrir / prova ---------- */
+async function simAbrir(id) {
+  if (SIM.abrindo) return;
+  SIM.abrindo = true; simRender();
+  try {
+    const r = await simRpc('simulado_questoes_lista', { p_id: id });
+    if (!r || !r.simulado) throw new Error('resposta inesperada');
+    if (r.simulado.status !== 'em_andamento') { simGuardar(null); SIM.abrindo = false; if (r.simulado.status === 'finalizado') await simVerResultado(id); else { SIM.tela = 'inicio'; simRender(); } return; }
+    SIM.atual = { simulado: r.simulado, questoes: (r.questoes || []).map(q => ({ ...q, img: Array.isArray(q.img) ? q.img : [], resposta: q.resposta || null, marcada_revisao: !!q.marcada_revisao })) };
+    SIM.offset = Date.parse(r.simulado.agora) - Date.now(); if (!Number.isFinite(SIM.offset)) SIM.offset = 0;
+    const iBranco = SIM.atual.questoes.findIndex(q => !q.resposta);
+    SIM.i = iBranco >= 0 ? iBranco : 0;
+    SIM.tela = 'prova'; SIM.res = null; SIM.salvo = ''; SIM.erroSalvar = ''; SIM.sujas.clear();
+    simGuardar(id);
+    simIniciarRelogio();
+    if (SIM.atual.questoes.some(q => q.img.length) && typeof qbsImagens === 'function') qbsImagens(SIM.atual.questoes).then(simRender);
+  } catch (e) {
+    if (!e.semMigracao) { console.warn(e); toast(simErro(e, 'Não consegui abrir o simulado agora.'), 'err'); }
+    if (e.status === 404 || simCodigo(e) === 'P0002') simGuardar(null);
+  } finally { SIM.abrindo = false; }
+  simRender();
+  simFocarQuestao();
+}
+const simQ = () => SIM.atual && SIM.atual.questoes[SIM.i];
+function simRestanteMs() {
+  const p = SIM.atual && SIM.atual.simulado.prazo_em;
+  return p ? Date.parse(p) - (Date.now() + SIM.offset) : null;
+}
+function simFmtRelogio(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : String(m).padStart(2, '0')) + ':' + String(ss).padStart(2, '0');
+}
+function simPararRelogio() { if (SIM.timer) clearInterval(SIM.timer); SIM.timer = null; }
+function simIniciarRelogio() {
+  simPararRelogio();
+  if (!SIM.atual || !SIM.atual.simulado.prazo_em) return;
+  SIM.timer = setInterval(() => {
+    const ms = simRestanteMs();
+    const el = document.getElementById('simRelogio');
+    if (el) { el.textContent = simFmtRelogio(ms); el.classList.toggle('sim-pouco', ms < 300000); }
+    if (ms <= 0) { simPararRelogio(); simFinalizar(true); }
+  }, 1000);
+}
+function simFocarQuestao() { const c = document.getElementById('simQ'); if (c && ui.tab === 'simulados') c.focus({ preventScroll: true }); }
+function simIr(i) {
+  if (!SIM.atual) return;
+  const n = SIM.atual.questoes.length;
+  if (i < 0 || i >= n || i === SIM.i) return;
+  SIM.i = i; simRender(); simFocarQuestao();
+}
+/* autosave: muda na tela na hora e grava em fila (uma questão por vez, sempre o estado mais recente) */
+function simMarcarResposta(id, resposta, marcada) {
+  if (!SIM.atual || SIM.finalizando || SIM.atual.simulado.status !== 'em_andamento') return;
+  const q = SIM.atual.questoes.find(x => x.questao_id === id); if (!q) return;
+  if (resposta !== undefined) q.resposta = resposta || null;
+  if (marcada !== undefined) q.marcada_revisao = !!marcada;
+  SIM.sujas.add(id); SIM.salvo = 'Salvando…'; SIM.erroSalvar = '';
+  simRender();
+  simSalvar();
+}
+async function simSalvar() {
+  if (SIM.salvando || !SIM.atual) return;
+  clearTimeout(SIM.retry);
+  SIM.salvando = true;
+  const sid = SIM.atual.simulado.id;
+  try {
+    while (SIM.sujas.size && SIM.atual && SIM.atual.simulado.id === sid) {
+      const id = SIM.sujas.values().next().value; SIM.sujas.delete(id);
+      const q = SIM.atual.questoes.find(x => x.questao_id === id); if (!q) continue;
+      try {
+        await simRpc('responder_simulado', { p_id: sid, p_questao: id, p_resposta: q.resposta || '', p_marcada: !!q.marcada_revisao });
+      } catch (e) {
+        if (e.semMigracao) return;
+        const cod = simCodigo(e);
+        if (cod === '55000') { SIM.salvando = false; toast(simErro(e, 'O simulado foi encerrado.'), 'err'); simFinalizar(true); return; }
+        if (cod === '22023' || cod === 'P0002') { SIM.erroSalvar = simErro(e, 'Resposta recusada.'); continue; }
+        SIM.sujas.add(id);   // rede/servidor: tenta de novo daqui a pouco
+        SIM.erroSalvar = 'Sem conexão: a resposta ainda não foi salva. Tentando de novo…';
+        SIM.retry = setTimeout(simSalvar, 3000);
+        break;
+      }
+    }
+    if (!SIM.sujas.size && !SIM.erroSalvar) SIM.salvo = 'Respostas salvas.';
+  } finally { SIM.salvando = false; }
+  const st = document.getElementById('simSalvo');
+  if (st) { st.textContent = SIM.erroSalvar || SIM.salvo; st.classList.toggle('sim-st-err', !!SIM.erroSalvar); }
+}
+async function simEsperarGravacao(ms = 8000) {
+  const t = Date.now();
+  while ((SIM.salvando || SIM.sujas.size) && Date.now() - t < ms) {
+    if (!SIM.salvando && SIM.sujas.size) simSalvar();
+    await new Promise(r => setTimeout(r, 120));
+  }
+}
+async function simConfirmarFinalizar() {
+  if (!SIM.atual) return;
+  const qs = SIM.atual.questoes, br = qs.filter(q => !q.resposta).length, mc = qs.filter(q => q.marcada_revisao).length;
+  const s = SIM.atual.simulado, pen = +s.penalidade || 0;
+  const partes = [br ? `Você deixou ${plural(br, 'questão', 'questões')} em branco.` : 'Você respondeu todas as questões.'];
+  if (mc) partes.push(`${plural(mc, 'questão está marcada', 'questões estão marcadas')} para revisar.`);
+  if (br && s.em_branco_permitido === false) partes.push('Nesta regra, questão em branco conta como erro.');
+  else if (pen > 0) partes.push('Lembre: nesta regra cada erro desconta pontos; em branco não desconta.');
+  partes.push('Depois de finalizar não dá para mudar as respostas.');
+  if (await confirmDlg({ title: 'Finalizar o simulado?', msg: partes.join(' '), ok: 'Finalizar' })) simFinalizar(false);
+}
+async function simFinalizar(auto) {
+  if (!SIM.atual || SIM.finalizando) return;
+  const id = SIM.atual.simulado.id;
+  SIM.finalizando = true; simPararRelogio(); simRender();
+  try {
+    if (!auto) await simEsperarGravacao();
+    await simRpc('finalizar_simulado', { p_id: id });
+    simGuardar(null);
+    if (typeof estudoMudou === 'function') estudoMudou();   // revisão e desempenho recarregam
+    toast(auto ? 'Tempo esgotado: o simulado foi finalizado com as respostas salvas.' : 'Simulado finalizado.', 'ok');
+    SIM.finalizando = false;
+    SIM.lista = null;
+    await simVerResultado(id);
+  } catch (e) {
+    SIM.finalizando = false;
+    if (e.semMigracao) return;
+    console.warn(e); toast(simErro(e, 'Não consegui finalizar agora. Verifique a internet e tente de novo.'), 'err');
+    if (SIM.atual && simRestanteMs() !== null && simRestanteMs() <= 0) setTimeout(() => simFinalizar(true), 5000);
+    simRender();
+  }
+}
+async function simVerResultado(id) {
+  SIM.resErro = '';
+  try {
+    const r = await simRpc('resultado_simulado', { p_id: id });
+    SIM.res = r; SIM.tela = 'resultado'; SIM.atual = null; simPararRelogio();
+    if (r && r.questoes && r.questoes.some(q => Array.isArray(q.img) && q.img.length) && typeof qbsImagens === 'function') qbsImagens(r.questoes).then(simRender);
+  } catch (e) {
+    if (e.semMigracao) return;
+    console.warn(e); toast(simErro(e, 'Não consegui carregar o resultado agora.'), 'err');
+  }
+  simRender(); window.scrollTo(0, 0);
+  const h = document.getElementById('simResT'); if (h) h.focus({ preventScroll: true });
+}
+async function simAbandonar() {
+  if (!SIM.atual) return;
+  if (!await confirmDlg({ title: 'Abandonar o simulado?', msg: 'As respostas deste simulado serão descartadas: ele não conta no desempenho nem mostra o gabarito.', ok: 'Abandonar', danger: true })) return;
+  const id = SIM.atual.simulado.id;
+  try {
+    const r = await simRpc('abandonar_simulado', { p_id: id });
+    simGuardar(null); simPararRelogio();
+    if (r && r.status === 'finalizado') { toast('O tempo já tinha acabado: o simulado foi finalizado.', 'ok'); if (typeof estudoMudou === 'function') estudoMudou(); await simVerResultado(id); return; }
+    SIM.atual = null; SIM.tela = 'inicio'; SIM.lista = null; toast('Simulado abandonado.', 'ok');
+  } catch (e) { if (!e.semMigracao) { console.warn(e); toast(simErro(e, 'Não consegui abandonar agora.'), 'err'); } }
+  simRender();
+}
+function simSair() {
+  simPararRelogio(); simGuardar(null);
+  SIM.atual = null; SIM.tela = 'inicio'; SIM.lista = null;
+  simRender(); window.scrollTo(0, 0);
+}
+
+/* ---------- criar ---------- */
+function simFiltrosForm() {
+  const f = SIM.form;
+  if (f.origem === 'questoes') return typeof qbsFiltros === 'function' ? qbsFiltros() : {};
+  const o = {};
+  for (const k of ['area', 'banca', 'materia', 'tipo']) if (f[k]) o[k] = f[k];
+  return o;
+}
+function simResumoFiltros(o) {
+  const nomes = { area: 'Área', banca: 'Banca', prova: 'Prova', materia: 'Matéria', texto: 'Texto', status: 'Situação', tipo: 'Tipo' };
+  const st = { respondidas: 'respondidas', nao_respondidas: 'não respondidas', acertadas: 'acertadas', erradas: 'erradas' };
+  const p = Object.entries(o).filter(([k]) => nomes[k]).map(([k, v]) => `${nomes[k]}: ${k === 'status' ? st[v] || v : k === 'tipo' ? (v === 'CE' ? 'Certo/Errado' : 'Múltipla escolha') : v}`);
+  if (o.favoritas) p.push('Só favoritas');
+  return p.length ? p.join(' · ') : 'Todas as questões (sem filtro)';
+}
+/* matérias disponíveis para os filtros escolhidos (das facetas da aba Questões, quando houver) */
+function simMaterias() {
+  const fac = (typeof QBS !== 'undefined' && QBS.facetas) || [], o = simFiltrosForm();
+  const m = new Map();
+  for (const r of fac) {
+    if ((o.area && r.area !== o.area) || (o.banca && r.banca !== o.banca) || (o.prova && r.prova !== o.prova) || (o.materia && r.materia !== o.materia) || (o.tipo && r.tipo !== o.tipo)) continue;
+    const k = r.materia && String(r.materia).trim() ? r.materia : '(sem matéria)';
+    m.set(k, (m.get(k) || 0) + (+r.total || 0));
+  }
+  return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0], 'pt-BR'));
+}
+function simLerForm() {
+  const f = SIM.form, v = id => { const el = document.getElementById(id); return el ? el : null; };
+  if (v('simTitulo')) f.titulo = v('simTitulo').value;
+  const orig = document.querySelector('input[name="simOrigem"]:checked'); if (orig) f.origem = orig.value;
+  for (const [id, k] of [['simArea', 'area'], ['simBanca', 'banca'], ['simMateria', 'materia'], ['simTipo', 'tipo'], ['simRegra', 'regra']]) if (v(id)) f[k] = v(id).value;
+  if (v('simQtd')) f.quantidade = v('simQtd').value;
+  if (v('simDur')) f.duracao = v('simDur').value;
+  if (v('simSemTempo')) f.semTempo = v('simSemTempo').checked;
+  if (v('simProp')) f.proporcional = v('simProp').checked;
+  $$('[data-sim-peso]').forEach(el => { const n = el.value.trim(); if (n === '' || +n === 1) delete f.pesos[el.dataset.simPeso]; else f.pesos[el.dataset.simPeso] = n; });
+}
+async function simCriar() {
+  if (SIM.criando) return;
+  simLerForm();
+  const f = SIM.form;
+  const titulo = String(f.titulo || '').trim() || 'Simulado de ' + new Date().toLocaleDateString('pt-BR');
+  const qtd = Math.round(+f.quantidade), dur = f.semTempo ? null : Math.round(+f.duracao);
+  const erro = (msg, campo) => { SIM.criarErro = msg; simRender(); const el = document.getElementById(campo); if (el) el.focus(); };
+  if (!Number.isFinite(qtd) || qtd < 5 || qtd > 120) return erro('A quantidade deve ser de 5 a 120 questões.', 'simQtd');
+  if (dur !== null && (!Number.isFinite(dur) || dur < 5 || dur > 600)) return erro('A duração deve ser de 5 a 600 minutos, ou marque “Sem limite de tempo”.', 'simDur');
+  const pesos = {};
+  for (const [k, n] of Object.entries(f.pesos)) {
+    const x = +String(n).replace(',', '.');
+    if (!Number.isFinite(x) || x < 0 || x > 100) return erro(`Peso inválido para ${k}: use um número de 0 a 100.`, 'simPesos');
+    pesos[k] = x;
+  }
+  SIM.criando = true; SIM.criarErro = ''; simRender();
+  try {
+    const id = await simRpc('criar_simulado', { p_titulo: titulo.slice(0, 120), p_filtros: simFiltrosForm(), p_quantidade: qtd, p_regra: f.regra || 'padrao', p_duracao_min: dur, p_proporcional: !!f.proporcional, p_pesos: pesos });
+    SIM.criando = false; SIM.lista = null; f.titulo = '';
+    await simAbrir(typeof id === 'string' ? id : (id && id.id) || id);
+  } catch (e) {
+    SIM.criando = false;
+    if (e.semMigracao) return;
+    console.warn(e); SIM.criarErro = simErro(e, 'Não consegui criar o simulado agora. Verifique a internet e tente de novo.');
+    simRender(); const el = document.getElementById('simCriarErro'); if (el) el.focus();
+  }
+}
+
+/* ---------- telas ---------- */
+const simData = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
+const simNum = (x, casas = 2) => { const n = +x; return Number.isFinite(n) ? n.toLocaleString('pt-BR', { maximumFractionDigits: casas }) : '–'; };
+const simPct = x => x == null || !Number.isFinite(+x) ? '–' : Math.round(+x * 1000) / 10 + '%';
+const simLetra = (tipo, r) => !r ? '—' : tipo === 'CE' ? (r === 'C' ? 'Certo' : 'Errado') : r;
+function simFmtTempo(s) { s = Math.max(0, +s || 0); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = Math.floor(s % 60); return (h ? h + ' h ' : '') + (h || m ? m + ' min ' : '') + (h ? '' : ss + ' s'); }
+function simViewInicio() {
+  if (SIM.lista === null && !SIM.listaErro) simCarregarLista();
+  simCarregarRegras();
+  const f = SIM.form, regras = SIM.regras || SIM_REGRAS_PADRAO;
+  const fac = (typeof QBS !== 'undefined' && QBS.facetas) || [];
+  const uniq = k => [...new Set(fac.map(r => r[k]).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), 'pt-BR'));
+  const sel = (id, k, rot, vals) => `<label for="${id}">${rot}<select id="${id}" class="input" data-sim-campo><option value="">Todas</option>${vals.map(x => `<option value="${esc(x)}" ${f[k] === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label>`;
+  const regra = regras.find(r => r.codigo === f.regra) || regras[0];
+  const mats = simMaterias();
+  const lista = SIM.lista || [];
+  const emAndamento = lista.filter(s => s.status === 'em_andamento');
+  const statusTxt = { em_andamento: 'Em andamento', finalizado: 'Finalizado', abandonado: 'Abandonado' };
+  return `<div class="view-anim sim">
+    <section class="card">
+      <h1 class="qtitle">Simulados</h1>
+      <p class="muted">Monte uma prova com tempo, responda sem ver o gabarito e veja a nota no fim, com a regra de correção da banca.</p>
+      ${emAndamento.length ? `<p class="msg msg-info sim-aviso" id="simAndamento">Você tem ${plural(emAndamento.length, 'simulado em andamento', 'simulados em andamento')}. <button type="button" class="linkbtn" data-act="sim-abrir" data-id="${esc(emAndamento[0].id)}">Continuar “${esc(emAndamento[0].titulo)}”</button></p>` : ''}
+    </section>
+    <section class="card" aria-labelledby="simNovoT">
+      <h2 class="card-title" id="simNovoT">Novo simulado</h2>
+      <form id="simForm" class="sim-form" novalidate>
+        <label for="simTitulo" class="sim-full">Título<input id="simTitulo" class="input" maxlength="120" data-sim-campo placeholder="Ex.: Simulado TRF – semana 3" value="${esc(f.titulo)}"></label>
+        <fieldset class="sim-full sim-origem"><legend>Questões</legend>
+          <label class="rev-ck"><input type="radio" name="simOrigem" value="questoes" data-sim-campo ${f.origem === 'questoes' ? 'checked' : ''}> Usar os filtros atuais da aba Questões</label>
+          <p class="muted sim-resumo" id="simResumoFiltros">${esc(simResumoFiltros(typeof qbsFiltros === 'function' ? qbsFiltros() : {}))}</p>
+          <label class="rev-ck"><input type="radio" name="simOrigem" value="escolher" data-sim-campo ${f.origem === 'escolher' ? 'checked' : ''}> Escolher aqui</label>
+          ${f.origem === 'escolher' ? `<div class="sim-escolha">
+            ${fac.length ? sel('simArea', 'area', 'Área', uniq('area')) + sel('simBanca', 'banca', 'Banca', uniq('banca')) + sel('simMateria', 'materia', 'Matéria', uniq('materia'))
+              : `<label for="simArea">Área<input id="simArea" class="input" data-sim-campo value="${esc(f.area)}"></label><label for="simBanca">Banca<input id="simBanca" class="input" data-sim-campo value="${esc(f.banca)}"></label><label for="simMateria">Matéria<input id="simMateria" class="input" data-sim-campo value="${esc(f.materia)}"></label>`}
+            <label for="simTipo">Tipo<select id="simTipo" class="input" data-sim-campo><option value="">Todos</option><option value="ME" ${f.tipo === 'ME' ? 'selected' : ''}>Múltipla escolha</option><option value="CE" ${f.tipo === 'CE' ? 'selected' : ''}>Certo/Errado</option></select></label>
+          </div>` : ''}
+        </fieldset>
+        <label for="simQtd">Quantidade de questões<input id="simQtd" class="input" type="number" min="5" max="120" step="1" inputmode="numeric" data-sim-campo value="${esc(f.quantidade)}" aria-describedby="simQtdD"><span class="muted sim-dica" id="simQtdD">De 5 a 120.</span></label>
+        <label for="simRegra">Regra de correção<select id="simRegra" class="input" data-sim-campo aria-describedby="simRegraD">${regras.map(r => `<option value="${esc(r.codigo)}" ${regra && regra.codigo === r.codigo ? 'selected' : ''}>${esc(r.nome)}</option>`).join('')}</select>
+          <span class="muted sim-dica" id="simRegraD">${esc(simExplicarRegra(regra))}</span></label>
+        <label for="simDur">Duração (minutos)<input id="simDur" class="input" type="number" min="5" max="600" step="5" inputmode="numeric" data-sim-campo value="${esc(f.duracao)}" ${f.semTempo ? 'disabled' : ''}></label>
+        <label class="rev-ck sim-ck"><input type="checkbox" id="simSemTempo" data-sim-campo ${f.semTempo ? 'checked' : ''}> Sem limite de tempo</label>
+        <label class="rev-ck sim-full"><input type="checkbox" id="simProp" data-sim-campo ${f.proporcional ? 'checked' : ''} aria-describedby="simPropD"> Distribuir as questões entre as matérias</label>
+        <p class="muted sim-dica sim-full" id="simPropD">Ligado: cada matéria recebe uma parte proporcional ao peso (pesos iguais = partes iguais; peso 0 deixa a matéria de fora). Desligado: sorteio livre entre todas.</p>
+        ${mats.length ? `<details class="sim-full sim-pesos" id="simPesos" ${Object.keys(f.pesos).length ? 'open' : ''}><summary>Pesos por matéria (opcional)</summary>
+          <p class="muted sim-dica">O peso multiplica a nota da matéria no resultado (padrão 1).</p>
+          <div class="sim-pesos-g">${mats.slice(0, 40).map(([m, n], k) => `<label for="simPeso${k}">${esc(m)} <span class="muted">(${n})</span><input id="simPeso${k}" class="input" type="number" min="0" max="100" step="0.5" inputmode="decimal" data-sim-peso="${esc(m)}" value="${esc(f.pesos[m] ?? '')}" placeholder="1"></label>`).join('')}</div>
+        </details>` : ''}
+        ${SIM.criarErro ? `<p class="msg msg-err sim-full" id="simCriarErro" role="alert" tabindex="-1">${esc(SIM.criarErro)}</p>` : ''}
+        <div class="sim-full"><button type="submit" class="btn btn-primary" id="simCriarBtn" ${SIM.criando || SIM.abrindo ? 'disabled' : ''}>${SIM.criando || SIM.abrindo ? 'Preparando…' : 'Começar simulado'}</button></div>
+      </form>
+    </section>
+    <section class="card" aria-labelledby="simHistT">
+      <h2 class="card-title" id="simHistT">Meus simulados</h2>
+      ${SIM.listaErro ? `<p class="qwarn">${esc(SIM.listaErro)}</p><button type="button" class="btn btn-sm" data-act="sim-recarregar">Tentar de novo</button>`
+        : SIM.lista === null ? '<p class="empty" role="status">Carregando…</p>'
+        : !lista.length ? '<p class="empty" id="simHistVazio">Você ainda não fez nenhum simulado.</p>'
+        : `<div class="sim-tab-wrap"><table class="rev-resumo sim-hist" id="simHist"><thead><tr><th scope="col">Simulado</th><th scope="col">Início</th><th scope="col">Questões</th><th scope="col">Situação</th><th scope="col">Nota líquida</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
+          <tbody>${lista.map(s => `<tr data-sim="${esc(s.id)}"><td>${esc(s.titulo)}<br><span class="muted">${esc(s.regra_nome || s.regra || '')}</span></td><td>${esc(simData(s.iniciado_em))}</td>
+            <td>${s.status === 'em_andamento' ? `${+s.respondidas || 0}/${+s.total_questoes || +s.quantidade || 0}` : +s.total_questoes || +s.quantidade || 0}</td>
+            <td>${statusTxt[s.status] || esc(s.status)}</td>
+            <td>${s.resumo ? `${simNum(s.resumo.nota_liquida)} de ${simNum(s.resumo.nota_maxima)} <span class="muted">(${simPct(s.resumo.percentual_liquido)})</span>` : '—'}</td>
+            <td>${s.status === 'em_andamento' ? `<button type="button" class="btn btn-sm" data-act="sim-abrir" data-id="${esc(s.id)}">Continuar</button>` : s.status === 'finalizado' ? `<button type="button" class="btn btn-sm" data-act="sim-resultado" data-id="${esc(s.id)}">Ver resultado</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`}
+      <p class="muted sim-dica">Ranking entre estudantes ainda não está disponível.</p>
+    </section>
+  </div>`;
+}
+function simExplicarRegra(r) {
+  if (!r) return '';
+  const pen = +r.penalidade || 0;
+  const branco = r.em_branco_permitido === false ? ' Questão em branco conta como erro.' : pen > 0 ? ' Em branco não pontua nem desconta.' : '';
+  if (!pen) return 'Erros não descontam: a nota é o número de acertos.' + branco;
+  return (pen === 1 ? 'Cada erro anula um acerto.' : `Cada erro desconta ${simNum(pen, 4)} de um acerto.`) + branco;
+}
+function simViewProva() {
+  const a = SIM.atual, s = a.simulado, qs = a.questoes, q = simQ(), n = qs.length;
+  if (!q) return '<div class="view-anim"><section class="card"><p class="empty">Este simulado não tem questões.</p></section></div>';
+  const resp = qs.filter(x => x.resposta).length;
+  const isCE = q.tipo === 'CE';
+  const ops = isCE ? [['C', 'Certo'], ['E', 'Errado']] : Object.keys(q.alts || {}).sort().map(k => [k, q.alts[k]]);
+  const imgs = (q.img || []).map(k => QB.img && QB.img[k]).filter(x => typeof x === 'string' && x.startsWith('data:image/'));
+  const ms = simRestanteMs();
+  const estado = x => x.resposta ? 'respondida' : 'em branco';
+  return `<div class="view-anim sim sim-prova-v">
+    <section class="card sim-topo" aria-labelledby="simT">
+      <div class="sim-topo-l"><h1 class="card-title" id="simT">${esc(s.titulo)}</h1>
+        <p class="muted">${esc(s.regra_nome || '')} · <span id="simProgresso">${resp} de ${n} respondidas</span></p>
+        <p class="sim-st ${SIM.erroSalvar ? 'sim-st-err' : ''}" id="simSalvo" role="status" aria-live="polite">${esc(SIM.erroSalvar || SIM.salvo)}</p></div>
+      <div class="sim-topo-r">
+        ${ms !== null ? `<div class="sim-relogio-box"><span class="muted">Tempo restante</span><span class="sim-relogio ${ms < 300000 ? 'sim-pouco' : ''}" id="simRelogio" role="timer" aria-live="off">${simFmtRelogio(ms)}</span></div>` : '<div class="sim-relogio-box"><span class="muted">Sem limite de tempo</span></div>'}
+        <button type="button" class="btn btn-primary" data-act="sim-finalizar" id="simFinalizarBtn" ${SIM.finalizando ? 'disabled' : ''}>${SIM.finalizando ? 'Finalizando…' : 'Finalizar'}</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-act="sim-sair">Sair e continuar depois</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-act="sim-abandonar">Abandonar</button>
+      </div>
+    </section>
+    <div class="sim-grade">
+      <article class="card sim-q" id="simQ" tabindex="-1" aria-labelledby="simQT" data-q="${esc(q.questao_id)}">
+        <header class="sim-q-h"><h2 id="simQT">${isCE ? 'Item' : 'Questão'} ${SIM.i + 1} de ${n}</h2>
+          <span class="chip chip-acc">${esc(q.materia || 'Sem matéria')}</span>
+          <span class="muted">${esc([q.banca, q.orgao, q.ano].filter(Boolean).join(' · '))}</span></header>
+        <div class="qc-body">
+          ${imgs.map(src => `<div class="qimg"><img src="${src}" alt="Trecho da prova original com o enunciado da questão" loading="lazy"></div>`).join('')}
+          ${q.ctx ? `<p class="qctx">${esc(q.ctx)}</p>` : ''}
+          <p class="qtext">${esc(q.enun)}</p>
+        </div>
+        <fieldset class="sim-ops ${isCE ? 'sim-ce' : ''}"><legend class="sr-only">Sua resposta</legend>
+          ${ops.map(([k, t]) => `<label class="qopt sim-op ${q.resposta === k ? 'sim-sel' : ''}"><input type="radio" name="simResp" value="${esc(k)}" data-sim-resp="${esc(q.questao_id)}" ${q.resposta === k ? 'checked' : ''} ${SIM.finalizando ? 'disabled' : ''}>${isCE ? `<span class="tx"><b>${esc(t)}</b></span>` : `<span class="lt">${esc(k)}</span><span class="tx">${esc(t)}</span>`}</label>`).join('')}
+        </fieldset>
+        <div class="sim-q-acoes">
+          <label class="rev-ck"><input type="checkbox" id="simMarcar" data-sim-marcar="${esc(q.questao_id)}" ${q.marcada_revisao ? 'checked' : ''}> Marcar para revisar</label>
+          <button type="button" class="btn btn-sm btn-ghost" data-act="sim-limpar" ${q.resposta ? '' : 'disabled'}>Limpar resposta</button>
+          <span class="sim-nav">
+            <button type="button" class="btn btn-sm" data-act="sim-ant" id="simAnt" ${SIM.i === 0 ? 'disabled' : ''} aria-keyshortcuts="ArrowLeft">← Anterior</button>
+            <button type="button" class="btn btn-sm" data-act="sim-prox" id="simProx" ${SIM.i === n - 1 ? 'disabled' : ''} aria-keyshortcuts="ArrowRight">Próxima →</button>
+          </span>
+        </div>
+        <p class="muted sim-dica">Atalhos: ← → mudam de questão; ${isCE ? 'C / E' : 'A – E'} respondem; M marca para revisar.</p>
+      </article>
+      <nav class="card sim-folha" aria-labelledby="simFolhaT">
+        <h2 class="card-title" id="simFolhaT">Folha de respostas</h2>
+        <ol class="sim-folha-g" id="simFolha">${qs.map((x, k) => `<li><button type="button" class="sim-cel ${x.resposta ? 'resp' : 'branco'}${x.marcada_revisao ? ' marc' : ''}" data-act="sim-ir" data-i="${k}" ${k === SIM.i ? 'aria-current="true"' : ''} aria-label="${x.tipo === 'CE' ? 'Item' : 'Questão'} ${k + 1}: ${estado(x)}${x.resposta ? ' (' + esc(simLetra(x.tipo, x.resposta)) + ')' : ''}${x.marcada_revisao ? ', marcada para revisar' : ''}"><span class="sim-cel-n">${k + 1}</span><span class="sim-cel-r" aria-hidden="true">${x.resposta ? esc(x.resposta) : ''}</span></button></li>`).join('')}</ol>
+        <ul class="sim-legenda" aria-label="Legenda"><li><span class="sim-cel resp" aria-hidden="true"></span> Respondida</li><li><span class="sim-cel branco" aria-hidden="true"></span> Em branco</li><li><span class="sim-cel branco marc" aria-hidden="true"></span> Marcada</li></ul>
+      </nav>
+    </div>
+  </div>`;
+}
+function simViewResultado() {
+  const r = SIM.res, s = r.simulado || {}, x = r.resultado || {}, rg = x.regra || {};
+  const pen = +rg.penalidade || 0, errosEf = (+x.erros || 0) + (rg.em_branco_permitido === false ? +x.brancos || 0 : 0);
+  const conta = pen > 0
+    ? `Nota líquida = acertos − ${simNum(pen, 4)} × ${rg.em_branco_permitido === false ? '(erros + brancos)' : 'erros'} = ${+x.acertos || 0} − ${simNum(pen, 4)} × ${errosEf} = ${simNum(x.nota_liquida, 4)}.`
+    : `Nota líquida = acertos = ${simNum(x.nota_liquida, 4)}.`;
+  const pm = Array.isArray(x.por_materia) ? x.por_materia : [];
+  const temPeso = pm.some(m => +m.peso !== 1);
+  const sit = { certa: ['Certa', 'chip-ok'], errada: ['Errada', 'chip-rec'], branco: ['Em branco', ''] };
+  return `<div class="view-anim sim sim-res">
+    <section class="card" aria-labelledby="simResT">
+      <h1 class="qtitle" id="simResT" tabindex="-1">Resultado: ${esc(s.titulo || '')}</h1>
+      <p class="muted">${esc(simData(s.iniciado_em))} · ${esc(rg.nome || s.regra_nome || '')} · tempo ${esc(simFmtTempo(x.tempo_s))}${x.encerrado_por === 'prazo' ? ' · encerrado pelo fim do tempo' : ''}</p>
+      <div class="des-kpis sim-kpis">
+        <div class="card des-kpi des-destaque" id="simNotaLiq"><h3>Nota líquida</h3><span class="des-num">${simNum(x.nota_liquida)}</span><p>de ${simNum(x.nota_maxima)} (${simPct(x.percentual_liquido)})</p></div>
+        <div class="card des-kpi" id="simNotaBruta"><h3>Nota bruta</h3><span class="des-num">${simNum(x.nota_bruta)}</span><p>acertos sem desconto</p></div>
+        <div class="card des-kpi" id="simContagem"><h3>Acertos · erros · brancos</h3><span class="des-num">${+x.acertos || 0} · ${+x.erros || 0} · ${+x.brancos || 0}</span><p>de ${+x.total || 0} questões</p></div>
+        ${temPeso ? `<div class="card des-kpi" id="simNotaPond"><h3>Nota ponderada</h3><span class="des-num">${simNum(x.nota_ponderada)}</span><p>de ${simNum(x.nota_ponderada_maxima)} (${simPct(x.percentual_ponderado)})</p></div>` : ''}
+      </div>
+      <p class="msg msg-info sim-regra" id="simRegraExp"><b>Como a nota foi calculada.</b> ${esc(simExplicarRegra(rg))} ${esc(conta)}</p>
+      ${+x.nao_contabilizadas ? `<p class="qwarn" id="simNaoCont">${plural(+x.nao_contabilizadas, 'questão não entrou', 'questões não entraram')} no seu histórico de desempenho e revisão porque o limite diário de questões do seu plano acabou. A nota acima considera todas.</p>` : ''}
+      <div class="sim-acoes"><button type="button" class="btn btn-primary" data-act="sim-novo">Novo simulado</button><button type="button" class="btn" data-act="sim-voltar">Meus simulados</button></div>
+    </section>
+    <section class="card" aria-labelledby="simPmT">
+      <h2 class="card-title" id="simPmT">Por matéria</h2>
+      <div class="sim-tab-wrap"><table class="rev-resumo" id="simPorMateria"><thead><tr><th scope="col">Matéria</th><th scope="col">Peso</th><th scope="col">Questões</th><th scope="col">Acertos</th><th scope="col">Erros</th><th scope="col">Brancos</th><th scope="col">Nota líquida</th><th scope="col">Pontos (peso × líquida)</th></tr></thead>
+        <tbody>${pm.map(m => `<tr data-materia="${esc(m.materia)}"><td>${esc(m.materia)}</td><td>${simNum(m.peso)}</td><td>${+m.total || 0}</td><td>${+m.acertos || 0}</td><td>${+m.erros || 0}</td><td>${+m.brancos || 0}</td><td>${simNum(m.nota_liquida)}</td><td>${simNum(m.nota_ponderada)} / ${simNum(m.maximo_ponderado)}</td></tr>`).join('')}</tbody></table></div>
+    </section>
+    <section aria-labelledby="simQsT">
+      <h2 class="card-title sim-qs-t" id="simQsT">Questões e gabarito</h2>
+      ${(r.questoes || []).map(q => {
+        const [rot, cls] = sit[q.situacao] || ['', ''];
+        const imgs = (q.img || []).map(k => QB.img && QB.img[k]).filter(v => typeof v === 'string' && v.startsWith('data:image/'));
+        const alts = q.tipo === 'ME' && q.alts ? Object.keys(q.alts).sort().map(k => `<li class="${k === q.gab ? 'sim-gab' : k === q.resposta ? 'sim-errada' : ''}"><b>${esc(k)})</b> ${esc(q.alts[k])}${k === q.gab ? ' <span class="sr-only">(gabarito)</span>' : k === q.resposta ? ' <span class="sr-only">(sua resposta)</span>' : ''}</li>`).join('') : '';
+        return `<article class="card sim-rq sim-rq-${esc(q.situacao)}" id="simR-${+q.ordem}" aria-labelledby="simRT-${+q.ordem}">
+          <header class="sim-q-h"><h3 id="simRT-${+q.ordem}">${q.tipo === 'CE' ? 'Item' : 'Questão'} ${+q.ordem}</h3><span class="chip ${cls}">${rot}</span><span class="chip chip-acc">${esc(q.materia || '')}</span>${q.marcada_revisao ? '<span class="chip">Marcada</span>' : ''}${q.contabilizada === false ? '<span class="chip" title="Fora do limite diário do plano">Não contabilizada</span>' : ''}</header>
+          ${imgs.map(src => `<div class="qimg"><img src="${src}" alt="Trecho da prova original com o enunciado da questão" loading="lazy"></div>`).join('')}
+          ${q.ctx ? `<p class="qctx">${esc(q.ctx)}</p>` : ''}<p class="qtext">${esc(q.enun)}</p>
+          ${alts ? `<ul class="sim-alts">${alts}</ul>` : ''}
+          <p class="sim-rq-resp">Sua resposta: <b>${esc(simLetra(q.tipo, q.resposta))}</b> · Gabarito: <b>${esc(simLetra(q.tipo, q.gab))}</b></p>
+          ${q.obs ? `<p class="muted qobs">${esc(q.obs)}</p>` : ''}
+        </article>`;
+      }).join('')}
+    </section>
+  </div>`;
+}
+function viewSimulados() {
+  if (!SB.sess) return `<div class="view-anim"><section class="card"><h1 class="card-title">Simulados</h1><p class="muted">Entre na sua conta para fazer simulados.</p></section></div>`;
+  if (SIM.ausente) return `<div class="view-anim"><section class="card" id="simIndisponivel"><h1 class="card-title">Simulados</h1><p class="muted">Os simulados ainda não estão disponíveis no servidor. Enquanto isso, continue resolvendo questões na aba Questões.</p></section></div>`;
+  if (SIM.tela === 'prova' && SIM.atual) return simViewProva();
+  if (SIM.tela === 'resultado' && SIM.res) return simViewResultado();
+  if (SIM.abrindo && !SIM.atual) return '<div class="view-anim"><section class="card"><p class="empty" role="status">Abrindo o simulado…</p></section></div>';
+  return simViewInicio();
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act^="sim-"]');
+  if (!el || el.disabled) return;
+  const q = simQ();
+  switch (el.dataset.act) {
+    case 'sim-abrir': simAbrir(el.dataset.id); break;
+    case 'sim-resultado': simVerResultado(el.dataset.id); break;
+    case 'sim-recarregar': SIM.listaErro = ''; SIM.lista = null; simRender(); break;
+    case 'sim-ir': simIr(+el.dataset.i); break;
+    case 'sim-ant': simIr(SIM.i - 1); break;
+    case 'sim-prox': simIr(SIM.i + 1); break;
+    case 'sim-limpar': if (q) simMarcarResposta(q.questao_id, null); break;
+    case 'sim-finalizar': simConfirmarFinalizar(); break;
+    case 'sim-sair': simSair(); break;
+    case 'sim-abandonar': simAbandonar(); break;
+    case 'sim-novo': SIM.res = null; SIM.tela = 'inicio'; SIM.lista = null; simRender(); window.scrollTo(0, 0); { const t = document.getElementById('simTitulo'); if (t) t.focus(); } break;
+    case 'sim-voltar': SIM.res = null; SIM.tela = 'inicio'; SIM.lista = null; simRender(); window.scrollTo(0, 0); break;
+  }
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (!el.dataset) return;
+  if (el.dataset.simResp) { simMarcarResposta(el.dataset.simResp, el.value); const n = document.querySelector(`input[name="simResp"][value="${el.value}"]`); if (n) n.focus({ preventScroll: true }); return; }
+  if (el.dataset.simMarcar) { simMarcarResposta(el.dataset.simMarcar, undefined, el.checked); return; }
+  if (el.dataset.simCampo !== undefined || el.dataset.simPeso !== undefined) {
+    simLerForm();
+    // trocar a origem, a regra ou os filtros muda o que aparece no formulário
+    if (el.name === 'simOrigem' || ['simRegra', 'simSemTempo', 'simArea', 'simBanca', 'simMateria', 'simTipo'].includes(el.id)) { SIM.criarErro = ''; simRender(); }
+  }
+});
+document.addEventListener('input', e => { const el = e.target; if (el.dataset && (el.dataset.simCampo !== undefined || el.dataset.simPeso !== undefined) && el.closest('#simForm')) simLerForm(); });
+document.addEventListener('submit', e => { if (e.target && e.target.id === 'simForm') { e.preventDefault(); simCriar(); } });
+/* teclado na prova: ← → navegam, letras respondem, M marca (fora de campos de texto e diálogos) */
+document.addEventListener('keydown', e => {
+  if (ui.tab !== 'simulados' || SIM.tela !== 'prova' || !SIM.atual || SIM.finalizando) return;
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || $('#dialog-root').children.length) return;
+  const t = e.target;
+  if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) && !(t.type === 'checkbox')) {
+    if (!(t.name === 'simResp' && /^[a-eA-EmM]$/.test(e.key))) return;   // nos rádios as setas ficam com o navegador
+  }
+  const q = simQ(); if (!q) return;
+  if (e.key === 'ArrowLeft') { e.preventDefault(); simIr(SIM.i - 1); return; }
+  if (e.key === 'ArrowRight') { e.preventDefault(); simIr(SIM.i + 1); return; }
+  if (e.key === 'm' || e.key === 'M') { e.preventDefault(); simMarcarResposta(q.questao_id, undefined, !q.marcada_revisao); return; }
+  const k = e.key.length === 1 ? e.key.toUpperCase() : '';
+  const validas = q.tipo === 'CE' ? ['C', 'E'] : Object.keys(q.alts || {});
+  if (k && validas.includes(k)) { e.preventDefault(); simMarcarResposta(q.questao_id, k); }
+});
+/* ao voltar para a aba do navegador, confere o prazo com o servidor */
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && SIM.atual && SIM.tela === 'prova' && simRestanteMs() !== null && simRestanteMs() <= 0) simFinalizar(true);
+});
+/* ==== fim simulados Sprint 5 ==== */
+
 /* =========================================================
    Eventos (delegação)
    ========================================================= */
@@ -5344,7 +5963,7 @@ S = load();
   const h = /access_token=|error_description=/.test(location.hash) ? '' : location.hash.slice(1);
   ui.tab = TABS.some(t => t.id === h) ? h : 'dashboard';
   if (cadLerLink(h)) ui.tab = 'cadernos';   /* cadernos Sprint 5: link compartilhado #caderno=<código> */
-  if (!S.editais.length && ui.tab !== 'editais' && ui.tab !== 'questoes' && ui.tab !== 'revisao' && ui.tab !== 'desempenho' && ui.tab !== 'cadernos' /* Sprint 4 e 5 */) ui.tab = 'dashboard';
+  if (!S.editais.length && ui.tab !== 'editais' && ui.tab !== 'questoes' && ui.tab !== 'revisao' && ui.tab !== 'desempenho' && ui.tab !== 'cadernos' && ui.tab !== 'simulados' /* Sprint 4 e 5 */) ui.tab = 'dashboard';
 }
 render();
 (async () => {
@@ -5362,7 +5981,8 @@ window.__estudos = {
   v2: V2,   /* resolução v2 */
   syncPull, syncAguardar,   /* correções Sprint 3: ganchos de teste */
   des: DES,   /* desempenho Sprint 4 */
-  cad: CAD   /* cadernos Sprint 5 */
+  cad: CAD,   /* cadernos Sprint 5 */
+  sim: SIM   /* simulados Sprint 5 */
 };
 }
 </script>
