@@ -50,6 +50,7 @@ function banco(st) {
     if (st.sem0019) return json(route, 404, { code: 'PGRST202', message: 'Could not find the function public.' + rpc });
     if (!['admin', 'editor'].includes(st.papel)) return json(route, 403, { code: '42501', message: 'Acesso negado' });
     st.chamou.push({ rpc, body });
+    if (st.espera && /salvar|situacao/.test(rpc)) await st.espera;
     if (rpc === 'admin_questoes') {
       const f = body.p_filtros, base = st.q.filter(q => (!f.texto || q.d.enun.toLowerCase().includes(f.texto.toLowerCase()) || q.id === f.texto) && (!f.disciplina || String(disc(q.d)) === f.disciplina));
       const cont = {}; for (const q of base) cont[q.situacao] = (cont[q.situacao] || 0) + 1;
@@ -293,6 +294,28 @@ test('questões: edição não salva é protegida e conflito não sobrescreve', 
   await page.waitForSelector('#painel[data-secao=taxonomia]');
   assert.equal(await page.evaluate(() => { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; }), false);
   await page.click('#aba-questoes'); await page.waitForSelector('[data-qst="c-1"]');
+  assert.deepEqual(problemas, []);
+  await ctx.close();
+});
+
+test('questões: enquanto salva o formulário fica travado e nada digitado se perde', async () => {
+  const st = { papel: 'editor', q: [base('c-1')] };
+  const { page, ctx, problemas } = await abrirQuestoes(st);
+  await page.click('[data-act=qst-abrir]');
+  await page.fill('#qstF-cargo', 'Juiz');
+  let soltar; st.espera = new Promise(r => { soltar = r; });
+  await page.focus('#qstF-cargo'); await page.keyboard.press('Enter');   // salva com o foco no campo
+  await page.waitForFunction(() => document.querySelector('#qstF-cargo').closest('form').inert);
+  await page.keyboard.type(' substituto');
+  assert.equal(await page.inputValue('#qstF-cargo'), 'Juiz', 'não aceita digitação durante o envio');
+  soltar(); st.espera = null;
+  await page.waitForSelector('.toast.ok');
+  assert.equal(st.q[0].d.cargo, 'Juiz');
+  await page.fill('#qstF-cargo', 'Juiz substituto');   // destravou
+  assert.equal(await page.textContent('#qstSujo'), 'Alterações não salvas.');
+  // recusa também destrava, com o que foi digitado
+  st.q[0].v++; await page.click('#qstSalvar'); await page.waitForSelector('#qstErro [data-act=qst-recarregar]');
+  await page.fill('#qstF-cargo', 'Outro');
   assert.deepEqual(problemas, []);
   await ctx.close();
 });

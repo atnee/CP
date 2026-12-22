@@ -78,6 +78,9 @@ begin
     raise exception 'Só dá para refazer um simulado finalizado.' using errcode = '55000';
   end if;
   v_grupo := coalesce(v_s.grupo_id, v_s.id);
+  -- a trava acima é só desta linha: duas abas refazendo tentativas diferentes do
+  -- mesmo grupo entram uma de cada vez, para não criar (e cobrar) duas
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('refazer_simulado:' || v_grupo::text, 0));
   -- clique repetido ou outra aba: continua a tentativa que já está aberta
   select s.* into v_aberto from public.simulados s
    where s.user_id = v_uid and s.grupo_id = v_grupo and s.status = 'em_andamento' and not public.simulado_vencido(s)
