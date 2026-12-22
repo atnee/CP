@@ -194,7 +194,7 @@ test('taxonomia: editor cria matéria, renomeia com aviso e mescla com confirma�
   const st = { papel: 'editor' };
   const { page, ctx, problemas } = await abrirTaxonomia(st);
   await page.waitForSelector('tr[data-disc="1"]');
-  assert.deepEqual(await page.$$eval('[role=tab]', e => e.map(x => x.textContent.trim())), ['Denúncias', 'Taxonomia']);
+  assert.deepEqual(await page.$$eval('[role=tab]', e => e.map(x => x.textContent.trim())), ['Denúncias', 'Taxonomia', 'Questões']);
   assert.match(await page.textContent('tr[data-disc="1"]'), /Penal\s*23\s*23/);
   assert.match(await page.textContent('#taxBancas'), /FGV \(25\)/);
   // criar
