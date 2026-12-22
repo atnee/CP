@@ -1,5 +1,7 @@
 # 06 — Design System
 
+> **Vigente desde 22/12/2026: sistema Gabariva.** Marca em `assets/marca.js`; cores, tipografia, espaçamento, raios e estados em `assets/gabariva.css`. Use só as variáveis semânticas (`--acao`, `--texto`, `--superficie`, `--sucesso`…); os nomes antigos (`--accent`, `--glass`…) são apelidos de transição. Navegação em `TABS` (index.html). O teste `tests/e2e/gabariva_visual.test.mjs` reprova contraste abaixo de 4,5:1, botão menor que 44 px e rolagem lateral. As seções abaixo registram a avaliação e a proposta anteriores.
+
 ## 1. Avaliação crítica do front-end atual
 
 **Pontos fortes (preservar):**

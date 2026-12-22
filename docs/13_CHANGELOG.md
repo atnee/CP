@@ -2,6 +2,14 @@
 
 Formato: data · fase · o que mudou · arquivos · migrações · testes.
 
+## 22/12/2026 — Redesign Gabariva
+
+- **O que foi implementado:** marca Gabariva centralizada em `assets/marca.js`; variáveis semânticas e componentes em `assets/gabariva.css` (claro e escuro); menu lateral por tarefa, navegação inferior com "Mais" no celular, menu de perfil e tela de Configurações; "Meus editais" com exemplo sem gravação e importação com conferência antes de salvar; Início com a próxima ação; Questões, Disciplinas, Revisões, Cadernos, Desempenho e Simulados no mesmo sistema. Telas que dependem de edital não ficam mais esmaecidas: abrem e explicam o pré-requisito. Falha de sincronização mostra "Tentar novamente".
+- **Preservado:** chaves de armazenamento, RPCs, RLS, esquema, autenticação, backup e regra de ativação do edital. Sem migração.
+- **Arquivos:** `index.html`, `inicio.html`, `admin.html`, `termos.html`, `privacidade.html`, `assets/`; testes `gabariva`, `gabariva_visual` e ajustes nos que dependiam do menu antigo.
+- **Testes:** E2E 160/160; funções 27/27; suíte do banco sem falhas. Visual em 360, 683 (1366 com zoom de 200%), 768, 1366 e 1920 px nos dois temas: sem rolagem lateral e contraste mínimo de 4,5:1.
+- **Limitações:** desempenho é da conta inteira, porque `respostas` não guarda o edital; "Praticar" só aparece quando o nome da matéria ou do assunto do edital coincide com o do banco; não testado com leitor de tela nem no Supabase real.
+
 ## 22/12/2026 — Sprint 7 (questões no painel, assuntos, relatório de simulado, reconciliação)
 
 - **O que foi implementado:** aba "Questões" no painel (listar, criar, editar, revisar, publicar, excluir rascunho, importar CSV/JSON com conferência; nada publica sem revisão; edição concorrente recusada; tudo na auditoria); 611 questões oficiais classificadas em 172 assuntos (`dados/assuntos.json`, lidas uma a uma por IA); "Refazer simulado" e relatório com comparação entre tentativas, por matéria e por assunto, evolução e impressão em PDF; conferência com o Asaas (Edge Function `asaas-reconciliar`, desligada, com botão no painel e agendamento opcional); menu do celular vira barra rolável (os botões de backup cobriam as últimas abas).
