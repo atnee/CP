@@ -298,7 +298,7 @@ test('cadernos: duplicar o próprio caderno e excluir com confirmação', async 
 test('cadernos: banco sem a migração 0013 esconde a aba e o botão do cartão, sem quebrar', async () => {
   const { page, ctx, fake, problemas } = await abrir();   // sem tratadores: RPCs dos cadernos respondem 404
   assert.ok(await esperar(() => chamadas(fake, 'meus_cadernos').length >= 1));
-  await page.locator('[data-act="tab"][data-tab="cadernos"]').waitFor({ state: 'detached' });
+  await page.locator('#side [data-act="tab"][data-tab="cadernos"]').waitFor({ state: 'detached' });
   await irPara(page, 'questoes');
   await page.locator('#q-fgv-t-1').waitFor();
   assert.equal(await page.locator('[data-act="cad-add"]').count(), 0);
@@ -314,9 +314,9 @@ test('cadernos: banco sem a migração 0013 esconde a aba e o botão do cartão,
   await ctx.close();
   // banco antigo inteiro (até 0006 ou menos): mesma coisa
   const b = await abrir({ semMigracao: true });
-  await b.page.locator('[data-act="tab"][data-tab="questoes"]').waitFor();
+  await b.page.locator('#side [data-act="tab"][data-tab="questoes"]').waitFor();
   assert.ok(await esperar(() => chamadas(b.fake, 'meus_cadernos').length >= 1));
-  await b.page.locator('[data-act="tab"][data-tab="cadernos"]').waitFor({ state: 'detached' });
+  await b.page.locator('#side [data-act="tab"][data-tab="cadernos"]').waitFor({ state: 'detached' });
   assert.deepEqual(b.problemas, []);
   await b.ctx.close();
 });

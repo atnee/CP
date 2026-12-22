@@ -3,7 +3,7 @@
 // 0016 e o bloco "Pagamentos (Asaas)" do painel. Nada sai para o Asaas.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { abrir, env, irPara } from './_infra.mjs';
+import { abrir, env, irPara, painelConta } from './_infra.mjs';
 
 const LINK = 'https://sandbox.asaas.com/i/abc';
 const BASE = { checkout_ativo: true, ambiente: 'sandbox', pode_assinar: true, situacao: 'nenhuma', renova: false, pendente: null };
@@ -32,7 +32,7 @@ function extras(st) {
 async function abrirConta(st) {
   st.funcao = [];
   const r = await abrir({ extras: [extras(st)] });
-  await r.page.click('.acct [data-act="conta-abrir"]');
+  await painelConta(r.page);
   await r.page.locator('[data-conta="painel"]').waitFor();
   return r;
 }
@@ -102,7 +102,7 @@ test('assinatura: pendente, vencida e quem já tem assinatura com checkout desli
   st.ass = { ...ATIVA };
   await page.click('[data-act="ass-atualizar"]');
   await page.locator('#assT[data-situacao="ativa"]').waitFor();
-  const reabrir = async ass => { st.ass = ass; await page.keyboard.press('Escape'); await page.click('.acct [data-act="conta-abrir"]'); await page.locator('[data-conta="painel"]').waitFor(); };
+  const reabrir = async ass => { st.ass = ass; await page.keyboard.press('Escape'); await painelConta(page); await page.locator('[data-conta="painel"]').waitFor(); };
   await reabrir({ ...BASE, pendente: { ...PENDENTE, vencida: true } });
   assert.equal(await page.locator('[data-ass="pagar"]').count(), 0, 'não oferece cobrança vencida');
   assert.ok(await page.locator('#assForm').isVisible());
@@ -142,7 +142,7 @@ test('limite diário: "Ver planos" só para quem pode assinar', async () => {
 test('assinatura: cabe no celular, sem rolagem lateral', async () => {
   const st = { ass: { ...BASE, pendente: PENDENTE }, funcao: [] };
   const { page, ctx } = await abrir({ extras: [extras(st)], contexto: { viewport: { width: 360, height: 740 } } });
-  await page.locator('[data-act="conta-abrir"]:visible').first().click();
+  await painelConta(page);
   await page.locator('#assBox').waitFor();
   await page.click('[data-act="ass-trocar"]');
   await page.locator('#assForm').waitFor();

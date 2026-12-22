@@ -46,7 +46,7 @@ const chamadas = (fake, rpc) => fake.db.chamadas.filter(c => c.p === '/rest/v1/r
 
 test('revisão: aba mostra resumo por matéria, caderno com recorrente e filtros', async () => {
   const { page, ctx, fake, problemas } = await abrir({ extras: [revExtras({ devidas: ['fgv-t-1'] })] });
-  await page.locator('[data-act="tab"][data-tab="revisao"]').waitFor();
+  await page.locator('#side [data-act="tab"][data-tab="revisao"]').waitFor();
   await irPara(page, 'revisao');
   await page.locator('[data-rev="resumo"]').waitFor();
   const resumo = await page.locator('[data-rev="resumo"] tbody').innerText();
@@ -179,7 +179,7 @@ test('revisão: resposta na aba Questões atualiza resumo e caderno ao voltar pa
 test('revisão: banco sem a migração 0011 esconde a aba e não quebra', async () => {
   const { page, ctx, fake, problemas } = await abrir();
   assert.ok(await esperar(() => chamadas(fake, 'resumo_erros').length >= 1));
-  await page.locator('[data-act="tab"][data-tab="revisao"]').waitFor({ state: 'detached' });
+  await page.locator('#side [data-act="tab"][data-tab="revisao"]').waitFor({ state: 'detached' });
   await page.evaluate(() => { location.hash = '#revisao'; });
   await page.locator('[data-rev="indisponivel"]').waitFor();
   await irPara(page, 'questoes');

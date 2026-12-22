@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { env, abrir, fakeSupabase, SB, UID } from './_infra.mjs';
+import { env, abrir, fakeSupabase, SB, UID, painelConta } from './_infra.mjs';
 
 const VERSAO = '2026-12-18-rascunho';
 
@@ -107,7 +107,7 @@ test('versão atual já aceita: nenhum aviso', async () => {
 test('Minha conta: dados da conta, links, Esc fecha e devolve o foco', async () => {
   const st = { perfil: { papel: 'admin', versao_termos: VERSAO, aceitou_termos_em: '2026-12-18T10:00:00Z' } };
   const { page, ctx, problemas } = await abrirConta(st);
-  await page.click('.acct [data-act="conta-abrir"]');
+  await painelConta(page);
   const dlg = page.locator('[data-conta="painel"][role="dialog"][aria-modal="true"]');
   await dlg.waitFor();
   assert.equal(await page.locator('#contaEmail').innerText(), 'teste@exemplo.com');
@@ -118,7 +118,7 @@ test('Minha conta: dados da conta, links, Esc fecha e devolve o foco', async () 
   await page.keyboard.press('Escape');
   await dlg.waitFor({ state: 'detached' });
   assert.equal(await page.evaluate(() => document.activeElement.dataset.act), 'conta-abrir', 'foco volta para o botão');
-  assert.equal(await page.locator('.side-legal a[href="privacidade.html"]').count(), 1, 'links no menu lateral');
+  assert.equal(await page.locator('#view a[href="privacidade.html"]').count(), 1, 'links em Configurações');
   assert.deepEqual(problemas, []);
   await ctx.close();
 });
@@ -126,7 +126,7 @@ test('Minha conta: dados da conta, links, Esc fecha e devolve o foco', async () 
 test('Baixar meus dados: chama exportar_meus_dados e baixa JSON', async () => {
   const st = { perfil: { papel: 'estudante', versao_termos: VERSAO } };
   const { page, ctx, fake, problemas } = await abrirConta(st);
-  await page.click('.acct [data-act="conta-abrir"]');
+  await painelConta(page);
   await page.locator('[data-conta="painel"]').waitFor();
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act="conta-baixar"]')]);
   assert.match(dl.suggestedFilename(), /^meus-dados-estudos-\d{4}-\d{2}-\d{2}\.json$/);
@@ -142,7 +142,7 @@ test('Baixar meus dados: chama exportar_meus_dados e baixa JSON', async () => {
 test('Excluir minha conta: exige EXCLUIR, limpa o navegador e sai', async () => {
   const st = { perfil: { papel: 'estudante', versao_termos: VERSAO } };
   const { page, ctx, fake, problemas } = await abrirConta(st);
-  await page.click('.acct [data-act="conta-abrir"]');
+  await painelConta(page);
   await page.click('[data-act="conta-excluir"]');
   const dlg = page.locator('[data-conta="excluir"][role="dialog"]');
   await dlg.waitFor();
@@ -169,7 +169,7 @@ test('Excluir minha conta: exige EXCLUIR, limpa o navegador e sai', async () => 
 test('Excluir: único administrador recebe a mensagem e continua logado', async () => {
   const st = { perfil: { papel: 'admin', versao_termos: VERSAO }, unicoAdmin: true };
   const { page, ctx, problemas } = await abrirConta(st);
-  await page.click('.acct [data-act="conta-abrir"]');
+  await painelConta(page);
   await page.click('[data-act="conta-excluir"]');
   await page.fill('#contaConf', 'EXCLUIR');
   await page.click('[data-act="conta-excluir-ok"]');
@@ -193,7 +193,7 @@ test('banco sem a migração 0006: nada bloqueia e as ações explicam o que faz
   await page.waitForSelector('#auth', { state: 'detached' });
   await page.waitForTimeout(800);
   assert.equal(await page.locator('[data-conta="termos"]').count(), 0, 'sem aviso bloqueante');
-  await page.click('.acct [data-act="conta-abrir"]');
+  await painelConta(page);
   await page.locator('[data-conta="painel"]').waitFor();
   assert.equal(await page.locator('#contaPapel').innerText(), 'Estudante');
   assert.match(await page.locator('#contaTermos').innerText(), /Indisponível/);

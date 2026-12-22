@@ -7,6 +7,7 @@
 - App: `index.html` único (JS puro, sem build), GitHub Pages, repositório **público** `atnee/cp`.
 - Backend: Supabase `wdrmgxennmrtgjbldznz` (chave `anon` no front; nunca usar `service_role` no cliente). Acesso por `fetch` direto (`sbRest`, `sbAuth`).
 - Tabelas: `questoes` (611 oficiais: 338 ME FGV, 273 CE Cebraspe; 344 Direito, 267 Eng. Elétrica; 225 só com imagem), `imagens` (96, base64), `respostas` (última tentativa), `estado_usuario` (jsonb com editais e perfil).
+- Interface: marca Gabariva (`assets/marca.js`), variáveis e componentes em `assets/gabariva.css`; ver 06.
 - Admin: `perfis.papel = admin` (a 1ª conta virou admin no backfill da 0002).
 - Sprint 2: questões oficiais só por RPC (`buscar_questoes`); `favoritos`, `anotacoes`, `denuncias`, `logs_auditoria`, `exclusoes_conta`; RPCs `exportar_meus_dados`, `excluir_minha_conta`, `aceitar_termos`. Versão dos termos: `TERMOS_VERSAO` em index.html = `#versao` em termos/privacidade.
 - Sprint 3: `admin.html` (painel separado, RPCs `admin_*` com checagem de papel); planos em `planos`/`assinaturas`/`configuracoes` (`cobranca_ativa` false = beta ilimitado); `plano_atual()`; cota em `responder()`.

@@ -6,14 +6,15 @@
 <!-- landing page (Sprint 5): página estática, sem fontes ou scripts externos; só lê rpc/planos_publicos (liberada para anon na 0009) -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://wdrmgxennmrtgjbldznz.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Estudos para concursos — questões corrigidas, caderno de erros e revisão espaçada</title>
+<title>Gabariva: questões de concursos, caderno de erros e revisão</title>
 <meta name="description" content="Plataforma de estudos para concursos públicos em fase de testes (beta): questões de provas anteriores com fonte, filtros, caderno de erros com revisão espaçada, painel de desempenho e importação de edital em PDF. Gratuita durante os testes.">
+<link rel="icon" href="assets/simbolo-gabariva.png">
 <link rel="canonical" href="https://atnee.github.io/CP/inicio.html">
-<meta name="theme-color" content="#0b1230">
+<meta name="theme-color" content="#FFFFFF">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
-<meta property="og:site_name" content="Estudos para concursos">
-<meta property="og:title" content="Estudos para concursos — questões corrigidas, caderno de erros e revisão espaçada">
+<meta property="og:site_name" content="Gabariva">
+<meta property="og:title" content="Gabariva: do edital à próxima questão">
 <meta property="og:description" content="Resolva questões de provas anteriores, revise seus erros na hora certa e acompanhe o desempenho. Em fase de testes e gratuita durante o beta.">
 <meta property="og:url" content="https://atnee.github.io/CP/inicio.html">
 <meta name="twitter:card" content="summary">
@@ -21,7 +22,7 @@
 {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  "name": "Estudos para concursos",
+  "name": "Gabariva",
   "applicationCategory": "EducationalApplication",
   "operatingSystem": "Web",
   "inLanguage": "pt-BR",
@@ -51,33 +52,29 @@
 }
 </script>
 <style>
-/* landing page (Sprint 5): mesmos tokens de cor do index.html (escuro/claro), sem fonte externa */
+/* landing page (Sprint 5): mesmas cores de assets/gabariva.css (copiadas: a página não depende de folha de estilo externa) */
 :root{
-  color-scheme:dark;
-  --bg-a:#0d1640;--bg-b:#0a1233;--bg-c:#060a22;
-  --panel:#121a45;--panel-2:#17205a;--border:rgba(255,255,255,.15);--border-2:rgba(255,255,255,.26);
-  --text:#eef1ff;--muted:#aab2d8;
-  --accent:#7c3aed;--accent-hi:#8b5cf6;--accent-soft:rgba(124,58,237,.22);--accent-text:#c4b5fd;--on-accent:#ffffff;--focus:#c4b5fd;
-  --ok:#4ade80;--warn:#fbbf24;--warn-bg:#3d2e00;--warn-tx:#ffe7a3;
-  --c1:#8b5cf6;--c2:#60a5fa;--c3:#f472b6;--c4:#fbbf24;--c5:#34d399;--c6:#fb923c;
-  --tree:#4ade80;
-  --shadow:0 10px 40px rgba(2,6,23,.35);
+  color-scheme:light;
+  --fundo:#F6F8FC;--panel:#FFFFFF;--panel-2:#FFFFFF;--border:#DFE5EF;--border-2:#7C8AA5;
+  --text:#101C38;--muted:#475569;
+  --accent:#3046ED;--accent-hi:#2438CC;--accent-soft:#EAF0FF;--accent-text:#2B3FDB;--on-accent:#ffffff;--focus:#3046ED;
+  --warn-bg:#FFF6E0;--warn-tx:#6B3A06;
+  --c1:#3046ED;--c2:#3046ED;--c3:#12CDA4;--c4:#12CDA4;--c5:#12CDA4;--tree:#12CDA4;
 }
-@media (prefers-color-scheme:light){
+@media (prefers-color-scheme:dark){
   :root{
-    color-scheme:light;
-    --bg-a:#e8ecff;--bg-b:#f3f1ff;--bg-c:#dde5fb;
-    --panel:#f7f7ff;--panel-2:#ffffff;--border:rgba(30,40,100,.13);--border-2:rgba(30,40,100,.24);
-    --text:#141a3c;--muted:#4f5985;
-    --accent-hi:#6d28d9;--accent-soft:rgba(124,58,237,.12);--accent-text:#6d28d9;--focus:#7c3aed;
-    --ok:#15803d;--warn:#b45309;--warn-bg:#fff4d6;--warn-tx:#5c3d00;
-    --c2:#3b82f6;--c5:#059669;--tree:#16a34a;
-    --shadow:0 10px 30px rgba(40,50,120,.12);
+    color-scheme:dark;
+    --fundo:#0C1426;--panel:#152039;--panel-2:#1C2947;--border:#2B3A5C;--border-2:#6F80A3;
+    --text:#F1F5F9;--muted:#B4C0D4;
+    --accent:#4A5EF5;--accent-hi:#3B50EE;--accent-soft:#22315E;--accent-text:#AABFFF;--focus:#AABFFF;
+    --warn-bg:#3A2F14;--warn-tx:#FCD34D;
+    --c1:#7C93FF;--c2:#7C93FF;
   }
+  .brand{background:#F6F8FC;border-radius:10px;padding:6px 10px}
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.6;color:var(--text);background:linear-gradient(170deg,var(--bg-a),var(--bg-b) 40%,var(--bg-c));min-height:100vh}
+body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.6;color:var(--text);background:var(--fundo);min-height:100vh}
 a{color:var(--accent-text);text-underline-offset:3px}
 a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:8px}
 .skip{position:absolute;left:12px;top:-60px;background:var(--panel-2);color:var(--text);padding:10px 14px;border-radius:10px;z-index:10}
@@ -85,11 +82,11 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
 header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--text);text-decoration:none}
-.brand svg{width:32px;height:32px}
+.brand img{display:block;height:36px;width:auto}
 nav.top-nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 nav.top-nav a{padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--muted);font-weight:600;font-size:15px}
 nav.top-nav a:hover{color:var(--text);background:var(--accent-soft)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:12px 20px;border-radius:13px;font-weight:700;font-size:16px;text-decoration:none;border:1px solid var(--border-2);color:var(--text);background:var(--panel-2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:12px 20px;border-radius:10px;font-weight:700;font-size:16px;text-decoration:none;border:1px solid var(--border-2);color:var(--text);background:var(--panel-2)}
 .btn-primary{background:var(--accent);border-color:transparent;color:var(--on-accent)}
 .btn-primary:hover{background:var(--accent-hi)}
 nav.top-nav a.btn-primary{color:var(--on-accent);padding:10px 16px}
@@ -105,7 +102,7 @@ section.block{padding:48px 0;border-top:1px solid var(--border)}
 section.block h2{font-size:clamp(24px,3.4vw,32px);line-height:1.2;margin:0 0 10px;letter-spacing:-.01em}
 section.block > .wrap > p.sub{color:var(--muted);margin:0 0 28px;max-width:70ch}
 .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));list-style:none;margin:0;padding:0}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:24px}
 .card h3{font-size:18px;margin:10px 0 6px;line-height:1.3}
 .card p{margin:0;color:var(--muted)}
 .ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-text)}
@@ -146,8 +143,7 @@ footer a{display:inline-block;padding:6px 0}
 <div class="wrap">
   <header class="top">
     <a class="brand" href="inicio.html">
-      <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="9" fill="#7c3aed"/><path d="M16 24V13" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M16 17c0-5 3.5-8 8-8 0 5-3.5 8-8 8z" fill="#fff"/><path d="M16 19c0-4-2.8-6.5-6.5-6.5 0 4 2.8 6.5 6.5 6.5z" fill="#fff" opacity=".75"/></svg>
-      <span>Estudos</span>
+      <img src="assets/logo-gabariva.png" width="600" height="130" alt="Gabariva">
     </a>
     <nav class="top-nav" aria-label="Principal">
       <a href="#recursos">Recursos</a>
@@ -165,8 +161,8 @@ footer a{display:inline-block;padding:6px 0}
     <section class="hero" aria-labelledby="titulo">
       <div>
         <p class="beta">Em fase de testes (beta)</p>
-        <h1 id="titulo">Estude para concursos resolvendo questões e revisando seus erros na hora certa</h1>
-        <p class="lead">Questões de provas anteriores com fonte, corrigidas no servidor, um caderno de erros com revisão espaçada e um painel que separa o seu acerto de primeira das repetições. Tudo no navegador, salvo na sua conta.</p>
+        <h1 id="titulo">Do edital à próxima questão.</h1>
+        <p class="lead">Organize as disciplinas do seu edital, pratique com questões de provas anteriores e revise o que errou no dia certo. Tudo no navegador, salvo na sua conta.</p>
         <div class="ctas">
           <a class="btn btn-primary" href="index.html">Criar conta grátis</a>
           <a class="btn" href="#recursos">Ver o que já funciona</a>
@@ -234,7 +230,7 @@ footer a{display:inline-block;padding:6px 0}
       <ol class="steps">
         <li class="card"><h3>Crie sua conta</h3><p>Só e-mail e senha. Na primeira entrada, escolha sua área de interesse e uma meta diária de questões.</p></li>
         <li class="card"><h3>Resolva questões</h3><p>Use os filtros para chegar às questões certas. A correção é feita no servidor e o comentário aparece depois da resposta.</p></li>
-        <li class="card"><h3>Revise o que errou</h3><p>Os erros entram no caderno e voltam na aba Revisão no dia certo, segundo a revisão espaçada.</p></li>
+        <li class="card"><h3>Revise o que errou</h3><p>Os erros entram no caderno e voltam na aba Revisões no dia certo, segundo a revisão espaçada.</p></li>
         <li class="card"><h3>Acompanhe a evolução</h3><p>No painel de desempenho, veja onde está acertando de primeira e onde ainda precisa insistir.</p></li>
       </ol>
     </div>
@@ -262,7 +258,7 @@ footer a{display:inline-block;padding:6px 0}
           <ul>
             <li>Questões ilimitadas</li>
             <li>Filtros e estatísticas avançados</li>
-            <li>Cadernos e simulados <span class="soon">em breve</span></li>
+            <li>Cadernos e simulados</li>
           </ul>
         </article>
         <article class="card plan" data-plano="premium_ia">
@@ -303,7 +299,7 @@ footer a{display:inline-block;padding:6px 0}
 
 <footer>
   <div class="wrap">
-    <p>Estudos para concursos · em fase de testes (beta) · Suporte: canal de suporte em definição.</p>
+    <p>Gabariva · em fase de testes (beta) · Suporte: canal de suporte em definição.</p>
     <nav aria-label="Rodapé">
       <ul>
         <li><a href="termos.html">Termos de uso</a></li>
