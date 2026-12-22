@@ -99,7 +99,7 @@ const abas = page => page.$$eval('[role=tab]', els => els.map(e => e.textContent
 
 test('planos: admin edita preço e limites de um plano (reais → centavos, sem preço inventado)', async () => {
   const { page, ctx, st, problemas } = await abrirAba('admin');
-  assert.deepEqual(await abas(page), ['Denúncias', 'Usuários e papéis', 'Auditoria', 'Indicadores', 'Planos e cobrança', 'Figuras', 'Taxonomia']);
+  assert.deepEqual(await abas(page), ['Denúncias', 'Usuários e papéis', 'Auditoria', 'Indicadores', 'Planos e cobrança', 'Figuras', 'Taxonomia', 'Questões']);
   await page.waitForSelector('#plano-premium');
   assert.equal(await page.getAttribute('#aba-planos', 'aria-selected'), 'true');
   // preço nulo aparece como "não definido" e o campo vem vazio

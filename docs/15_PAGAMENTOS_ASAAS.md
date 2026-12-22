@@ -29,6 +29,10 @@ Conferir na primeira execução (chamadas escritas sem acesso à documentação 
 - CPF/CNPJ vai direto da função para o Asaas; não é gravado nem registrado em log.
 - Quem tem assinatura que renova ou cobrança pendente precisa cancelar antes de excluir a conta.
 
+## Conferência diária (reconciliação)
+
+A função `asaas-reconciliar` lê assinaturas e cobranças no Asaas e corrige o que um aviso perdido deixou diferente, pelas mesmas regras dos avisos. Só lê no Asaas: nunca cria, cancela nem apaga lá. Ordem para ativar: migração 0021, instalar a função, testar com o botão "Conferir com o Asaas agora" (Planos e cobrança > Pagamentos) e só então agendar. Passo a passo em `supabase/functions/asaas-reconciliar/README.md`. Assinatura não encontrada só é cancelada aqui depois de duas conferências com 20 h entre elas, e há um freio se muitas sumirem de uma vez (chave ou conta trocada).
+
 ## Limitações
 
-Sem reconciliação diária, sem e-mails próprios e sem troca de plano com pró-rata (é preciso cancelar e assinar de novo). Mensalidade paga depois de vencidos período e carência não libera acesso sozinha: aparece como "Atenção" no painel.
+Sem e-mails próprios e sem troca de plano com pró-rata (é preciso cancelar e assinar de novo). Mensalidade paga depois de vencidos período e carência não libera acesso sozinha: aparece como "Atenção" no painel.

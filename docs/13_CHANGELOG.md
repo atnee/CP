@@ -2,6 +2,16 @@
 
 Formato: data · fase · o que mudou · arquivos · migrações · testes.
 
+## 22/12/2026 — Sprint 7 (questões no painel, assuntos, relatório de simulado, reconciliação)
+
+- **O que foi implementado:** aba "Questões" no painel (listar, criar, editar, revisar, publicar, excluir rascunho, importar CSV/JSON com conferência; nada publica sem revisão; edição concorrente recusada; tudo na auditoria); 611 questões oficiais classificadas em 172 assuntos (`dados/assuntos.json`, lidas uma a uma por IA); "Refazer simulado" e relatório com comparação entre tentativas, por matéria e por assunto, evolução e impressão em PDF; conferência com o Asaas (Edge Function `asaas-reconciliar`, desligada, com botão no painel e agendamento opcional); menu do celular vira barra rolável (os botões de backup cobriam as últimas abas).
+- **Segurança:** oficial em rascunho ou em revisão só é visível e respondível por quem já a respondeu (`responder`, `sincronizar_respostas_v2`, `denunciar`, favoritos e anotações aceitavam qualquer id).
+- **Arquivos:** `index.html`, `admin.html`; migrações 0019–0022; `supabase/functions/asaas-reconciliar`; `supabase/scripts/gerar_assuntos.py` (a 0022 é gerada); testes `18`–`21` do banco, `reconciliacao` (unitário e E2E), E2E `admin_questoes`, `relatorio_simulado`, `menu_celular`.
+- **Migrações (depois do site publicado, em ordem):** `20261218000019_admin_questoes.sql`, `20261218000020_relatorio_simulado.sql`, `20261218000021_reconciliacao.sql`, `20261218000022_assuntos_oficiais.sql`. Juntas em `/mnt/project-files/sprint7/sprint7_migracoes_0019_a_0022.sql`.
+- **Testes:** banco 22/22 arquivos ok; funções 27/27; E2E 143/143.
+- **Limitações:** nada testado no Supabase, no Deno nem no Asaas reais; sem envio de figura nova pelo painel; a importação não define assuntos; mudar o gabarito não recalcula o histórico; `imagens` continua legível por qualquer conta logada, inclusive figura de questão fora do ar.
+- **Questões para conferir com a prova original (nada foi corrigido):** texto: `ceb-justia-2024-eng-115` a `120` (enunciado cortado), `fgv-tjmt-2024-dir-63` (alternativa C dentro da B), `fgv-tjmt-2024-dir-52`, `fgv-oab46-2026-dir-37`; gabarito suspeito: `fgv-tjmt-2024-eng-69`, `62`, `47`, `55`, `ceb-justia-2024-dir-103`, `fgv-tjmt-2024-dir-58`; matéria duvidosa: `ceb-justia-2024-eng-61` e `64`, `ceb-fubunb-2025-eng-80`, `98`, `99` e `118` a `120`, `fgv-tjmt-2024-eng-61`, `fgv-tjmt-2024-dir-32`.
+
 ## 22/12/2026 — Sprint 6 (Asaas em sandbox, figuras no Storage, taxonomia)
 
 - **O que foi implementado:** assinatura recorrente via Asaas com checkout, webhook idempotente, cancelamento, estorno e inadimplência, desligada e em sandbox (só administradores); figuras das questões em bucket privado com URL assinada e envio pelo painel; bancas, órgãos, matérias e assuntos normalizados, com renomear, mesclar e classificar questões no painel e filtro "Assunto" para o estudante.
