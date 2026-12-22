@@ -173,6 +173,9 @@ legend{font-size:13px;font-weight:700;color:var(--muted);padding:0 6px}
 .conta{border-top:1px solid var(--border);padding-top:14px;margin-top:6px}
 .conta h3{font-size:16px;margin-bottom:6px}
 .aviso.ok{border-left:4px solid var(--ok)}
+/* ==== Storage (Sprint 6) ==== */
+.fig-barra{width:100%;height:14px;margin:12px 0 4px;accent-color:var(--accent)}
+.fig-erros{margin:8px 0 0 18px;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -209,7 +212,8 @@ const SECOES = [
   { id: 'usuarios',    rotulo: 'Usuários e papéis',  papeis: ['admin'] },
   { id: 'auditoria',   rotulo: 'Auditoria',          papeis: ['admin', 'suporte'] },
   { id: 'indicadores', rotulo: 'Indicadores',        papeis: ['admin'] },
-  { id: 'planos',      rotulo: 'Planos e cobrança',  papeis: ['admin'] }   // planos e cobrança (Sprint 4)
+  { id: 'planos',      rotulo: 'Planos e cobrança',  papeis: ['admin'] },  // planos e cobrança (Sprint 4)
+  { id: 'figuras',     rotulo: 'Figuras',            papeis: ['admin'] }   // Storage (Sprint 6)
 ];
 
 const A = {
@@ -218,6 +222,7 @@ const A = {
   usr: { busca: '', itens: [], proximo: null, erro: '', carregado: false },
   aud: { filtros: { acao: '', ator_email: '', de: '', ate: '' }, itens: [], proximo: null, acoes: [], erro: '', carregado: false },
   ind: { dados: null, erro: '', carregado: false },
+  fig: { sit: null, erro: '', semMigracao: false, carregado: false, enviando: false, feitos: 0, total: 0, ok: 0, erros: [], fim: '' },   // Storage (Sprint 6)
   pla: { planos: [], erro: '', semMigracao: false, carregado: false, cobranca: null, cfgErro: '',
          busca: '', usuarios: [], buscaErro: '', buscou: false, sel: null, ass: null, assErro: '', assCarregando: false }
 };
@@ -315,15 +320,15 @@ function render() {
   renderTopo();
   if (!A.secoes.length) return;
   const abas = A.secoes.map(s => `<button role="tab" id="aba-${s.id}" aria-controls="painel" aria-selected="${A.atual === s.id}" data-act="secao" data-secao="${s.id}">${esc(s.rotulo)}</button>`).join('');
-  const corpo = { denuncias: viewDenuncias, usuarios: viewUsuarios, auditoria: viewAuditoria, indicadores: viewIndicadores, planos: viewPlanos }[A.atual]();
+  const corpo = { denuncias: viewDenuncias, usuarios: viewUsuarios, auditoria: viewAuditoria, indicadores: viewIndicadores, planos: viewPlanos, figuras: viewFiguras }[A.atual]();
   $('#conteudo').innerHTML = `<nav class="abas" role="tablist" aria-label="Seções do painel">${abas}</nav>
     <section id="painel" role="tabpanel" aria-labelledby="aba-${A.atual}" data-secao="${A.atual}">${corpo}</section>`;
 }
 function irPara(id) {
   if (!A.secoes.some(s => s.id === id)) return;
   A.atual = id; render();
-  const carregar = { denuncias: carregarDenuncias, usuarios: carregarUsuarios, auditoria: carregarAuditoria, indicadores: carregarIndicadores, planos: carregarPlanos }[id];
-  if (!A[{ denuncias: 'den', usuarios: 'usr', auditoria: 'aud', indicadores: 'ind', planos: 'pla' }[id]].carregado) carregar();
+  const carregar = { denuncias: carregarDenuncias, usuarios: carregarUsuarios, auditoria: carregarAuditoria, indicadores: carregarIndicadores, planos: carregarPlanos, figuras: carregarFiguras }[id];
+  if (!A[{ denuncias: 'den', usuarios: 'usr', auditoria: 'aud', indicadores: 'ind', planos: 'pla', figuras: 'fig' }[id]].carregado) carregar();
 }
 const erroHTML = m => m ? `<div class="aviso err" role="alert">${esc(m)}</div>` : '';
 const opcoes = (mapa, sel, vazio) => (vazio !== undefined ? `<option value="">${esc(vazio)}</option>` : '') + Object.entries(mapa).map(([v, l]) => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(l)}</option>`).join('');
@@ -873,6 +878,126 @@ async function concederPlano(f) {
   } catch (e) { botao.disabled = false; erro(msgErro(e, MIG_PLANOS)); }
 }
 
+/* ==== Storage (Sprint 6) ====
+   6) Figuras (só admin): copia as figuras de imagens.dados para o bucket privado
+   "figuras" e registra cada uma (RPCs da 0017). Uma por vez; o que já foi registrado
+   não volta a ser enviado, então dá para fechar a página e continuar depois. */
+const MIG_FIGURAS = '0017 (figuras no Storage)';
+const FIG_LOTE = 8, FIG_MAX = 2 * 1024 * 1024;
+const FIG_EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
+const figPlural = (n, um, varios) => `${fmtN(n)} ${n === 1 ? um : varios}`;
+
+function viewFiguras() {
+  const F = A.fig, cab = `<h1 class="view-title">Figuras</h1>
+    <p class="view-sub">Copia as figuras das provas para o armazenamento de arquivos (Supabase Storage). Assim o site baixa as questões mais rápido.</p>`;
+  if (F.semMigracao) return cab + `<div class="aviso err" role="alert" id="figSemMigracao">${esc(F.erro)} Enquanto isso, o site continua mostrando as figuras guardadas no banco.</div>`;
+  if (!F.carregado) return cab + '<p class="muted">Carregando…</p>';
+  return cab + blocoFiguras();
+}
+function blocoFiguras() {
+  const F = A.fig, s = F.sit, pend = s ? s.pendentes.length : 0;
+  return `<section class="card bloco" id="figBloco" aria-labelledby="figT" tabindex="-1">
+    <h2 id="figT">Envio para o Storage</h2>
+    ${erroHTML(F.erro)}
+    ${s ? `<p id="figSituacao">Total: <strong class="num">${fmtN(s.total)}</strong> · No Storage: <strong class="num">${fmtN(s.migradas)}</strong> · Pendentes: <strong class="num">${fmtN(pend)}</strong></p>` : ''}
+    <p class="muted">Os originais continuam guardados no banco: nada é apagado. Se o envio parar no meio, abra esta página e clique de novo; ele continua de onde parou.</p>
+    ${F.enviando ? `<progress class="fig-barra" id="figBarra" max="${F.total}" value="${F.feitos}" aria-label="Figuras processadas"></progress>
+      <p class="num" id="figProgresso" aria-live="off">${figProgresso()}</p>` : ''}
+    ${F.fim ? `<p class="aviso ${F.erros.length ? 'err' : 'ok'}" id="figFim">${esc(F.fim)}</p>` : ''}
+    ${F.erros.length ? `<details id="figErros" open><summary>Figuras com erro (${fmtN(F.erros.length)})</summary><ul class="fig-erros">${F.erros.map(x => `<li><code>${esc(x.id)}</code>: ${esc(x.msg)}</li>`).join('')}</ul></details>` : ''}
+    ${s && !pend && !F.enviando ? `<p class="aviso ok" id="figTudo">${s.total ? 'Todas as figuras já estão no Storage.' : 'O banco ainda não tem figuras.'}</p>` : ''}
+    <button class="btn btn-primary" data-act="fig-enviar" id="figEnviar" style="margin-top:12px" ${F.enviando || !pend ? 'disabled' : ''}>${F.enviando ? 'Enviando…' : 'Enviar figuras para o Storage'}</button>
+  </section>`;
+}
+const figProgresso = () => `${fmtN(A.fig.feitos)} de ${fmtN(A.fig.total)}${A.fig.erros.length ? ' · ' + figPlural(A.fig.erros.length, 'erro', 'erros') : ''}`;
+function figAtualizar(foco) {
+  if (A.atual !== 'figuras') return;
+  const el = $('#figBloco'); if (!el) { render(); return; }
+  const tinha = el.contains(document.activeElement) || document.activeElement === document.body;
+  el.outerHTML = blocoFiguras();
+  if (foco && tinha) { const b = $('#figEnviar'); (b && !b.disabled ? b : $('#figBloco')).focus({ preventScroll: true }); }
+}
+async function carregarFiguras() {
+  const F = A.fig;
+  try {
+    const r = await rpc('admin_imagens_situacao') || {};
+    F.sit = { total: +r.total || 0, migradas: +r.migradas || 0, pendentes: Array.isArray(r.pendentes) ? r.pendentes : [] };
+    F.erro = ''; F.semMigracao = false;
+  } catch (e) { F.semMigracao = rpcFaltando(e); F.erro = msgErro(e, MIG_FIGURAS); }
+  F.carregado = true;
+  if (A.atual === 'figuras' && !F.enviando) render();
+  return !F.erro;
+}
+/* data URL => { tipo, bytes }; recusa tipo, conteúdo ou tamanho fora do combinado */
+function figLer(dados) {
+  const m = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/]+={0,2})$/.exec(String(dados || ''));
+  if (!m) throw new Error('não é uma imagem png, jpeg ou webp válida.');
+  let bin; try { bin = atob(m[2]); } catch (e) { throw new Error('o conteúdo da imagem está corrompido.'); }
+  if (bin.length > FIG_MAX) throw new Error('passa do limite de 2 MB.');
+  const assinatura = { 'image/png': /^\x89PNG\r\n\x1a\n/, 'image/jpeg': /^\xff\xd8\xff/, 'image/webp': /^RIFF[\s\S]{4}WEBP/ }[m[1]];
+  if (!assinatura.test(bin)) throw new Error('o conteúdo não corresponde ao tipo ' + m[1] + '.');
+  return { tipo: m[1], bytes: Uint8Array.from(bin, c => c.charCodeAt(0)) };
+}
+async function figSubir(caminho, blob) {
+  const go = async () => fetch(SB_URL + '/storage/v1/object/figuras/' + encodeURIComponent(caminho), {
+    method: 'POST', body: blob,
+    headers: { apikey: SB_KEY, Authorization: 'Bearer ' + await token(), 'Content-Type': blob.type, 'x-upsert': 'true', 'cache-control': 'max-age=3600' }
+  });
+  let r = await go();
+  if (r.status === 401 && A.sess) { await renovar(); r = await go(); }
+  if (r.ok) return;
+  const j = await r.json().catch(() => null) || {};
+  const e = new Error(j.message || 'Erro ' + r.status);
+  e.status = +j.statusCode || r.status;   // o Storage costuma responder 400 com o código real no corpo
+  throw e;
+}
+async function figEnviarUma(im) {
+  const { tipo, bytes } = figLer(im.dados);
+  const sha = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(im.dados)))].map(b => b.toString(16).padStart(2, '0')).join('');
+  const caminho = `${im.id}-${sha.slice(0, 16)}.${FIG_EXT[tipo]}`;
+  await figSubir(caminho, new Blob([bytes], { type: tipo }));
+  await rpc('admin_registrar_imagem', { p_id: im.id, p_caminho: caminho, p_sha256: sha, p_tipo: tipo, p_bytes: bytes.length });
+}
+const figAoSair = e => { e.preventDefault(); e.returnValue = ''; };
+async function enviarFiguras() {
+  const F = A.fig;
+  if (F.enviando) return;   // clique duplo
+  Object.assign(F, { enviando: true, feitos: 0, ok: 0, total: F.sit ? F.sit.pendentes.length : 0, erros: [], fim: '' });
+  figAtualizar(true);
+  window.addEventListener('beforeunload', figAoSair);
+  const falhou = (id, e) => F.erros.push({ id, msg: msgErro(e, MIG_FIGURAS) });
+  try {
+    if (!await carregarFiguras()) return;   // lista atual de pendentes (outra aba pode ter enviado)
+    const ids = F.sit.pendentes; F.total = ids.length; figAtualizar(true);
+    for (let i = 0; i < ids.length && A.sess; i += FIG_LOTE) {
+      const lote = ids.slice(i, i + FIG_LOTE); let linhas = null;
+      try {
+        const lista = 'in.(' + lote.map(id => '"' + String(id).replace(/["\\]/g, '\\$&') + '"').join(',') + ')';
+        linhas = new Map((await rest('imagens?select=id,dados&id=' + encodeURIComponent(lista)) || []).map(x => [x.id, x]));
+      } catch (e) { for (const id of lote) falhou(id, e); F.feitos += lote.length; }
+      for (const id of linhas ? lote : []) {
+        if (!A.sess) break;
+        try { if (!linhas.has(id)) throw new Error('não está mais no banco.'); await figEnviarUma(linhas.get(id)); F.ok++; }
+        catch (e) { falhou(id, e); }
+        F.feitos++;
+        const barra = $('#figBarra'), txt = $('#figProgresso');
+        if (barra) { barra.max = F.total; barra.value = F.feitos; }
+        if (txt) txt.textContent = figProgresso();
+      }
+    }
+    F.fim = !A.sess ? 'Sua sessão expirou. Entre de novo pelo app e continue o envio por aqui.'
+      : `${figPlural(F.ok, 'figura enviada', 'figuras enviadas')}${F.erros.length ? ` e ${figPlural(F.erros.length, 'figura com erro', 'figuras com erro')}. Clique de novo para tentar as que faltam.` : '.'}`;
+    A.aud.carregado = false;
+    if (A.sess) await carregarFiguras();
+    toast(F.fim, F.erros.length || !A.sess ? 'err' : 'ok');
+  } finally {
+    F.enviando = false;
+    window.removeEventListener('beforeunload', figAoSair);
+    figAtualizar(true);
+  }
+}
+/* ==== fim: Storage (Sprint 6) ==== */
+
 /* ---------- eventos (delegados) ---------- */
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
@@ -891,6 +1016,7 @@ document.addEventListener('click', e => {
   else if (act === 'ind-atualizar') { A.ind.dados = null; render(); carregarIndicadores(); }
   else if (act === 'cobranca') alternarCobranca(b);
   else if (act === 'pla-sel') selecionarConta(b.dataset.uid);
+  else if (act === 'fig-enviar') enviarFiguras();   // Storage (Sprint 6)
 });
 document.addEventListener('submit', e => {
   const f = e.target.closest('form[data-form]'); if (!f) return;
