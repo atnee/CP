@@ -200,6 +200,24 @@ test('simulados: criar, responder com autosave (clique e teclado), retomar após
   await ctx.close();
 });
 
+test('simulados: mudar a largura da tela não perde a prova, o tempo nem a resposta', async () => {
+  const { page, ctx, est, problemas } = await abrirSim();
+  await page.waitForSelector('#simForm'); await page.fill('#simQtd', '5'); await page.fill('#simDur', '30');
+  await page.click('#simCriarBtn'); await page.waitForSelector('#simQ');
+  await page.locator('#simQ label.sim-op').first().click();
+  assert.ok(await esperar(() => chamadas(est, 'responder_simulado').length === 1));
+  const titulo = await page.textContent('#simQT');
+  for (const width of [360, 768, 1366]) {
+    await page.setViewportSize({ width, height: 740 }); await page.waitForTimeout(150);
+    assert.equal(await page.textContent('#simQT'), titulo);
+    assert.ok(await page.locator('#simQ label.sim-op input').first().isChecked());
+    assert.match(await page.textContent('#simRelogio'), /^(29|30):\d\d$/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `sem rolagem lateral em ${width}`);
+  }
+  assert.equal(chamadas(est, 'criar_simulado').length, 1);
+  assert.deepEqual(problemas, []); await ctx.close();
+});
+
 test('simulados: o tempo acaba pelo relógio do servidor e o simulado é finalizado sozinho', async () => {
   const { page, ctx, est, problemas } = await abrirSim({ prazoMs: 2500 });
   await page.waitForSelector('#simForm');

@@ -108,7 +108,7 @@ export async function abrir(opts = {}) {
 export const esperar = async (cond, ms = 8000) => { const t = Date.now(); while (!cond()) { if (Date.now() - t > ms) return false; await new Promise(r => setTimeout(r, 100)); } return true; };
 export const irPara = async (page, tab) => {   // em telas estreitas o menu lateral abre pelo botão "Mais"
   const item = page.locator(`#side [data-act="tab"][data-tab="${tab}"]`);
-  if (!await item.isVisible()) { await page.click('#navInf [data-act="menu-abrir"]'); await item.waitFor({ state: 'visible' }); }
+  if (await page.locator('#navInf').isVisible() && !await page.locator('.app.menu-aberto').count()) { await page.click('#navInf [data-act="menu-abrir"]'); await item.waitFor({ state: 'visible' }); }
   await item.click();
 };
 /* a conta fica em Configurações */

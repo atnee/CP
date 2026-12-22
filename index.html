@@ -47,7 +47,7 @@
 .trilha b{color:var(--texto);font-weight:600}
 .topbar .logo{display:none}
 .ed-select-wrap{display:flex;align-items:center;gap:8px;min-width:0;max-width:440px}
-.ed-select-wrap label{font-size:14px;color:var(--texto-2);font-weight:500;white-space:nowrap}
+.ed-select-wrap label{flex:none;font-size:14px;color:var(--texto-2);font-weight:500;white-space:nowrap}
 .sem-edital{font-size:14px;line-height:20px;color:var(--texto-2);text-align:right}
 .sem-edital .linkbtn{font-size:14px;margin-left:4px;padding:0}
 .menu-perfil{position:relative;flex:none}
@@ -111,7 +111,6 @@ main{grid-area:main;padding:32px 32px calc(48px + env(safe-area-inset-bottom));w
 @keyframes slidein{from{transform:translateX(30px);opacity:.4}to{transform:none;opacity:1}}
 @keyframes fadeup{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes bloom{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
-.view-anim{animation:fadeup .2s ease-out}
 
 .tag{display:inline-block;padding:1px 7px;border-radius:6px;font-size:10.5px;font-weight:700;letter-spacing:.02em;vertical-align:2px;margin-left:6px}
 .tag-NOVO{background:var(--tag-new-bg);color:var(--tag-new-tx)}
@@ -236,6 +235,7 @@ main{grid-area:main;padding:32px 32px calc(48px + env(safe-area-inset-bottom));w
 .hist{display:flex;flex-direction:column;gap:8px;max-height:640px;overflow-y:auto;padding-right:2px}
 .hist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 12px;border-radius:var(--raio-controle);background:var(--glass);border:1px solid var(--border);font-size:14px}
 .hist .h-meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;color:var(--muted);font-size:14px}
+.hist .btn{align-self:center}
 .hist .h-txt{line-height:1.4}
 
 /* ---------- jardim ---------- */
@@ -281,7 +281,7 @@ main{grid-area:main;padding:32px 32px calc(48px + env(safe-area-inset-bottom));w
 .reason-adiantada{background:var(--superficie-2)}
 .reason-semdata{background:var(--glass-2)}
 .g-q{font-size:14px;font-weight:700;color:var(--muted)}
-.g-rate{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.g-rate{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
 .g-rate .lv-btn{min-height:56px;font-size:12px;padding:6px 3px}
 .g-done{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:var(--raio-controle);background:var(--sucesso-fundo);border:1px solid var(--sucesso-borda);font-size:14px}
 .bloom{transform-origin:50% 80%;animation:bloom .5s ease-out}
@@ -414,11 +414,10 @@ details.fmt pre{background:var(--input-bg);border:1px solid var(--border);border
   .drawer{width:100%;top:auto;max-height:88vh;max-height:88dvh;border-left:0;border-top:1px solid var(--border-2);border-radius:20px 20px 0 0;animation:none}
   .heat{gap:2px}
   .heat i{border-radius:2px}
-  .view-anim,.bloom,.toast,.drawer{animation:none!important}
+  .bloom,.toast,.drawer{animation:none!important}
 }
 @media (max-width:420px){
   .lv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .g-rate{grid-template-columns:repeat(3,minmax(0,1fr))}
   .big-pct{font-size:38px}
   .ring-wrap svg{width:140px;height:140px}
   .btn{padding:10px 13px}
@@ -672,7 +671,7 @@ body.q-foco #view:has(.qb){max-width:900px;margin:0 auto;padding-top:calc(16px +
 .des-tbl th,.des-tbl td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--border);vertical-align:middle}
 .des-tbl th{font-size:12px;color:var(--muted);font-weight:700}
 .des-tbl td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
-.des-tbl-wrap{overflow-x:auto}
+.des-tbl-wrap{overflow-x:auto;position:relative}
 .des-ic{position:relative;display:inline-block;width:90px;height:10px;border-radius:5px;background:var(--bar-muted);vertical-align:middle;margin-left:8px}
 .des-ic i{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--accent-soft);border:1px solid var(--accent)}
 .des-ic b{position:absolute;top:-2px;width:4px;height:14px;margin-left:-2px;border-radius:2px;background:var(--text)}
@@ -712,7 +711,7 @@ body.q-foco #view:has(.qb){max-width:900px;margin:0 auto;padding-top:calc(16px +
 .sim .card+.card,.sim section+section{margin-top:16px}
 .sim-aviso,.cad-salvas{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-bottom:16px}
 .sim-aviso>div,.cad-salvas>div{flex:1 1 240px}
-.des-escopo{margin-bottom:8px}.des-escopo .linkbtn,.como .linkbtn{padding:0;min-height:0}
+.des .view-head .qseg{flex:none}.des-escopo{margin-bottom:8px}.des-escopo .linkbtn,.como .linkbtn{padding:0;min-height:0}
 .des-kpi .linkbtn{font-size:14px;padding:8px 0}
 .sim-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;align-items:start}
 .sim-form>label,.sim-escolha>label,.sim-pesos-g>label{display:grid;gap:4px;font-size:14px;font-weight:600}
@@ -727,7 +726,7 @@ body.q-foco #view:has(.qb){max-width:900px;margin:0 auto;padding-top:calc(16px +
 .sim-ck{align-self:end;min-height:44px}
 .sim-pesos summary{cursor:pointer;font-weight:700;font-size:14px}
 .sim-pesos-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:8px}
-.sim-tab-wrap{overflow-x:auto}
+.sim-tab-wrap{overflow-x:auto;position:relative}
 .sim-hist td{vertical-align:middle}
 .sim-topo{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-start}
 .sim-topo .card-title{margin-bottom:4px}
@@ -1905,7 +1904,7 @@ function viewDashboard(ed) {
   <div class="view-anim">${proxAcaoHTML(ed)}</div>
   <div class="dash">
     <section class="span-12 metrics" aria-label="Indicadores do edital">
-      ${metric('Sequência de estudo', plural(streakOf(days, t), 'dia', 'dias'), est ? 'dias seguidos com estudo' : 'nenhum estudo registrado')}
+      ${metric('Sequência de estudo', plural(streakOf(days, t), 'dia', 'dias'), est ? 'seguidos com estudo' : 'nenhum estudo registrado')}
       ${metric('Dias estudados', est, 'desde que importou o edital')}
       ${metric('Domínio médio', st.dominio === null ? 'Sem dados' : st.dominio + '%', st.dominio === null ? 'marque o status de um assunto' : 'média do status dos assuntos iniciados')}
       ${metric('A revisar', st.revisar, 'assuntos marcados com dificuldade')}
@@ -2265,7 +2264,7 @@ function viewTracker(ed) {
     </section>
     <section class="card" aria-labelledby="lmT">
       <h2 class="card-title" id="lmT">Lista do mês</h2>
-      <div class="meta-row"><label class="label" for="metaH">meta/dia (h)</label>
+      <div class="meta-row"><label class="label" for="metaH">Meta por dia (horas)</label>
         <input type="number" class="input" id="metaH" data-ch="meta" min="0" max="24" step="0.5" inputmode="decimal" value="${meta || ''}" placeholder="0">
         ${meta ? `<span class="muted" style="font-size:14px">${plural(hitMeta, 'dia bateu', 'dias bateram')} a meta neste mês</span>` : ''}</div>
       ${sorted.length ? `<ul class="month-list">${sorted.map(d => {
@@ -2273,7 +2272,7 @@ function viewTracker(ed) {
         const regs = ed.history.filter(h => h.date === d);
         return `<li><div class="ml-head"><button data-act="cal-day" data-date="${d}" style="font-weight:700;text-decoration:underline;text-underline-offset:3px">${fmtDM(d)} · ${DOW[parseD(d).getDay()]}</button>
           <span class="num">${x.hours ? fmtH(x.hours) : ''}${meta && x.hours >= meta ? ' ✓' : ''}</span></div>
-          <div class="ml-items">${regs.map(h => { const a = m.get(h.key); return a ? `<span>${esc(a.num)} ${esc(a.texto.slice(0, 70))}${a.texto.length > 70 ? '…' : ''} — ${LEVELS[h.level].n}</span>` : ''; }).join('')}
+          <div class="ml-items">${regs.map(h => { const a = m.get(h.key); return a ? `<span>${esc(a.num)} ${esc(a.texto.slice(0, 70))}${a.texto.length > 70 ? '…' : ''} (${LEVELS[h.level].n})</span>` : ''; }).join('')}
           ${x.notes ? `<span>Nota: ${esc(x.notes.slice(0, 120))}</span>` : ''}${!regs.length && !x.notes && x.studied ? '<span>Dia estudado</span>' : ''}</div></li>`;
       }).join('')}</ul>` : '<p class="empty">Nenhum registro neste mês.</p>'}
     </section>
@@ -3505,6 +3504,8 @@ function qTela(d) {
       <div class="qfilter-foot"><span class="muted" role="status">${d.contagem}</span>
         ${ativos.length ? `<button type="button" class="btn btn-sm btn-ghost" data-act="q-clear">Limpar filtros</button>` : ''}</div>
     </section>
+    ${v2Barra()}
+    ${d.corpo}
     <details class="card qmat"${ui.qmatOpen ? ' open' : ''} data-qmat><summary><span>Seu desempenho nesta seleção</span><span class="muted">${d.res ? `${pct(d.ok, d.res)}% de acertos em ${plural(d.res, 'questão respondida', 'questões respondidas')}` : 'nenhuma questão respondida ainda'}</span></summary>
       <div class="qperf">
         <div class="qprog-bar" role="img" aria-label="${d.res} de ${d.tot} respondidas: ${d.ok} certas e ${bad} erradas"><i class="g" style="width:${w(d.ok)}%"></i><i class="r" style="width:${w(bad)}%"></i></div>
@@ -3516,8 +3517,6 @@ function qTela(d) {
           <span class="qbar" aria-hidden="true"><i class="g" style="width:${s.t ? s.ok / s.t * 100 : 0}%"></i><i class="r" style="width:${s.t ? (s.r - s.ok) / s.t * 100 : 0}%"></i></span>
           <span class="qmat-v">${s.r ? `${pct(s.ok, s.r)}% <span class="muted">de ${s.r}</span>` : '<span class="muted">sem respostas</span>'}</span></button>`).join('')}</div>` : ''}
     </details>
-    ${v2Barra()}
-    ${d.corpo}
   </div>`;
 }
 
@@ -4260,7 +4259,7 @@ async function syncPull(first) {
       saveLocal();
       if (ui.drawer && fromCloud) ui.drawer = null;
       render();
-      if (fromCloud) toast(first ? 'Seus dados do banco foram carregados.' : 'Dados atualizados de outro dispositivo.', 'ok');
+      if (fromCloud) toast(first ? 'Seus dados foram carregados.' : 'Dados atualizados de outro dispositivo.', 'ok');
     }
     const cur = snapshotOf(S);
     const dirty = [...cur].some(([k, v]) => base.get(k) !== v) || [...base.keys()].some(k => !cur.has(k)) || remote.at !== (S.updatedAt || 0);
@@ -4987,8 +4986,8 @@ function viewRevisao() {
     <section class="card" aria-labelledby="revResT">
       <h2 class="card-title" id="revResT">Erros por matéria</h2>
       ${REV.resumoErro ? `<p class="qwarn">${esc(REV.resumoErro)}</p>` : REV.resumo === null ? '<p class="empty">Carregando…</p>' : !res.length ? '<p class="empty">Nenhum erro registrado ainda. Quando você errar uma questão, ela aparece aqui.</p>' : `
-      <table class="rev-resumo" data-rev="resumo"><thead><tr><th scope="col">Matéria</th><th scope="col">Erros</th><th scope="col">Recorrentes</th><th scope="col">Dominadas</th><th scope="col">Para hoje</th></tr></thead>
-        <tbody>${res.map(r => `<tr><td>${esc(r.materia)}</td><td>${+r.total || 0}</td><td>${+r.recorrentes || 0}</td><td>${+r.dominadas || 0}</td><td>${+r.devidas || 0}</td></tr>`).join('')}</tbody></table>`}
+      <div class="sim-tab-wrap"><table class="rev-resumo" data-rev="resumo"><thead><tr><th scope="col">Matéria</th><th scope="col">Erros</th><th scope="col">Recorrentes</th><th scope="col">Dominadas</th><th scope="col">Para hoje</th></tr></thead>
+        <tbody>${res.map(r => `<tr><td>${esc(r.materia)}</td><td>${+r.total || 0}</td><td>${+r.recorrentes || 0}</td><td>${+r.dominadas || 0}</td><td>${+r.devidas || 0}</td></tr>`).join('')}</tbody></table></div>`}
     </section>
     <section class="card" aria-labelledby="revCadT">
       <h2 class="card-title" id="revCadT">Caderno de erros</h2>
@@ -5209,7 +5208,7 @@ function desConteudo(d) {
   const ref = `vs. ${plural(+d.periodo.dias || DES.dias, 'dia anterior', 'dias anteriores')}`;
   const ant = cp.anterior || {}, dl = cp.delta || {};
   const serie = desSerie(d);
-  const certas = (+p1.acertos || 0) + (+rp.acertos || 0), irRev = revDisponivel();
+  const certas = t.acertos != null ? +t.acertos || 0 : (+p1.acertos || 0) + (+rp.acertos || 0), irRev = revDisponivel();
   const kpis = `<div class="des-kpis" id="desKpis">
     <div class="des-par">
       <div class="card des-kpi des-destaque" id="desKpiPrimeira"><h3>Acerto em 1ª tentativa</h3><span class="des-num">${+p1.n ? desPct(p1.taxa) : 'Sem dados'}</span>
@@ -5432,8 +5431,8 @@ function cadProgHTML(a) {
   return `<div id="cadProg" class="cad-prog" aria-live="polite">
     ${cadBarra(total, resp, ok, `${resp} de ${total} resolvidas no ciclo: ${ok} certas e ${resp - ok} erradas`)}
     <p class="cad-prog-txt" data-cad="progresso"><b>${resp} de ${plural(total, 'questão resolvida', 'questões resolvidas')}</b>${resp ? ` · ${ok} certas (${pct(ok, resp)}%) · ${resp - ok} erradas` : ''}</p>
-    ${mats.length > 1 ? `<table class="rev-resumo" data-cad="materias"><thead><tr><th scope="col">Matéria</th><th scope="col">Questões</th><th scope="col">Resolvidas</th><th scope="col">Certas</th></tr></thead>
-      <tbody>${mats.map(m => `<tr><td>${esc(m.materia)}</td><td>${+m.total || 0}</td><td>${+m.respondidas || 0}</td><td>${+m.acertos || 0}</td></tr>`).join('')}</tbody></table>` : ''}
+    ${mats.length > 1 ? `<div class="sim-tab-wrap"><table class="rev-resumo" data-cad="materias"><thead><tr><th scope="col">Matéria</th><th scope="col">Questões</th><th scope="col">Resolvidas</th><th scope="col">Certas</th></tr></thead>
+      <tbody>${mats.map(m => `<tr><td>${esc(m.materia)}</td><td>${+m.total || 0}</td><td>${+m.respondidas || 0}</td><td>${+m.acertos || 0}</td></tr>`).join('')}</tbody></table></div>` : ''}
   </div>`;
 }
 function cadViewAberto() {
