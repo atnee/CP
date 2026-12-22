@@ -16,7 +16,8 @@ Formato: data · fase · o que mudou · arquivos · migrações · testes.
 - **Segurança:** oficial em rascunho ou em revisão só é visível e respondível por quem já a respondeu (`responder`, `sincronizar_respostas_v2`, `denunciar`, favoritos e anotações aceitavam qualquer id).
 - **Arquivos:** `index.html`, `admin.html`; migrações 0019–0022; `supabase/functions/asaas-reconciliar`; `supabase/scripts/gerar_assuntos.py` (a 0022 é gerada); testes `18`–`21` do banco, `reconciliacao` (unitário e E2E), E2E `admin_questoes`, `relatorio_simulado`, `menu_celular`.
 - **Migrações (depois do site publicado, em ordem):** `20261218000019_admin_questoes.sql`, `20261218000020_relatorio_simulado.sql`, `20261218000021_reconciliacao.sql`, `20261218000022_assuntos_oficiais.sql`. Juntas em `/mnt/project-files/sprint7/sprint7_migracoes_0019_a_0022.sql`.
-- **Testes:** banco 22/22 arquivos ok; funções 27/27; E2E 143/143.
+- **Revisão do PR:** refazer o mesmo simulado em duas abas não cria duas tentativas; o formulário de questões trava enquanto salva, para não perder o que for digitado.
+- **Testes:** banco 22/22 arquivos ok; funções 27/27; E2E 144/144.
 - **Limitações:** nada testado no Supabase, no Deno nem no Asaas reais; sem envio de figura nova pelo painel; a importação não define assuntos; mudar o gabarito não recalcula o histórico; `imagens` continua legível por qualquer conta logada, inclusive figura de questão fora do ar.
 - **Questões para conferir com a prova original (nada foi corrigido):** texto: `ceb-justia-2024-eng-115` a `120` (enunciado cortado), `fgv-tjmt-2024-dir-63` (alternativa C dentro da B), `fgv-tjmt-2024-dir-52`, `fgv-oab46-2026-dir-37`; gabarito suspeito: `fgv-tjmt-2024-eng-69`, `62`, `47`, `55`, `ceb-justia-2024-dir-103`, `fgv-tjmt-2024-dir-58`; matéria duvidosa: `ceb-justia-2024-eng-61` e `64`, `ceb-fubunb-2025-eng-80`, `98`, `99` e `118` a `120`, `fgv-tjmt-2024-eng-61`, `fgv-tjmt-2024-dir-32`.
 

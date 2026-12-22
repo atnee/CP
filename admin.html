@@ -1455,6 +1455,8 @@ async function carregarQuestoes(mais) {
 }
 
 /* ---------- formulário ---------- */
+/* enquanto o servidor responde nada pode ser digitado: a resposta substitui o formulário */
+function qstTravar(sim) { $$('#qstForm, #qstCab').forEach(x => { x.inert = sim; x.setAttribute('aria-busy', sim); }); }
 function qstUsar(r) {   // r = resposta de admin_questao/admin_salvar_questao
   const Q = A.qst, d = r.dados || {};
   Q.modo = 'form'; Q.sel = r; Q.erros = []; Q.msg = '';
@@ -1633,6 +1635,7 @@ async function qstSalvar() {
   }
   Q.salvando = true; Q.msg = ''; Q.erros = []; Q.conflito = false;
   const b = $('#qstSalvar'); if (b) b.disabled = true;
+  qstTravar(true);
   const querAss = [...F.assuntos], tinhaAss = [...Q.baseAss];
   try {
     let r = s;
@@ -1661,7 +1664,7 @@ async function qstSalvar() {
     Q.erros = Array.isArray(l) ? l : []; Q.msg = qstMsg(e); Q.conflito = /^conflito:/.test(e.message || '');
     if (/^ciente:/.test(e.message || '')) { try { s.uso = JSON.parse(e.hint); } catch (_) {} Q.msg += ' Clique em salvar de novo para confirmar.'; }   // alguém respondeu enquanto se editava
     if (A.atual === 'questoes' && Q.form === F) { render(); const x = $('#qstErro'); if (x) x.focus(); }
-  } finally { Q.salvando = false; const x = $('#qstSalvar'); if (x) x.disabled = false; if (A.atual === 'questoes' && Q.modo === 'form') qstMarcar(); }
+  } finally { Q.salvando = false; qstTravar(false); const x = $('#qstSalvar'); if (x) x.disabled = false; if (A.atual === 'questoes' && Q.modo === 'form') qstMarcar(); }
 }
 async function qstMudar(para, b) {
   const Q = A.qst, s = Q.sel, u = s.uso || {}, nota = (Q.nota || '').trim(), n = +u.respostas || 0;
@@ -1675,13 +1678,13 @@ async function qstMudar(para, b) {
     desatualizada: ['Marcar como desatualizada?', 'Ela não entra em simulados novos, mas continua na lista de questões dos alunos.' + resp, 'Marcar como desatualizada']
   }[para];
   if (!await confirmar(T[0], T[1], { ok: T[2], perigo: para !== 'ativa' && s.situacao !== 'rascunho' })) return;
-  b.disabled = true; Q.salvando = true;
+  b.disabled = true; Q.salvando = true; qstTravar(true);
   try {
     const r = await rpc('admin_situacao_questao', { p_id: s.id, p_situacao: para, p_versao: s.versao, p_nota: nota || null });
     A.aud.carregado = false; Q.carregado = false; Q.nota = '';
     qstUsar(r); if (A.atual === 'questoes') { render(); $('#qstT').focus(); }
     toast('Situação: ' + SITUACAO[para] + '.', 'ok');
-  } catch (e) { qstFalhou(e, b); } finally { Q.salvando = false; }
+  } catch (e) { qstTravar(false); qstFalhou(e, b); } finally { Q.salvando = false; qstTravar(false); }
 }
 function qstFalhou(e, b) {
   const Q = A.qst; if (b) b.disabled = false;
