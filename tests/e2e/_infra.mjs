@@ -11,7 +11,7 @@ export const { chromium } = require('playwright');
 export const ROOT = resolve(import.meta.dirname, '../..');
 export const SB = 'https://wdrmgxennmrtgjbldznz.supabase.co';
 export const UID = '11111111-1111-1111-1111-111111111111';
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png' };
 
 export const env = { base: '', browser: null };
 let server;
