@@ -593,6 +593,14 @@ details.fmt pre{background:var(--input-bg);border:1px solid var(--border);border
 .conta-msg{min-height:1.2em;margin:10px 0 0;font-size:14px}.conta-msg.err{color:var(--warn)}.conta-msg.ok{color:var(--ok)}
 .conta-dlg ul{margin:6px 0 0;padding-left:20px;color:var(--muted)}
 @media(max-width:900px){.side-legal{display:none}}@media(min-width:901px){.conta-top{display:none}}
+/* ==== assinatura (Sprint 6) ==== */
+.ass-teste{border:1px solid var(--warn);color:var(--warn);border-radius:10px;padding:8px 12px;font-size:13.5px;margin:8px 0}
+.ass-ops{border:0;padding:0;margin:10px 0;display:grid;gap:8px}.ass-ops legend{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.ass-op{display:flex;gap:10px;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:12px;cursor:pointer}
+.ass-op:has(input:checked){border-color:var(--accent)}.ass-op input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--accent)}.ass-op b{margin-left:auto;text-align:right}
+.ass-botoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ass-botoes a.btn{text-decoration:none}
+#assBox .label{display:block;margin-top:10px}
+/* ==== fim assinatura (Sprint 6) ==== */
 .sync-state[data-st=ok]{color:var(--ok)}.sync-state[data-st=err]{color:var(--warn)}
 @media (max-width:900px){
   .qimp-grid{grid-template-columns:1fr}.sync-state{display:none}
@@ -4138,7 +4146,7 @@ function contaModalTermos(atualizacao) {
 async function contaAbrir() {
   if (!SB.sess) return;
   contaDialogo(`<div class="dialog conta-dlg" role="dialog" aria-modal="true" aria-labelledby="contaT"><h2 id="contaT">Minha conta</h2><p class="muted" role="status">Carregando…</p></div>`);
-  const [p] = await Promise.all([contaCarregarPerfil(), planoCarregar() /* planos Sprint 3 */]);
+  const [p] = await Promise.all([contaCarregarPerfil(), planoCarregar() /* planos Sprint 3 */, assCarregar() /* assinatura Sprint 6 */]);
   if (p) CONTA.perfil = p;
   if (!$('#dialog-root [aria-labelledby="contaT"]')) return;   // fechado enquanto carregava
   contaRenderPainel();
@@ -4157,6 +4165,7 @@ function contaRenderPainel() {
       <dt>Plano</dt><dd id="contaPlano">${esc(planoRotulo()) /* planos Sprint 3 */}</dd>
     </dl>
     ${contaLinksLegais('conta-links')}
+    ${assBloco() /* assinatura Sprint 6 */}
     <h3>Seus dados</h3>
     <p>Baixe um arquivo (JSON) com tudo o que está ligado à sua conta no servidor: perfil, progresso, respostas, histórico, questões próprias, favoritos e anotações.</p>
     <button class="btn" data-act="conta-baixar">${ICON.download} Baixar meus dados</button>
@@ -4293,8 +4302,155 @@ function planoAvisarLimite() {
     <div class="actions"><button type="button" class="btn btn-primary" data-v2dlg="fechar" autofocus>Entendi</button></div>
   </div>`);
   planoCarregar();   // atualiza o uso de hoje
+  assOferecerNoLimite();   /* assinatura Sprint 6: botão só para quem pode assinar */
 }
 /* ==== fim planos (Sprint 3) ==== */
+
+/* ==== assinatura (Sprint 6) ==== */
+/* Assinatura paga (Asaas), em "Minha conta". Tudo vem de rpc/minha_assinatura (migração 0016);
+   assinar e cancelar passam pela Edge Function asaas-checkout. Banco sem a 0016 → nada aparece.
+   Também não aparece para quem não pode assinar e não tem assinatura (checkout desligado ou em
+   testes). Quem já tem assinatura continua podendo cancelar mesmo com o checkout desligado.
+   O CPF só existe no campo do formulário: não vai para o estado, o navegador nem o nosso banco. */
+const ASS = { dados: null, planos: [], uid: '', ausente: false, confirmando: false, trocar: false };
+const assReais = c => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const assData = v => { const d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(v) ? v + 'T12:00:00-03:00' : v); return isNaN(d) ? '—' : d.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }); };
+function assLink(u) {   // só https de *.asaas.com
+  try { const x = new URL(String(u)); return x.protocol === 'https:' && !x.username && !x.port && (x.hostname === 'asaas.com' || x.hostname.endsWith('.asaas.com')) ? x.href : ''; } catch (e) { return ''; }
+}
+async function assCarregar() {
+  if (!SB.sess) return null;
+  const uid = SB.sess.user.id;
+  if (ASS.uid !== uid) Object.assign(ASS, { dados: null, planos: [], uid, ausente: false });
+  ASS.confirmando = false; ASS.trocar = false;
+  if (ASS.ausente) return null;
+  try {
+    const d = await sbRest('rpc/minha_assinatura', { method: 'POST', body: {} });
+    const planos = d && d.pode_assinar ? await sbRest('rpc/planos_publicos', { method: 'POST', body: {} }) : [];
+    if (ASS.uid !== uid) return null;
+    ASS.dados = d && typeof d === 'object' ? d : null; ASS.planos = Array.isArray(planos) ? planos : [];
+  } catch (e) { if (rpcFaltando(e)) ASS.ausente = true; else console.warn(e); ASS.dados = null; }
+  return ASS.dados;
+}
+const assTem = d => !!d && ((d.situacao && d.situacao !== 'nenhuma') || !!d.pendente);
+const assVisivel = d => !!d && (assTem(d) || (d.checkout_ativo === true && d.pode_assinar === true));
+const assCiclo = c => c === 'anual' ? 'por ano' : 'por mês';
+function assOpcoes() {
+  return ASS.planos.filter(p => p.id !== 'gratis').flatMap(p => [['mensal', p.preco_mensal_centavos], ['anual', p.preco_anual_centavos]]
+    .filter(([, c]) => Number.isFinite(c) && c > 0).map(([ciclo, c]) => ({ plano: p.id, nome: p.nome, ciclo, c })));
+}
+function assBloco() { return assVisivel(ASS.dados) ? `<section id="assBox" aria-labelledby="assT">${assHTML()}</section>` : ''; }
+function assHTML() {
+  const d = ASS.dados, pen = d.pendente, linkPen = pen && !pen.vencida ? assLink(pen.link) : '', linkReg = assLink(d.link_regularizar);
+  const abrir = (u, t) => `<a class="btn btn-primary" data-ass="pagar" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}<span class="sr-only"> (abre em nova aba)</span></a>`;
+  const nome = `<b>${esc(d.plano_nome || d.plano || '')}</b>`;
+  const valor = Number.isFinite(d.valor_centavos) ? ` — ${esc(assReais(d.valor_centavos))} ${assCiclo(d.ciclo)}` : '';
+  const texto = {
+    ativa: `<p>${nome}${valor}. Renova em ${esc(assData(d.periodo_fim))}.</p>`,
+    inadimplente: `<p>${nome}${valor}. <b>A última cobrança venceu sem pagamento.</b> Seu acesso continua até ${esc(assData(d.fim))}.</p>`,
+    suspensa: `<p>${nome}${valor}. <b>Sem acesso no momento</b>, mas a assinatura ainda gera cobranças. Pague a cobrança em aberto ou cancele.</p>`,
+    cancelada: `<p>${nome}: assinatura cancelada, não haverá novas cobranças. Seu acesso vai até ${esc(assData(d.periodo_fim))}.</p>`
+  }[d.situacao] || '';
+  let h = `<h3 id="assT" tabindex="-1" data-situacao="${esc(d.situacao || '')}">Assinatura</h3>`;
+  if (d.ambiente !== 'producao') h += '<p class="ass-teste" data-ass="teste"><b>Ambiente de testes:</b> as cobranças são fictícias. Não use dinheiro de verdade.</p>';
+  h += texto;
+  if (linkReg && d.renova) h += `<div class="ass-botoes">${abrir(linkReg, 'Pagar cobrança em aberto')}</div>`;
+  if (pen) {
+    h += `<p data-ass="pendente">Aguardando pagamento: <b>${esc(pen.plano_nome || pen.plano)}</b> — ${esc(assReais(pen.valor_centavos))} ${assCiclo(pen.ciclo)}${pen.vencida ? '. <b>Esta cobrança venceu.</b> Gere outra abaixo ou cancele' : ', vence em ' + esc(assData(pen.primeira_cobranca))}. O plano é liberado quando o pagamento for confirmado (boleto pode levar até 3 dias úteis).</p>
+      <div class="ass-botoes">${linkPen ? abrir(linkPen, 'Abrir página de pagamento') : ''}<button type="button" class="btn" data-act="ass-atualizar">Já paguei: atualizar</button></div>`;
+  }
+  if (d.renova || pen) {
+    h += ASS.confirmando
+      ? `<p role="alert">Cancelar agora? ${d.renova ? 'As próximas cobranças deixam de existir' + (['ativa', 'inadimplente'].includes(d.situacao) && new Date(d.periodo_fim) > new Date() ? ` e o acesso segue até ${esc(assData(d.periodo_fim))}` : '') + '.' : 'A cobrança em aberto será apagada.'}</p>
+        <div class="ass-botoes"><button type="button" class="btn btn-danger" data-act="ass-cancelar-ok">Sim, cancelar</button><button type="button" class="btn" data-act="ass-cancelar-nao">Voltar</button></div>`
+      : `<div class="ass-botoes"><button type="button" class="btn" data-act="ass-cancelar">${d.renova ? 'Cancelar assinatura' : 'Cancelar cobrança'}</button></div>`;
+  }
+  const ops = d.checkout_ativo && d.pode_assinar && !ASS.confirmando ? assOpcoes() : [];
+  if (ops.length) {
+    const sel = pen ? ops.findIndex(o => o.plano === pen.plano && o.ciclo === pen.ciclo) : -1;
+    const form = `<form id="assForm" novalidate>
+      <fieldset class="ass-ops"><legend>Escolha o plano</legend>${ops.map((o, i) => `<label class="ass-op"><input type="radio" name="assOp" value="${i}" ${i === Math.max(sel, 0) ? 'checked' : ''}><span>${esc(o.nome)} ${o.ciclo}</span><b>${esc(assReais(o.c))} ${assCiclo(o.ciclo)}</b></label>`).join('')}</fieldset>
+      <label class="label" for="assNome">Nome completo</label><input class="input" id="assNome" autocomplete="name" maxlength="100" required>
+      <label class="label" for="assCpf">CPF ou CNPJ</label><input class="input" id="assCpf" autocomplete="off" maxlength="20" required aria-describedby="assCpfD">
+      <p class="muted" id="assCpfD" style="font-size:13px;margin-top:6px">Nome, CPF/CNPJ e e-mail são enviados ao Asaas, empresa que processa o pagamento. Não guardamos seu CPF/CNPJ.${d.situacao === 'cancelada' ? ` A primeira cobrança vence em ${esc(assData(d.periodo_fim))}, quando termina o período que você já pagou.` : ''} A assinatura renova sozinha e pode ser cancelada aqui quando quiser.</p>
+      <div class="ass-botoes"><button type="submit" class="btn btn-primary">Gerar cobrança</button></div></form>`;
+    // botão em vez de <details>: o foco preso do diálogo não pode cair em campo escondido
+    h += pen && !pen.vencida && !ASS.trocar ? '<div class="ass-botoes"><button type="button" class="btn" data-act="ass-trocar">Trocar o plano</button></div>' : form;
+  }
+  return h + '<p class="conta-msg" id="assMsg" role="status" aria-live="polite"></p>';
+}
+function assPintar(msg = '', tipo = '', foco = '#assT') {
+  const box = $('#assBox'); if (!box) return;
+  if (assVisivel(ASS.dados)) box.innerHTML = assHTML();
+  else box.innerHTML = '<h3 id="assT" tabindex="-1">Assinatura</h3><p class="conta-msg" id="assMsg" role="status"></p>';
+  const pl = $('#contaPlano'); if (pl) pl.textContent = planoRotulo();
+  assAviso(msg, tipo);
+  const f = $(foco) || $('#assT'); if (f) f.focus();
+}
+function assAviso(txt, tipo = '') { const m = $('#assMsg'); if (m) { m.textContent = txt; m.className = 'conta-msg ' + tipo; } }
+async function assFuncao(corpo) {
+  let r, j = null;
+  try {
+    const tok = await sbToken();
+    r = await fetch(SB_URL + '/functions/v1/asaas-checkout', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+    j = await r.json().catch(() => null);
+  } catch (e) { throw new Error('Sem conexão com o serviço de pagamento. Tente de novo em instantes.'); }
+  if (!r.ok) throw new Error(j && typeof j.erro === 'string' ? j.erro : r.status === 404 ? 'Os pagamentos ainda não estão disponíveis.' : 'Não foi possível concluir agora. Tente de novo em instantes.');
+  return j || {};
+}
+async function assExecutar(espera, fn) {   // trava o diálogo durante a ação
+  if (CONTA.ocupado) return;
+  CONTA.ocupado = true; assAviso(espera);
+  const bts = $$('#dialog-root button, #assBox input').filter(b => !b.disabled); bts.forEach(b => { b.disabled = true; });
+  try { await fn(); }
+  catch (e) { assAviso(e.message || 'Não foi possível concluir agora.', 'err'); }
+  finally { CONTA.ocupado = false; bts.forEach(b => { b.disabled = false; }); }
+}
+function assAssinar() {
+  const op = $('#assForm input[name=assOp]:checked'), o = op && assOpcoes()[+op.value], nome = $('#assNome'), cpf = $('#assCpf');
+  const erro = (m, el) => { assAviso(m, 'err'); if (el) { el.setAttribute('aria-invalid', 'true'); el.focus(); } };
+  [nome, cpf].forEach(x => x.removeAttribute('aria-invalid'));
+  if (!o) return erro('Escolha o plano.');
+  if (nome.value.trim().length < 3) return erro('Informe seu nome completo.', nome);
+  if (![11, 14].includes(cpf.value.replace(/[^0-9a-z]/gi, '').length)) return erro('Informe um CPF (11 números) ou CNPJ (14 caracteres).', cpf);
+  return assExecutar('Gerando a cobrança… isso pode levar alguns segundos.', async () => {
+    const r = await assFuncao({ acao: 'assinar', plano: o.plano, ciclo: o.ciclo, nome: nome.value.trim(), cpf: cpf.value });
+    if (!assLink(r.link)) throw new Error('O link de pagamento recebido não é válido. Tente de novo em instantes.');
+    await assCarregar();
+    assPintar('Cobrança pronta. Abra a página de pagamento para escolher Pix, boleto ou cartão.', 'ok', '#assBox [data-ass="pagar"]');
+  });
+}
+const assCancelar = () => assExecutar('Cancelando…', async () => {
+  await assFuncao({ acao: 'cancelar' });
+  await Promise.all([assCarregar(), planoCarregar()]);
+  assPintar('Cancelamento feito. Não haverá novas cobranças.', 'ok');
+});
+document.addEventListener('submit', e => { if (e.target.id === 'assForm') { e.preventDefault(); assAssinar(); } });
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act^="ass-"]');
+  if (!el || el.disabled) return;
+  switch (el.dataset.act) {
+    case 'ass-atualizar': assExecutar('Atualizando…', async () => {
+      await Promise.all([assCarregar(), planoCarregar()]);
+      const p = ASS.dados && ASS.dados.pendente;
+      assPintar(p ? 'O pagamento ainda não foi confirmado. Tente de novo mais tarde.' : 'Atualizado.', p ? '' : 'ok');
+    }); break;
+    case 'ass-trocar': ASS.trocar = true; assPintar('', '', '#assForm input:checked'); break;
+    case 'ass-cancelar': ASS.confirmando = true; assPintar('', '', '[data-act="ass-cancelar-ok"]'); break;
+    case 'ass-cancelar-nao': ASS.confirmando = false; assPintar('', '', '[data-act="ass-cancelar"]'); break;
+    case 'ass-cancelar-ok': assCancelar(); break;
+  }
+});
+/* aviso de limite diário: oferece a assinatura só para quem pode assinar */
+async function assOferecerNoLimite() {
+  const d = await assCarregar(), ac = $('[data-plano="limite"] .actions');
+  if (!d || !d.checkout_ativo || !d.pode_assinar || !ac || !assOpcoes().length) return;
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'btn'; b.dataset.ass = 'ver-planos'; b.textContent = 'Ver planos';
+  b.addEventListener('click', async () => { $('[data-plano="limite"] [data-v2dlg=fechar]').click(); await contaAbrir(); const t = $('#assT'); if (t) { t.scrollIntoView({ block: 'start' }); t.focus({ preventScroll: true }); } });
+  ac.prepend(b);
+}
+/* ==== fim assinatura (Sprint 6) ==== */
 
 /* ==== revisão Sprint 4 ==== */
 /* Caderno de erros + revisão espaçada (FSRS) por questão — migração 0011.
