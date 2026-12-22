@@ -98,7 +98,7 @@ test('busca no servidor: paginação por cursor, total e sem baixar o banco inte
   assert.equal(fake.db.chamadas.slice(n).filter(c => c.p === '/rest/v1/rpc/buscar_questoes').length, 0);
   // nada de select direto nas questões oficiais nem nas figuras de todo o banco
   assert.equal(fake.db.chamadas.filter(c => c.p === '/rest/v1/questoes' && c.q.includes('dono=is.null')).length, 0);
-  const imgs = fake.db.chamadas.filter(c => c.p === '/rest/v1/imagens');
+  const imgs = fake.db.chamadas.filter(c => c.p === '/rest/v1/imagens' && c.q.includes('dados'));   // Storage (Sprint 6): antes pergunta id,caminho
   assert.equal(imgs.length, 1, 'figuras pedidas uma vez, só para a página que tem figura');
   assert.match(decodeURIComponent(imgs[0].q), /id=in\.\("fig-15"\)/);
   assert.deepEqual(problemas, []);

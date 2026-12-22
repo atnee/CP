@@ -44,7 +44,7 @@ export function fakeSupabase(opts = {}) {
   const json = (route, status, body) => route.fulfill({ status, contentType: 'application/json', body: body === undefined ? '' : JSON.stringify(body) });
   async function handler(route) {
     const req = route.request(); const url = new URL(req.url()); const p = url.pathname; const m = req.method();
-    const body = req.postData() ? JSON.parse(req.postData()) : undefined;
+    let body; try { body = req.postData() ? JSON.parse(req.postData()) : undefined; } catch { body = undefined; }   // corpo binário (Storage)
     db.chamadas.push({ m, p, q: url.search, body });
     for (const fn of opts.extras || []) { const r = await fn({ route, req, url, p, m, body, db, json, opts }); if (r !== undefined) return r; }
     if (p === '/auth/v1/token') return json(route, 200, { access_token: 'tok', refresh_token: 'ref', expires_in: 3600, user: { id: UID, email: 'teste@exemplo.com' } });

@@ -6,7 +6,7 @@
 <title>Estudos para concursos</title>
 <meta name="claude:search" content="Painel de estudos para concursos públicos com banco de questões oficiais (Engenharia Elétrica e Direito) filtráveis por banca, prova e matéria, com correção na hora. O usuário importa um ou mais editais verticalizados (colados ou em PDF) e acompanha cada assunto num checklist com status, anotações e caderno de erros. Inclui registro de estudos com revisão espaçada, um jardim de revisões com pomar isométrico, calendário tracker com mapa anual e backup em JSON. Visual escuro em vidro sobre degradê azul-marinho, com destaque roxo.">
 <meta name="theme-color" content="#0b1230">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://wdrmgxennmrtgjbldznz.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://wdrmgxennmrtgjbldznz.supabase.co; connect-src 'self' https://wdrmgxennmrtgjbldznz.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2702,16 +2702,93 @@ async function qbsBuscarPagina(k) {
   } finally { if (ger === QBS.ger) QBS.carregando = null; }
   qbsRender();
 }
-/* figuras só das questões da página */
-async function qbsImagens(rows) {
-  const falta = [...new Set(rows.flatMap(q => q.img))].filter(id => !(id in QB.img));
-  try {
-    for (let i = 0; i < falta.length; i += 40) {
-      const part = await sbRest('imagens?select=id,dados&id=' + inList(falta.slice(i, i + 40)));
-      for (const im of part || []) QB.img[im.id] = im.dados;
-    }
-  } catch (e) { console.warn(e); }
+/* ==== Storage (Sprint 6) ====
+   Figuras só das questões da página. Com a migração 0017, imagens.caminho aponta para o
+   arquivo no bucket privado "figuras" e o navegador recebe uma URL assinada (1 h). Sem
+   caminho, sem a migração ou se a assinatura falhar, usa a data URL de imagens.dados. */
+const FIG = {
+  semColuna: false,   // banco sem a 0017 (lembrado até recarregar a página)
+  ate: {},            // id -> até quando (ms) a URL assinada em QB.img vale
+  renovando: {}       // id -> promessa da recuperação em curso
+};
+const FIG_VALIDADE = 3600;   // segundos
+/* ajudante único: devolve o endereço se for uma figura aceitável (data:image/ ou URL
+   assinada do bucket figuras deste projeto); qualquer outra origem vira '' */
+function figUrl(v) {
+  if (typeof v !== 'string') return '';
+  if (v.startsWith('data:image/')) return v;
+  try { const u = new URL(v); return !u.username && !u.password && u.href.startsWith(SB_URL + '/storage/v1/object/sign/figuras/') ? u.href : ''; }
+  catch (e) { return ''; }
 }
+const figIds = q => (Array.isArray(q.img) ? q.img : []).filter(id => figUrl(QB.img && QB.img[id]));
+const figHTML = (id, alt) => `<div class="qimg"><img src="${esc(figUrl(QB.img[id]))}" data-fig="${esc(id)}" alt="${esc(alt)}" loading="lazy"></div>`;
+const figAssinada = v => typeof v === 'string' && !v.startsWith('data:') && !!figUrl(v);
+const figPronta = id => id in QB.img && (!figAssinada(QB.img[id]) || (FIG.ate[id] || 0) > Date.now());
+async function qbsImagens(rows) {
+  const falta = [...new Set(rows.flatMap(q => Array.isArray(q.img) ? q.img : []))].filter(id => !figPronta(id));
+  try { for (let i = 0; i < falta.length; i += 40) await figBaixar(falta.slice(i, i + 40)); }
+  catch (e) { console.warn(e); }
+}
+async function figBaixar(ids) {
+  if (FIG.semColuna) return figDados(ids);
+  let linhas;
+  try { linhas = await sbRest('imagens?select=id,caminho&id=' + inList(ids)) || []; }
+  catch (e) {
+    if (!(e.status === 400 && /42703|PGRST204/.test(e.message || ''))) throw e;
+    FIG.semColuna = true;
+    return figDados(ids);
+  }
+  const falhas = await figAssinar(linhas.filter(x => x.caminho));
+  const resto = linhas.filter(x => !x.caminho).concat(falhas).map(x => x.id);
+  if (resto.length) await figDados(resto);
+}
+async function figDados(ids) {
+  for (const im of await sbRest('imagens?select=id,dados&id=' + inList(ids)) || []) { QB.img[im.id] = im.dados; delete FIG.ate[im.id]; }
+}
+/* assina em lote; devolve os itens que não deu para assinar */
+async function figAssinar(itens) {
+  if (!itens.length) return [];
+  const ate = Date.now() + (FIG_VALIDADE - 60) * 1000;   // folga de 1 min
+  let lista;
+  try {
+    const go = async () => fetch(SB_URL + '/storage/v1/object/sign/figuras', {
+      method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + await sbToken(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ expiresIn: FIG_VALIDADE, paths: itens.map(x => x.caminho) }),
+      signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined   // Storage lento não segura a página de questões
+    });
+    let r = await go();
+    if (r.status === 401 && SB.sess) { await sbRefresh(); r = await go(); }
+    if (!r.ok) throw new Error('assinatura das figuras: http ' + r.status);
+    lista = await r.json();
+  } catch (e) { console.warn(e); return itens; }
+  const urls = new Map((Array.isArray(lista) ? lista : []).filter(x => x && !x.error && typeof x.signedURL === 'string').map(x => [x.path, x.signedURL]));
+  return itens.filter(x => {
+    const u = urls.get(x.caminho) || '';
+    const url = figUrl(u.startsWith('/') ? SB_URL + '/storage/v1' + u : u);
+    if (!figAssinada(url)) return true;
+    QB.img[x.id] = url; FIG.ate[x.id] = ate;
+    return false;
+  });
+}
+/* <img> que não abriu: URL vencida => assina de novo; URL ainda válida => cai para dados.
+   Data URL é o último recurso, então nunca entra em laço. */
+function figRecuperar(id) {
+  if (!FIG.renovando[id]) FIG.renovando[id] = (async () => {
+    try { await (figPronta(id) ? figDados([id]) : figBaixar([id])); }
+    catch (e) { console.warn(e); }
+    finally { delete FIG.renovando[id]; }
+  })();
+  return FIG.renovando[id];
+}
+document.addEventListener('error', async e => {
+  const im = e.target;
+  if (!(im instanceof HTMLImageElement) || !im.dataset.fig || !figAssinada(im.src)) return;
+  const id = im.dataset.fig, falhou = im.src;
+  if (figUrl(QB.img[id]) === falhou) await figRecuperar(id);
+  const nova = figUrl(QB.img[id]);   // outra cópia da mesma figura pode já ter renovado
+  if (nova && nova !== falhou) im.src = nova;
+}, true);
+/* ==== fim: Storage (Sprint 6) ==== */
 /* atualiza a tela sem tirar o foco da busca enquanto a pessoa digita */
 function qbsRender() {
   if (ui.tab !== 'questoes') return;
@@ -2997,7 +3074,7 @@ function qCard(q) {
   const ans = qShown(q);
   v2CardInicio(q, ans);   /* resolução v2 */
   const sel = ans ? ans.a : (ui.qsel[q.id] || '');
-  const imgs = (q.img || []).map(k => QB.img[k]).filter(s => typeof s === 'string' && s.startsWith('data:image/'));
+  const imgs = figIds(q);   /* Storage (Sprint 6) */
   const isCeb = q.tipo === 'CE';
   const imgOnly = imgs.length > 0;
   const letters = isCeb ? [['C', 'Certo'], ['E', 'Errado']] : Object.keys(q.alts || {}).map(k => [k, q.alts[k]]);
@@ -3022,7 +3099,7 @@ function qCard(q) {
       ${v2Estrela(q)}
     </header>
     <div class="qc-body">
-      ${imgs.map(s => `<div class="qimg"><img src="${s}" alt="Trecho da prova original com o enunciado${isCeb ? ' e os itens' : ''} da questão" loading="lazy"></div>`).join('')}
+      ${imgs.map(id => figHTML(id, `Trecho da prova original com o enunciado${isCeb ? ' e os itens' : ''} da questão`)).join('')}
       ${imgOnly && isCeb ? `<p class="qtext">Julgue o <b>item ${esc(q.num)}</b> da imagem acima.</p>` : ''}
       ${imgOnly && !isCeb ? `<p class="qtext muted">Escolha a alternativa conforme a imagem acima.</p>` : ''}
       ${!imgOnly && q.ctx ? `<p class="qctx">${esc(q.ctx)}</p>` : ''}
@@ -5811,7 +5888,7 @@ function simViewProva() {
   const resp = qs.filter(x => x.resposta).length;
   const isCE = q.tipo === 'CE';
   const ops = isCE ? [['C', 'Certo'], ['E', 'Errado']] : Object.keys(q.alts || {}).sort().map(k => [k, q.alts[k]]);
-  const imgs = (q.img || []).map(k => QB.img && QB.img[k]).filter(x => typeof x === 'string' && x.startsWith('data:image/'));
+  const imgs = figIds(q);   /* Storage (Sprint 6) */
   const ms = simRestanteMs();
   const estado = x => x.resposta ? 'respondida' : 'em branco';
   return `<div class="view-anim sim sim-prova-v">
@@ -5832,7 +5909,7 @@ function simViewProva() {
           <span class="chip chip-acc">${esc(q.materia || 'Sem matéria')}</span>
           <span class="muted">${esc([q.banca, q.orgao, q.ano].filter(Boolean).join(' · '))}</span></header>
         <div class="qc-body">
-          ${imgs.map(src => `<div class="qimg"><img src="${src}" alt="Trecho da prova original com o enunciado da questão" loading="lazy"></div>`).join('')}
+          ${imgs.map(id => figHTML(id, 'Trecho da prova original com o enunciado da questão')).join('')}
           ${q.ctx ? `<p class="qctx">${esc(q.ctx)}</p>` : ''}
           <p class="qtext">${esc(q.enun)}</p>
         </div>
@@ -5889,11 +5966,11 @@ function simViewResultado() {
       <h2 class="card-title sim-qs-t" id="simQsT">Questões e gabarito</h2>
       ${(r.questoes || []).map(q => {
         const [rot, cls] = sit[q.situacao] || ['', ''];
-        const imgs = (q.img || []).map(k => QB.img && QB.img[k]).filter(v => typeof v === 'string' && v.startsWith('data:image/'));
+        const imgs = figIds(q);   /* Storage (Sprint 6) */
         const alts = q.tipo === 'ME' && q.alts ? Object.keys(q.alts).sort().map(k => `<li class="${k === q.gab ? 'sim-gab' : k === q.resposta ? 'sim-errada' : ''}"><b>${esc(k)})</b> ${esc(q.alts[k])}${k === q.gab ? ' <span class="sr-only">(gabarito)</span>' : k === q.resposta ? ' <span class="sr-only">(sua resposta)</span>' : ''}</li>`).join('') : '';
         return `<article class="card sim-rq sim-rq-${esc(q.situacao)}" id="simR-${+q.ordem}" aria-labelledby="simRT-${+q.ordem}">
           <header class="sim-q-h"><h3 id="simRT-${+q.ordem}">${q.tipo === 'CE' ? 'Item' : 'Questão'} ${+q.ordem}</h3><span class="chip ${cls}">${rot}</span><span class="chip chip-acc">${esc(q.materia || '')}</span>${q.marcada_revisao ? '<span class="chip">Marcada</span>' : ''}${q.contabilizada === false ? '<span class="chip" title="Fora do limite diário do plano">Não contabilizada</span>' : ''}</header>
-          ${imgs.map(src => `<div class="qimg"><img src="${src}" alt="Trecho da prova original com o enunciado da questão" loading="lazy"></div>`).join('')}
+          ${imgs.map(id => figHTML(id, 'Trecho da prova original com o enunciado da questão')).join('')}
           ${q.ctx ? `<p class="qctx">${esc(q.ctx)}</p>` : ''}<p class="qtext">${esc(q.enun)}</p>
           ${alts ? `<ul class="sim-alts">${alts}</ul>` : ''}
           <p class="sim-rq-resp">Sua resposta: <b>${esc(simLetra(q.tipo, q.resposta))}</b> · Gabarito: <b>${esc(simLetra(q.tipo, q.gab))}</b></p>
