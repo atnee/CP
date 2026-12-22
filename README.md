@@ -28,6 +28,9 @@ Arquivos em `supabase/migrations/` são aplicados **em ordem**, depois do `01_es
 - `20261218000013_cadernos.sql`: cadernos personalizados (Sprint 5) — tabelas `cadernos` (nome, descrição, filtros com as mesmas chaves da busca, público + código para o link `#caderno=<código>`, ciclo para reiniciar sem perder histórico) e `caderno_questoes` (escolhidas à mão); cliente só lê os próprios; limites por gatilho (200 cadernos por conta, 5000 questões escolhidas por caderno); RPCs `meus_cadernos`, `salvar_caderno`, `excluir_caderno`, `adicionar_ao_caderno`, `remover_do_caderno`, `duplicar_caderno`, `reiniciar_caderno`, `questoes_do_caderno` (mesmas regras de `buscar_questoes`: sem gabarito antes de responder), `progresso_caderno` (ciclo atual, por matéria) e `caderno_publico` (sem dados do dono). Rode depois da 0005. Sem ela, a aba Cadernos fica oculta.
 - `20261218000014_simulados.sql`: simulados v1 (Sprint 5) — tabelas `regras_banca` (penalidade por erro: `padrao` 0, `cebraspe` 1; só admin grava via `admin_salvar_regra_banca`, auditada), `simulados` e `simulado_questoes` (respostas guardadas sem correção até finalizar; cliente só lê as próprias). RPCs `criar_simulado` (sorteio entre oficiais ativas + próprias com os filtros de `buscar_questoes`, distribuição proporcional por matéria/pesos, prazo calculado no servidor, consome `simulados_por_mes`), `simulado_questoes_lista` (sem gabarito em andamento), `responder_simulado` (autosave; recusa após o prazo), `finalizar_simulado` (nota bruta/líquida com penalidade, por matéria com pesos, grava `tentativas` origem `simulado` e `respostas`; acima da cota diária finaliza mas marca como não contabilizadas), `resultado_simulado`, `meus_simulados`, `abandonar_simulado`. Rode depois da 0012 (não depende da 0013). Sem ela, a aba Simulados fica oculta.
 - `20261218000015_exportar_cadernos_simulados.sql`: "Baixar meus dados" (Sprint 5) — `exportar_meus_dados` passa a incluir `cadernos` e `simulados` da conta, cada um com as suas questões (e respostas, no simulado). Cada bloco só entra se a tabela existir. Rode depois da 0013 e da 0014.
+- `20261218000016_pagamentos.sql`: assinatura via Asaas (Sprint 6), desligada e em sandbox por padrão. Usa as Edge Functions de `supabase/functions/`. Passo a passo em `docs/15_PAGAMENTOS_ASAAS.md`.
+- `20261218000017_storage_imagens.sql`: bucket privado `figuras` no Storage (Sprint 6). Depois de aplicar, abra Painel > Figuras e clique em "Enviar figuras para o Storage"; os originais continuam na tabela `imagens`.
+- `20261218000018_taxonomia.sql`: bancas, órgãos, matérias e assuntos normalizados (Sprint 6), aba Taxonomia no painel e filtro por assunto. Se rodar de novo a 0004, a 0013 ou a 0014, rode a 0018 depois.
 
 ## Página inicial (landing) e onboarding (Sprint 5)
 
@@ -43,6 +46,7 @@ Arquivos em `supabase/migrations/` são aplicados **em ordem**, depois do `01_es
 ## Testes
 
 - Banco: `PGHOST=... PGUSER=postgres bash supabase/tests/run.sh` (Postgres local, nunca o Supabase real).
+- Edge Functions: `node --test tests/unit/*.test.mjs`.
 - Site: `npm install --no-save playwright && npx playwright install chromium && node --test tests/e2e/*.test.mjs`.
 - O GitHub Actions roda os dois em cada pull request.
 
