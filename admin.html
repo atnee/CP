@@ -658,9 +658,69 @@ const PAG_RESULTADO = {
   ja_cancelada: 'Já estava cancelada', pedido_cancelado: 'Pedido cancelado', encerrada: 'Acesso encerrado', periodo_reduzido: 'Período reduzido (estorno)',
   ignorado: 'Tipo sem efeito', ignorado_ordem: 'Aviso antigo, sem efeito', ignorado_final: 'Já estornado, sem efeito', assinatura_divergente: 'Outra assinatura, sem efeito',
   sem_pedido: 'Sem pedido correspondente', valor_divergente: 'Valor menor que o do plano', ambiente_divergente: 'Ambiente diferente do configurado',
-  pago_periodo_encerrado: 'Pago depois do fim do período', pago_sem_troca: 'Pago, mas há assinatura mais longa', sandbox_sem_acesso: 'Teste: sem acesso liberado'
+  pago_periodo_encerrado: 'Pago depois do fim do período', pago_sem_troca: 'Pago, mas há assinatura mais longa', sandbox_sem_acesso: 'Teste: sem acesso liberado',
+  reconciliado: 'Resolvido pela conferência'
 };
 const PAG_ATENCAO = ['sem_pedido', 'valor_divergente', 'ambiente_divergente', 'pago_periodo_encerrado', 'pago_sem_troca'];
+/* Conferência com o Asaas (Sprint 7, migração 0021 e função asaas-reconciliar) */
+const REC_STATUS = { rodando: 'Em andamento', concluida: 'Concluída', parcial: 'Parou no limite de tempo', falhou: 'Interrompida', expirada: 'Interrompida (a função parou de responder)' };
+const REC_MOTIVO = { chave_recusada: 'o Asaas recusou a chave da API', limite_do_asaas: 'limite de consultas do Asaas', asaas_fora_do_ar: 'o Asaas não respondeu', banco: 'erro ao gravar no banco' };
+const REC_PENDENCIA = {
+  nao_encontrada: 'Assinatura não encontrada no Asaas', cancelada_aqui_ativa_no_asaas: 'Cancelada aqui, mas ativa no Asaas: cancele lá, a pessoa pode estar sendo cobrada',
+  parada_no_asaas: 'Inativa ou expirada no Asaas, mas renovando aqui', assinaturas_duplicadas: 'Mais de uma assinatura no Asaas para o mesmo pedido',
+  assinatura_sem_dono: 'O pedido já tem outra assinatura', pago_sem_acesso: 'Pagou, mas está sem acesso', cobranca_nao_encontrada: 'Cobrança não encontrada no Asaas',
+  status_sem_regra: 'Situação da cobrança sem regra aqui', assinatura_divergente: 'Cobrança ligada a outro pedido',
+  ignorado_final: 'Estornada ou contestada aqui, diferente no Asaas', ignorado_ordem: 'Situação diferente no Asaas'
+};
+function recHTML(R) {
+  if (!R || (!R.dados && !R.erro && !R.semMigracao)) return '';
+  const cab = '<h3 style="margin-top:12px" id="recT">Conferência com o Asaas</h3>';
+  if (R.semMigracao) return cab + '<p class="muted" id="recSem">O banco ainda não tem a migração 0021 (reconciliação). Até lá, um aviso perdido precisa ser reenviado pelo painel do Asaas.</p>';
+  if (R.erro) return cab + erroHTML(R.erro);
+  const d = R.dados, u = d.ultima, pend = Array.isArray(d.pendencias) ? d.pendencias : [], rodando = R.rodando || (u && u.status === 'rodando');
+  return cab + `<div id="recBox">
+    <p id="recUltima">${u ? `Última: <strong>${esc(dataHora(u.inicio))}</strong> (${u.origem === 'cron' ? 'automática' : 'pelo painel'}) · ${esc(REC_STATUS[u.status] || u.status)}${REC_MOTIVO[u.motivo] ? ': ' + esc(REC_MOTIVO[u.motivo]) : ''}<br>
+      ${fmtN(u.verificados)} conferido(s) · ${fmtN(u.corrigidos)} corrigido(s) · ${fmtN(u.erros)} com erro${u.restantes > 0 ? ` · ${fmtN(u.restantes)} ficaram para a próxima` : ''}` : 'Nenhuma conferência feita ainda.'}</p>
+    ${u && u.freio ? '<p class="aviso err" id="recFreio"><strong>Atenção:</strong> muitas assinaturas não foram encontradas no Asaas. Nada foi cancelado. Confira se a chave da API é da conta certa.</p>' : ''}
+    ${d.atrasados > 0 || d.avisos_presos > 0 ? `<p>${[d.atrasados > 0 ? fmtN(d.atrasados) + ' pedido(s) sem conferência há mais de 2 dias' : '', d.avisos_presos > 0 ? fmtN(d.avisos_presos) + ' aviso(s) sem pedido correspondente' : ''].filter(Boolean).join(' · ')}</p>` : ''}
+    ${pend.length ? `<div class="tabela"><table id="recPend"><caption class="sr-only">Pedidos que precisam de atenção</caption>
+      <thead><tr><th scope="col">Atenção (${fmtN(d.pendencias_total)})</th><th scope="col">Visto em</th><th scope="col">Cobrança / assinatura</th></tr></thead>
+      <tbody>${pend.map(x => `<tr><td>${esc(REC_PENDENCIA[x.codigo] || PAG_RESULTADO[x.codigo] || x.codigo)}</td><td class="num">${esc(dataHora(x.criado_em))}</td><td>${esc([x.pagamento, x.assinatura].filter(Boolean).join(' · ') || 'pedido ' + x.pedido_id)}</td></tr>`).join('')}</tbody></table></div>` : u ? '<p class="muted">Nenhuma pendência apontada.</p>' : ''}
+    <button class="btn btn-sm" data-act="rec-agora" aria-describedby="recTxt" ${rodando ? 'disabled' : ''} style="margin-top:10px">${rodando ? 'Conferindo…' : 'Conferir com o Asaas agora'}</button>
+    <p class="muted" id="recTxt">Consulta o Asaas e corrige aqui o que um aviso perdido deixou diferente. Não cria nem cancela nada no Asaas. Pode levar até 2 minutos.</p></div>`;
+}
+async function carregarReconciliacao() {   // devolve o estado; quem chama redesenha
+  const R = {};
+  try {
+    const r = await rpc('admin_reconciliacao', { p_limite: 20 });
+    if (r && typeof r === 'object') R.dados = r; else R.erro = 'Resposta inesperada do servidor.';
+  } catch (e) { R.semMigracao = rpcFaltando(e) || e.status === 404; if (!R.semMigracao) R.erro = msgErro(e, '0021 (reconciliação)'); }
+  return R;
+}
+async function conferirAsaas() {
+  const G = A.pla.pag; if (!G || !G.rec || G.rec.rodando) return;
+  G.rec.rodando = true; trocar('blocoPagamentos', blocoPagamentos());
+  toast('Conferindo com o Asaas… isso pode levar até 2 minutos.');
+  let msg = '', tipo = 'err';
+  try {
+    const tok = await token();
+    let r, j = null;
+    try {
+      r = await fetch(SB_URL + '/functions/v1/asaas-reconciliar', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + tok } });
+      j = await r.json().catch(() => null);
+    } catch (e) { throw new Error('Não foi possível chamar a função asaas-reconciliar. Ela pode não estar instalada no Supabase, ou a conexão caiu.'); }
+    if (r.status === 404) throw new Error('A função asaas-reconciliar ainda não está instalada no Supabase.');
+    if (!r.ok || !j) throw new Error(j && typeof j.erro === 'string' ? j.erro : 'Não foi possível concluir a conferência agora.');
+    if (j.status === 'falhou') msg = 'Conferência interrompida: ' + (REC_MOTIVO[j.motivo] || 'tente de novo mais tarde') + '.';
+    else { msg = `Conferência feita: ${fmtN(j.verificados)} conferido(s), ${fmtN(j.corrigidos)} corrigido(s), ${fmtN(j.erros)} com erro.`; tipo = 'ok'; }
+  } catch (e) { msg = msgErro(e); }
+  if (A.pla.pag.rec) A.pla.pag.rec.rodando = false;
+  A.aud.carregado = false;
+  toast(msg, tipo);
+  const livre = !document.activeElement || document.activeElement === document.body;   // não rouba o foco de quem foi para outro lugar
+  await carregarPagamentos();
+  const b = $('[data-act=rec-agora]'); if (b && livre) b.focus();
+}
 function blocoPagamentos() {
   const G = A.pla.pag || {}, d = G.dados;
   const cab = '<section class="card bloco" id="blocoPagamentos" aria-labelledby="pagT"><h2 id="pagT">Pagamentos (Asaas)</h2>';
@@ -681,13 +741,15 @@ function blocoPagamentos() {
       <thead><tr><th scope="col">Recebido</th><th scope="col">Tipo</th><th scope="col">Resultado</th><th scope="col">Valor</th><th scope="col">Cobrança / assinatura</th></tr></thead>
       <tbody>${evs.map(e => `<tr data-ev="${esc(e.id)}"><td class="num">${esc(dataHora(e.recebido_em))}</td><td><code>${esc(e.tipo)}</code></td><td>${PAG_ATENCAO.includes(e.resultado) ? '<strong>Atenção:</strong> ' : ''}${esc(PAG_RESULTADO[e.resultado] || e.resultado || 'Não processado')}</td><td class="num">${typeof e.valor_centavos === 'number' ? esc(reais(e.valor_centavos)) : '—'}</td><td>${esc([e.pagamento, e.assinatura].filter(Boolean).join(' · ') || '—')}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Nenhum aviso recebido ainda.</p>'}
     <button class="btn btn-sm" data-act="pag-atualizar" style="margin-top:10px">Atualizar</button>
+    ${recHTML(G.rec)}
   </section>`;
 }
 async function carregarPagamentos(focar) {
   const P = A.pla, G = P.pag = P.pag || {}, seq = G.seq = (G.seq || 0) + 1;
   try {
-    const r = await rpc('admin_pagamentos', { p_limite: 30 });
+    const [r, rec] = await Promise.all([rpc('admin_pagamentos', { p_limite: 30 }), carregarReconciliacao()]);
     if (seq !== G.seq) return;
+    rec.rodando = !!(G.rec && G.rec.rodando); G.rec = rec;   // conferência (Sprint 7)
     G.dados = r && typeof r === 'object' ? r : null; G.erro = G.dados ? '' : 'Resposta inesperada do servidor.'; G.semMigracao = false;
   } catch (e) { if (seq !== G.seq) return; G.dados = null; G.semMigracao = rpcFaltando(e) || e.status === 404; G.erro = G.semMigracao ? '' : msgErro(e, '0016 (pagamentos)'); }
   if (P.carregado && !P.semMigracao && trocar('blocoPagamentos', blocoPagamentos()) && focar) { const b = $('[data-act=pag-atualizar]'); if (b) b.focus(); }
@@ -1302,6 +1364,7 @@ document.addEventListener('click', e => {
   else if (act === 'cobranca') alternarCobranca(b);
   else if (act === 'pag-checkout') alternarCheckout(b);   // pagamentos (Sprint 6)
   else if (act === 'pag-atualizar') carregarPagamentos(true);
+  else if (act === 'rec-agora') conferirAsaas();   // conferência (Sprint 7)
   else if (act === 'pla-sel') selecionarConta(b.dataset.uid);
   else if (act === 'fig-enviar') enviarFiguras();   // Storage (Sprint 6)
   else if (act.startsWith('tax-')) taxClique(act, b);   /* taxonomia (Sprint 6) */
