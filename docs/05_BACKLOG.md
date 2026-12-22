@@ -17,9 +17,9 @@ Legenda — Prioridade: P0 crítico · P1 alta · P2 média · P3 futura. Impact
 | B-012 | Limites de armazenamento | `check` em `estado_usuario`; cota de questões próprias | P1 | M | PP | — | T5 rejeitado | done (migração 0002, falta aplicar) |
 | B-013 | Higiene de front-end | Remover Tailwind CDN; empacotar pdf.js; CSP | P1 | M | P | B-050 ou isolado | Nenhum script de terceiro sem SRI; Lighthouse sem regressão | done |
 | B-014 | Auth endurecida | Senha ≥10 + vazadas, CAPTCHA, MFA staff | P1 | A | P | B-010 | Cadastro exige CAPTCHA; admin sem MFA não acessa painel | todo |
-| B-020 | Taxonomia normalizada | Tabelas de referência e árvore de assuntos; migrar 611 questões | P1 | A | M | B-002 | Todas as questões com `disciplina_id`; filtros por FK | todo |
+| B-020 | Taxonomia normalizada | Tabelas de referência e árvore de assuntos; migrar 611 questões | P1 | A | M | B-002 | Todas as questões com `disciplina_id`; filtros por FK | done (Sprint 6, migração 0018; falta classificar as questões por assunto) |
 | B-021 | Situação, origem e licença | Colunas novas com padrões | P0 | A | PP | B-002 | Toda questão tem `origem` e `licenca`; publicação exige licença ≠ `a_validar` | done (colunas; validação das licenças pendente) |
-| B-022 | Imagens no Storage | Migrar `imagens` → bucket privado com URL assinada ou CDN | P1 | M | P | B-002 | Payload inicial da tela de questões < 200 KB | todo |
+| B-022 | Imagens no Storage | Migrar `imagens` → bucket privado com URL assinada ou CDN | P1 | M | P | B-002 | Payload inicial da tela de questões < 200 KB | done (Sprint 6, migração 0017; dono envia as figuras pelo painel; apagar `imagens.dados` depende de aval) |
 | B-030 | RPC de busca | `buscar_questoes(filtros, cursor, limite)` sem gabarito, FTS português | P0 | A | M | B-020 | p95 < 300 ms com 100 mil questões sintéticas em homologação | done (Sprint 2; p95 não medido sem banco real) |
 | B-031 | RPC responder + tentativas | Correção no servidor, tempo, histórico | P0 | A | P | B-002 | T2 não reproduz; cada tentativa registrada | done (migração 0002 + app, falta aplicar) |
 | B-032 | App usa RPCs | Substituir `loadBank` e sync de respostas | P0 | A | M | B-030, B-031 | E2E verde; sem download do banco inteiro | done (Sprint 2) |
@@ -38,14 +38,14 @@ Legenda — Prioridade: P0 crítico · P1 alta · P2 média · P3 futura. Impact
 |---|---|---|---|---|---|---|---|---|
 | B-060 | Planos configuráveis | `planos.limites jsonb` editável pelo admin | P0 | A | P | B-010 | Mudar limite no admin altera comportamento sem deploy | done (Sprint 4: tela "Planos e cobrança" no admin.html) |
 | B-061 | Cotas no servidor | `plano_atual()`, contagem diária de questões, bloqueio de recursos | P0 | A | M | B-060, B-031 | Usuário Free bloqueado no limite mesmo chamando a API direto | doing (cota diária de questões em responder(); demais limites só armazenados) |
-| B-062 | Checkout e assinatura | Provedor escolhido (07) | P0 | A | M | B-060 | Pagamento em sandbox ativa plano | todo |
-| B-063 | Webhook idempotente | Edge Function com verificação de assinatura | P0 | A | M | B-062 | Evento duplicado não duplica efeito; teste automatizado | todo |
-| B-064 | Ciclo de vida da assinatura | Falha de pagamento, carência, cancelamento, upgrade/downgrade, reembolso | P0 | A | M | B-063 | Cenários cobertos por testes | todo |
+| B-062 | Checkout e assinatura | Provedor escolhido (07) | P0 | A | M | B-060 | Pagamento em sandbox ativa plano | doing (Sprint 6: código pronto e desligado; falta rodar no sandbox real) |
+| B-063 | Webhook idempotente | Edge Function com verificação de assinatura | P0 | A | M | B-062 | Evento duplicado não duplica efeito; teste automatizado | done (Sprint 6, migração 0016; falta validar com avisos reais) |
+| B-064 | Ciclo de vida da assinatura | Falha de pagamento, carência, cancelamento, upgrade/downgrade, reembolso | P0 | A | M | B-063 | Cenários cobertos por testes | doing (Sprint 6: carência, cancelamento, estorno e contestação; faltam pró-rata, e-mails e reconciliação diária) |
 | B-070 | Caderno de erros | Lista priorizada, motivo do erro, recorrentes × pontuais | P1 | A | M | B-031 | Erro vira item automaticamente | done (Sprint 4: caderno de erros com motivo, recorrentes, resumo por matéria) |
 | B-071 | Revisão espaçada por questão | FSRS (ver 08) com fila diária | P1 | A | M | B-031 | Fila do dia gerada; parâmetros padrão documentados | done (Sprint 4: FSRS-5 com parâmetros padrão; sem otimização por usuário) |
 | B-080 | Dashboard v1 | Indicadores de 09 com 1ª tentativa × repetidas | P1 | A | M | B-031 | Números conferem com consulta SQL de referência | done (Sprint 4: meu_desempenho, 1ª tentativa × repetidas, Wilson 95%) |
 | B-090 | Admin: questões | CRUD, revisão, publicação, importação CSV/JSON com staging | P0 | A | G | B-020, B-010 | Questão só publica após revisão | todo |
-| B-091 | Admin: usuários e assinaturas | Busca, detalhes, ações de suporte | P0 | A | M | B-063 | Ações registradas em auditoria | doing (usuários e papéis no admin.html; assinaturas aguardam pagamento) |
+| B-091 | Admin: usuários e assinaturas | Busca, detalhes, ações de suporte | P0 | A | M | B-063 | Ações registradas em auditoria | doing (usuários, papéis e últimos avisos de pagamento no admin.html; falta tela de assinaturas) |
 | B-092 | Logs de auditoria | Trigger em tabelas administrativas | P1 | M | P | B-010 | Toda alteração admin rastreável | doing (logs_auditoria em todas as ações do admin; falta trigger genérico) |
 | B-100 | Landing page | Proposta de valor, planos, FAQ, SEO | P0 | A | M | B-060 | Lighthouse ≥ 90 em todas as categorias | doing (Sprint 5: inicio.html, robots.txt, sitemap.xml e onboarding de primeiros passos; falta medir Lighthouse no site publicado e preços reais) |
 | B-101 | Termos, privacidade, cookies | Textos revisados por advogado | P0 | A | P | Jurídico | Aceite versionado no cadastro | doing (rascunhos e aceite versionado; falta revisão jurídica) |

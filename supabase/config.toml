@@ -1,0 +1,8 @@
+# Só o que as Edge Functions precisam. As duas conferem quem chama por conta
+# própria: asaas-checkout valida o login em /auth/v1/user e asaas-webhook valida
+# o token combinado com o Asaas (que não manda JWT do Supabase).
+[functions.asaas-checkout]
+verify_jwt = false
+
+[functions.asaas-webhook]
+verify_jwt = false

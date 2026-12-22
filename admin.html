@@ -173,6 +173,22 @@ legend{font-size:13px;font-weight:700;color:var(--muted);padding:0 6px}
 .conta{border-top:1px solid var(--border);padding-top:14px;margin-top:6px}
 .conta h3{font-size:16px;margin-bottom:6px}
 .aviso.ok{border-left:4px solid var(--ok)}
+/* ==== Storage (Sprint 6) ==== */
+.fig-barra{width:100%;height:14px;margin:12px 0 4px;accent-color:var(--accent)}
+.fig-erros{margin:8px 0 0 18px;overflow-wrap:anywhere}
+/* ==== taxonomia (Sprint 6) ==== */
+.tax-tabela td{vertical-align:middle}
+.tax-linha{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tax-arvore li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)}
+.tax-arvore li[data-nivel="1"]{padding-left:24px}.tax-arvore li[data-nivel="2"]{padding-left:48px}
+.tax-arvore .nome{flex:1 1 180px;font-weight:600;overflow-wrap:anywhere}
+.tax-q{display:flex;gap:12px;align-items:flex-start}
+.tax-q input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--accent)}
+.tax-q .enun{white-space:pre-wrap;overflow-wrap:anywhere}
+.tax-barra{position:sticky;bottom:0;z-index:5;background:var(--panel-solid);border:1px solid var(--border-2);border-radius:16px;padding:12px;margin-top:12px}
+.tax-barra .filtros{margin:0}
+@media(max-width:700px){.tax-barra{position:static}}
+/* ==== fim: taxonomia (Sprint 6) ==== */
 </style>
 </head>
 <body>
@@ -209,7 +225,9 @@ const SECOES = [
   { id: 'usuarios',    rotulo: 'Usuários e papéis',  papeis: ['admin'] },
   { id: 'auditoria',   rotulo: 'Auditoria',          papeis: ['admin', 'suporte'] },
   { id: 'indicadores', rotulo: 'Indicadores',        papeis: ['admin'] },
-  { id: 'planos',      rotulo: 'Planos e cobrança',  papeis: ['admin'] }   // planos e cobrança (Sprint 4)
+  { id: 'planos',      rotulo: 'Planos e cobrança',  papeis: ['admin'] },  // planos e cobrança (Sprint 4)
+  { id: 'figuras',     rotulo: 'Figuras',            papeis: ['admin'] },  // Storage (Sprint 6)
+  { id: 'taxonomia',   rotulo: 'Taxonomia',          papeis: ['admin', 'editor'] }   // taxonomia (Sprint 6)
 ];
 
 const A = {
@@ -218,8 +236,11 @@ const A = {
   usr: { busca: '', itens: [], proximo: null, erro: '', carregado: false },
   aud: { filtros: { acao: '', ator_email: '', de: '', ate: '' }, itens: [], proximo: null, acoes: [], erro: '', carregado: false },
   ind: { dados: null, erro: '', carregado: false },
+  fig: { sit: null, erro: '', semMigracao: false, carregado: false, enviando: false, feitos: 0, total: 0, ok: 0, erros: [], fim: '' },   // Storage (Sprint 6)
   pla: { planos: [], erro: '', semMigracao: false, carregado: false, cobranca: null, cfgErro: '',
-         busca: '', usuarios: [], buscaErro: '', buscou: false, sel: null, ass: null, assErro: '', assCarregando: false }
+         busca: '', usuarios: [], buscaErro: '', buscou: false, sel: null, ass: null, assErro: '', assCarregando: false },
+  tax: { dados: null, erro: '', carregado: false, sel: null, assEd: null, marcadas: new Set(),
+         q: { sem: true, texto: '', itens: [], proximo: null, total: 0, erro: '', carregando: false } }   // taxonomia (Sprint 6)
 };
 window.__admin = A;   // gancho para os testes
 
@@ -315,15 +336,15 @@ function render() {
   renderTopo();
   if (!A.secoes.length) return;
   const abas = A.secoes.map(s => `<button role="tab" id="aba-${s.id}" aria-controls="painel" aria-selected="${A.atual === s.id}" data-act="secao" data-secao="${s.id}">${esc(s.rotulo)}</button>`).join('');
-  const corpo = { denuncias: viewDenuncias, usuarios: viewUsuarios, auditoria: viewAuditoria, indicadores: viewIndicadores, planos: viewPlanos }[A.atual]();
+  const corpo = { denuncias: viewDenuncias, usuarios: viewUsuarios, auditoria: viewAuditoria, indicadores: viewIndicadores, planos: viewPlanos, figuras: viewFiguras, taxonomia: viewTaxonomia }[A.atual]();
   $('#conteudo').innerHTML = `<nav class="abas" role="tablist" aria-label="Seções do painel">${abas}</nav>
     <section id="painel" role="tabpanel" aria-labelledby="aba-${A.atual}" data-secao="${A.atual}">${corpo}</section>`;
 }
 function irPara(id) {
   if (!A.secoes.some(s => s.id === id)) return;
   A.atual = id; render();
-  const carregar = { denuncias: carregarDenuncias, usuarios: carregarUsuarios, auditoria: carregarAuditoria, indicadores: carregarIndicadores, planos: carregarPlanos }[id];
-  if (!A[{ denuncias: 'den', usuarios: 'usr', auditoria: 'aud', indicadores: 'ind', planos: 'pla' }[id]].carregado) carregar();
+  const carregar = { denuncias: carregarDenuncias, usuarios: carregarUsuarios, auditoria: carregarAuditoria, indicadores: carregarIndicadores, planos: carregarPlanos, figuras: carregarFiguras, taxonomia: carregarTaxonomia }[id];
+  if (!A[{ denuncias: 'den', usuarios: 'usr', auditoria: 'aud', indicadores: 'ind', planos: 'pla', figuras: 'fig', taxonomia: 'tax' }[id]].carregado) carregar();
 }
 const erroHTML = m => m ? `<div class="aviso err" role="alert">${esc(m)}</div>` : '';
 const opcoes = (mapa, sel, vazio) => (vazio !== undefined ? `<option value="">${esc(vazio)}</option>` : '') + Object.entries(mapa).map(([v, l]) => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(l)}</option>`).join('');
@@ -539,7 +560,7 @@ const LIMITES_NUM = [
   ['simulados_por_mes', 'Simulados por mês'], ['ia_mensagens_por_dia', 'Mensagens de IA por dia']
 ];
 const LIMITES_BOOL = [['filtros_avancados', 'Filtros avançados'], ['estatisticas_avancadas', 'Estatísticas avançadas']];
-const ORIGEM = { cortesia: 'Cortesia', manual: 'Manual' };
+const ORIGEM = { cortesia: 'Cortesia', manual: 'Manual' };   // origens que o admin concede
 const ST_ASS = { ativa: 'Ativa', em_teste: 'Em teste', inadimplente: 'Inadimplente', cancelada: 'Cancelada', expirada: 'Expirada' };
 const MAX_CENTAVOS = 100000000;   // mesmo teto do banco (R$ 1.000.000,00)
 
@@ -571,7 +592,7 @@ function viewPlanos() {
     <p class="view-sub">Preços, limites e recursos de cada plano, a chave geral da cobrança e concessões manuais. Toda alteração fica na auditoria.</p>`;
   if (P.semMigracao) return cab + `<div class="aviso err" role="alert" id="plaSemMigracao">${esc(P.erro)} Enquanto isso, os planos não podem ser vistos nem editados aqui; o app continua no beta gratuito.</div>`;
   if (!P.carregado) return cab + '<p class="muted">Carregando…</p>';
-  return cab + blocoCobranca() + `
+  return cab + blocoCobranca() + blocoPagamentos() /* pagamentos (Sprint 6) */ + `
     <section class="bloco" aria-labelledby="plaListaT"><h2 id="plaListaT">Planos</h2>
       <p class="muted" style="margin-bottom:10px">Preço vazio = "não definido" (o plano aparece sem preço). Limite vazio = sem limite. Valores em reais, com até 2 casas decimais.</p>
       ${erroHTML(P.erro)}
@@ -627,6 +648,71 @@ async function alternarCobranca(btn) {
   } catch (e) { toast(msgErro(e, MIG_PLANOS), 'err'); }
   if (seq === P.cfgSeq && trocar('blocoCobranca', blocoCobranca())) $('#cobSwitch').focus();
 }
+
+/* ==== pagamentos (Sprint 6) ==== */
+/* Asaas: ambiente, chave do checkout e últimos avisos (rpc/admin_pagamentos, migração 0016).
+   Sem a 0016 o bloco só explica o que falta. Mudar para produção não tem botão de propósito. */
+const rotuloOrigem = o => ORIGEM[o] || (o === 'provedor' ? 'Assinatura paga' : o || '');
+const PAG_RESULTADO = {
+  ativada: 'Assinatura ativada', renovada: 'Assinatura renovada', ja_pago: 'Já estava pago', registrado: 'Registrado', cancelada: 'Renovação cancelada',
+  ja_cancelada: 'Já estava cancelada', pedido_cancelado: 'Pedido cancelado', encerrada: 'Acesso encerrado', periodo_reduzido: 'Período reduzido (estorno)',
+  ignorado: 'Tipo sem efeito', ignorado_ordem: 'Aviso antigo, sem efeito', ignorado_final: 'Já estornado, sem efeito', assinatura_divergente: 'Outra assinatura, sem efeito',
+  sem_pedido: 'Sem pedido correspondente', valor_divergente: 'Valor menor que o do plano', ambiente_divergente: 'Ambiente diferente do configurado',
+  pago_periodo_encerrado: 'Pago depois do fim do período', pago_sem_troca: 'Pago, mas há assinatura mais longa', sandbox_sem_acesso: 'Teste: sem acesso liberado'
+};
+const PAG_ATENCAO = ['sem_pedido', 'valor_divergente', 'ambiente_divergente', 'pago_periodo_encerrado', 'pago_sem_troca'];
+function blocoPagamentos() {
+  const G = A.pla.pag || {}, d = G.dados;
+  const cab = '<section class="card bloco" id="blocoPagamentos" aria-labelledby="pagT"><h2 id="pagT">Pagamentos (Asaas)</h2>';
+  if (G.semMigracao) return cab + '<p class="muted" id="pagSem">O banco ainda não tem a migração 0016 (pagamentos). Até lá, não há assinatura paga.</p></section>';
+  if (G.erro) return cab + erroHTML(G.erro) + '<button class="btn btn-sm" data-act="pag-atualizar">Tentar de novo</button></section>';
+  if (!d) return cab + '<p class="muted">Carregando…</p></section>';
+  const on = d.checkout_ativo === true, prod = d.ambiente === 'producao', evs = d.eventos || [];
+  return cab + `
+    <p>Ambiente: <strong id="pagAmbiente" data-ambiente="${esc(d.ambiente)}">${prod ? 'PRODUÇÃO (cobrança real)' : 'Testes (sandbox): dinheiro fictício'}</strong></p>
+    <div class="cob-linha">
+      <p class="cob-estado" id="pagEstado" data-cob="${on ? 'ligada' : 'desligada'}">${on ? 'Checkout LIGADO' : 'Checkout DESLIGADO'}</p>
+      <button class="switch" id="pagSwitch" role="switch" aria-checked="${on}" aria-describedby="pagTxt" data-act="pag-checkout"><span class="trilho" aria-hidden="true"></span>Permitir assinar</button>
+    </div>
+    <p class="muted" id="pagTxt">${prod ? 'Com o checkout ligado, qualquer conta pode assinar os planos que têm preço.' : 'Em testes, só administradores veem a área de assinatura e podem assinar.'} Planos sem preço não são vendidos. Desligar impede novas assinaturas, mas não cancela as existentes.</p>
+    <p>${fmtN(d.assinaturas_renovando)} assinatura(s) renovando · ${fmtN(d.pedidos_pendentes)} pedido(s) aguardando pagamento</p>
+    <h3 style="margin-top:12px">Últimos avisos recebidos</h3>
+    ${evs.length ? `<div class="tabela"><table id="pagEventos"><caption class="sr-only">Últimos avisos do Asaas</caption>
+      <thead><tr><th scope="col">Recebido</th><th scope="col">Tipo</th><th scope="col">Resultado</th><th scope="col">Valor</th><th scope="col">Cobrança / assinatura</th></tr></thead>
+      <tbody>${evs.map(e => `<tr data-ev="${esc(e.id)}"><td class="num">${esc(dataHora(e.recebido_em))}</td><td><code>${esc(e.tipo)}</code></td><td>${PAG_ATENCAO.includes(e.resultado) ? '<strong>Atenção:</strong> ' : ''}${esc(PAG_RESULTADO[e.resultado] || e.resultado || 'Não processado')}</td><td class="num">${typeof e.valor_centavos === 'number' ? esc(reais(e.valor_centavos)) : '—'}</td><td>${esc([e.pagamento, e.assinatura].filter(Boolean).join(' · ') || '—')}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Nenhum aviso recebido ainda.</p>'}
+    <button class="btn btn-sm" data-act="pag-atualizar" style="margin-top:10px">Atualizar</button>
+  </section>`;
+}
+async function carregarPagamentos(focar) {
+  const P = A.pla, G = P.pag = P.pag || {}, seq = G.seq = (G.seq || 0) + 1;
+  try {
+    const r = await rpc('admin_pagamentos', { p_limite: 30 });
+    if (seq !== G.seq) return;
+    G.dados = r && typeof r === 'object' ? r : null; G.erro = G.dados ? '' : 'Resposta inesperada do servidor.'; G.semMigracao = false;
+  } catch (e) { if (seq !== G.seq) return; G.dados = null; G.semMigracao = rpcFaltando(e) || e.status === 404; G.erro = G.semMigracao ? '' : msgErro(e, '0016 (pagamentos)'); }
+  if (P.carregado && !P.semMigracao && trocar('blocoPagamentos', blocoPagamentos()) && focar) { const b = $('[data-act=pag-atualizar]'); if (b) b.focus(); }
+}
+async function alternarCheckout(btn) {
+  const G = A.pla.pag, ligar = G.dados.checkout_ativo !== true, prod = G.dados.ambiente === 'producao';
+  const semPreco = !A.pla.planos.some(p => p.id !== 'gratis' && p.ativo && (p.preco_mensal_centavos > 0 || p.preco_anual_centavos > 0));
+  const ok = ligar
+    ? await confirmar('Ligar o checkout?', (prod
+        ? 'Ambiente de PRODUÇÃO: qualquer conta poderá assinar e as cobranças serão reais.'
+        : 'Ambiente de testes: só administradores poderão assinar, com cobranças fictícias.')
+        + '\n\nAs funções asaas-checkout e asaas-webhook precisam estar publicadas e com os segredos configurados no Supabase.'
+        + (semPreco ? '\n\nAtenção: nenhum plano ativo tem preço. Sem preço, a área de assinatura não aparece.' : ''),
+        { ok: 'Ligar checkout', perigo: prod, digitar: prod ? 'LIGAR' : '' })
+    : await confirmar('Desligar o checkout?', 'Ninguém poderá criar uma nova assinatura. As existentes continuam renovando e podem ser canceladas pela própria pessoa.', { ok: 'Desligar checkout' });
+  if (!ok) return;
+  btn.disabled = true;
+  try {
+    await rpc('admin_definir_configuracao', { p_chave: 'checkout_ativo', p_valor: ligar });
+    toast(ligar ? 'Checkout ligado.' : 'Checkout desligado.', 'ok'); A.aud.carregado = false;
+  } catch (e) { toast(msgErro(e, '0016 (pagamentos)'), 'err'); }
+  await carregarPagamentos();
+  const s = $('#pagSwitch'); if (s) { s.disabled = false; s.focus(); }
+}
+/* ==== fim pagamentos (Sprint 6) ==== */
 
 /* ---------- planos ---------- */
 function cardPlano(p) {
@@ -718,7 +804,7 @@ async function salvarPlano(f) {
 }
 async function carregarPlanos() {
   const P = A.pla, seq = P.seq = (P.seq || 0) + 1;
-  carregarCobranca();
+  carregarCobranca(); carregarPagamentos();   // pagamentos (Sprint 6)
   try {
     const r = await rpc('admin_planos');
     if (seq !== P.seq) return;
@@ -812,12 +898,12 @@ function assinaturaAtual() {
   const v = vigenteDe(P.ass), lista = P.ass.assinaturas || [];
   const temAss = v && v.status;
   return `<div id="plaAtual" class="aviso" data-vigente="${esc(v ? v.plano : '')}">
-    <p><strong>Plano vigente:</strong> ${esc(v ? v.nome || nomePlano(v.plano) : '—')}${temAss ? ` · ${esc(ORIGEM[v.origem] || v.origem || '')} · ${v.fim ? 'até ' + esc(dataDia(v.fim)) : 'sem data de fim'}` : ' (sem assinatura vigente)'}</p>
+    <p><strong>Plano vigente:</strong> ${esc(v ? v.nome || nomePlano(v.plano) : '—')}${temAss ? ` · ${esc(rotuloOrigem(v.origem))} · ${v.fim ? 'até ' + esc(dataDia(v.fim)) : 'sem data de fim'}` : ' (sem assinatura vigente)'}</p>
     ${P.ass.equipe_sem_limite ? '<p class="muted">Conta da equipe: não tem limite de cota, qualquer que seja o plano.</p>' : ''}
     ${P.cobranca === false ? '<p class="muted">Beta: com a cobrança desligada, os limites não são aplicados a ninguém.</p>' : ''}
     ${lista.length ? `<details style="margin-top:6px"><summary>Histórico (${lista.length})</summary><div class="tabela"><table><caption class="sr-only">Assinaturas da conta</caption>
       <thead><tr><th scope="col">Plano</th><th scope="col">Situação</th><th scope="col">Origem</th><th scope="col">Início</th><th scope="col">Fim</th><th scope="col">Observação</th></tr></thead>
-      <tbody>${lista.map(a => `<tr data-ass="${esc(a.id)}"><td>${esc(a.plano_nome || nomePlano(a.plano_id))}</td><td>${esc(ST_ASS[a.status] || a.status)}${a.vigente ? ' (vigente)' : ''}</td><td>${esc(ORIGEM[a.origem] || a.origem)}${a.concedido_por_email ? ' · ' + esc(a.concedido_por_email) : ''}</td><td class="num">${esc(dataHora(a.inicio))}</td><td class="num">${esc(a.fim ? dataHora(a.fim) : '—')}</td><td>${esc(a.observacao || '')}</td></tr>`).join('')}</tbody></table></div></details>` : ''}
+      <tbody>${lista.map(a => `<tr data-ass="${esc(a.id)}"><td>${esc(a.plano_nome || nomePlano(a.plano_id))}</td><td>${esc(ST_ASS[a.status] || a.status)}${a.vigente ? ' (vigente)' : ''}</td><td>${esc(rotuloOrigem(a.origem))}${a.concedido_por_email ? ' · ' + esc(a.concedido_por_email) : ''}</td><td class="num">${esc(dataHora(a.inicio))}</td><td class="num">${esc(a.fim ? dataHora(a.fim) : '—')}</td><td>${esc(a.observacao || '')}</td></tr>`).join('')}</tbody></table></div></details>` : ''}
   </div>`;
 }
 async function carregarAssinatura() {
@@ -873,6 +959,330 @@ async function concederPlano(f) {
   } catch (e) { botao.disabled = false; erro(msgErro(e, MIG_PLANOS)); }
 }
 
+/* ==== Storage (Sprint 6) ====
+   6) Figuras (só admin): copia as figuras de imagens.dados para o bucket privado
+   "figuras" e registra cada uma (RPCs da 0017). Uma por vez; o que já foi registrado
+   não volta a ser enviado, então dá para fechar a página e continuar depois. */
+const MIG_FIGURAS = '0017 (figuras no Storage)';
+const FIG_LOTE = 8, FIG_MAX = 2 * 1024 * 1024;
+const FIG_EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
+const figPlural = (n, um, varios) => `${fmtN(n)} ${n === 1 ? um : varios}`;
+
+function viewFiguras() {
+  const F = A.fig, cab = `<h1 class="view-title">Figuras</h1>
+    <p class="view-sub">Copia as figuras das provas para o armazenamento de arquivos (Supabase Storage). Assim o site baixa as questões mais rápido.</p>`;
+  if (F.semMigracao) return cab + `<div class="aviso err" role="alert" id="figSemMigracao">${esc(F.erro)} Enquanto isso, o site continua mostrando as figuras guardadas no banco.</div>`;
+  if (!F.carregado) return cab + '<p class="muted">Carregando…</p>';
+  return cab + blocoFiguras();
+}
+function blocoFiguras() {
+  const F = A.fig, s = F.sit, pend = s ? s.pendentes.length : 0;
+  return `<section class="card bloco" id="figBloco" aria-labelledby="figT" tabindex="-1">
+    <h2 id="figT">Envio para o Storage</h2>
+    ${erroHTML(F.erro)}
+    ${s ? `<p id="figSituacao">Total: <strong class="num">${fmtN(s.total)}</strong> · No Storage: <strong class="num">${fmtN(s.migradas)}</strong> · Pendentes: <strong class="num">${fmtN(pend)}</strong></p>` : ''}
+    <p class="muted">Os originais continuam guardados no banco: nada é apagado. Se o envio parar no meio, abra esta página e clique de novo; ele continua de onde parou.</p>
+    ${F.enviando ? `<progress class="fig-barra" id="figBarra" max="${F.total}" value="${F.feitos}" aria-label="Figuras processadas"></progress>
+      <p class="num" id="figProgresso" aria-live="off">${figProgresso()}</p>` : ''}
+    ${F.fim ? `<p class="aviso ${F.erros.length ? 'err' : 'ok'}" id="figFim">${esc(F.fim)}</p>` : ''}
+    ${F.erros.length ? `<details id="figErros" open><summary>Figuras com erro (${fmtN(F.erros.length)})</summary><ul class="fig-erros">${F.erros.map(x => `<li><code>${esc(x.id)}</code>: ${esc(x.msg)}</li>`).join('')}</ul></details>` : ''}
+    ${s && !pend && !F.enviando ? `<p class="aviso ok" id="figTudo">${s.total ? 'Todas as figuras já estão no Storage.' : 'O banco ainda não tem figuras.'}</p>` : ''}
+    <button class="btn btn-primary" data-act="fig-enviar" id="figEnviar" style="margin-top:12px" ${F.enviando || !pend ? 'disabled' : ''}>${F.enviando ? 'Enviando…' : 'Enviar figuras para o Storage'}</button>
+  </section>`;
+}
+const figProgresso = () => `${fmtN(A.fig.feitos)} de ${fmtN(A.fig.total)}${A.fig.erros.length ? ' · ' + figPlural(A.fig.erros.length, 'erro', 'erros') : ''}`;
+function figAtualizar(foco) {
+  if (A.atual !== 'figuras') return;
+  const el = $('#figBloco'); if (!el) { render(); return; }
+  const tinha = el.contains(document.activeElement) || document.activeElement === document.body;
+  el.outerHTML = blocoFiguras();
+  if (foco && tinha) { const b = $('#figEnviar'); (b && !b.disabled ? b : $('#figBloco')).focus({ preventScroll: true }); }
+}
+async function carregarFiguras() {
+  const F = A.fig;
+  try {
+    const r = await rpc('admin_imagens_situacao') || {};
+    F.sit = { total: +r.total || 0, migradas: +r.migradas || 0, pendentes: Array.isArray(r.pendentes) ? r.pendentes : [] };
+    F.erro = ''; F.semMigracao = false;
+  } catch (e) { F.semMigracao = rpcFaltando(e); F.erro = msgErro(e, MIG_FIGURAS); }
+  F.carregado = true;
+  if (A.atual === 'figuras' && !F.enviando) render();
+  return !F.erro;
+}
+/* data URL => { tipo, bytes }; recusa tipo, conteúdo ou tamanho fora do combinado */
+function figLer(dados) {
+  const m = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/]+={0,2})$/.exec(String(dados || ''));
+  if (!m) throw new Error('não é uma imagem png, jpeg ou webp válida.');
+  let bin; try { bin = atob(m[2]); } catch (e) { throw new Error('o conteúdo da imagem está corrompido.'); }
+  if (bin.length > FIG_MAX) throw new Error('passa do limite de 2 MB.');
+  const assinatura = { 'image/png': /^\x89PNG\r\n\x1a\n/, 'image/jpeg': /^\xff\xd8\xff/, 'image/webp': /^RIFF[\s\S]{4}WEBP/ }[m[1]];
+  if (!assinatura.test(bin)) throw new Error('o conteúdo não corresponde ao tipo ' + m[1] + '.');
+  return { tipo: m[1], bytes: Uint8Array.from(bin, c => c.charCodeAt(0)) };
+}
+async function figSubir(caminho, blob) {
+  const go = async () => fetch(SB_URL + '/storage/v1/object/figuras/' + encodeURIComponent(caminho), {
+    method: 'POST', body: blob,
+    headers: { apikey: SB_KEY, Authorization: 'Bearer ' + await token(), 'Content-Type': blob.type, 'x-upsert': 'true', 'cache-control': 'max-age=3600' }
+  });
+  let r = await go();
+  if (r.status === 401 && A.sess) { await renovar(); r = await go(); }
+  if (r.ok) return;
+  const j = await r.json().catch(() => null) || {};
+  const e = new Error(j.message || 'Erro ' + r.status);
+  e.status = +j.statusCode || r.status;   // o Storage costuma responder 400 com o código real no corpo
+  throw e;
+}
+async function figEnviarUma(im) {
+  const { tipo, bytes } = figLer(im.dados);
+  const sha = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(im.dados)))].map(b => b.toString(16).padStart(2, '0')).join('');
+  const caminho = `${im.id}-${sha.slice(0, 16)}.${FIG_EXT[tipo]}`;
+  await figSubir(caminho, new Blob([bytes], { type: tipo }));
+  await rpc('admin_registrar_imagem', { p_id: im.id, p_caminho: caminho, p_sha256: sha, p_tipo: tipo, p_bytes: bytes.length });
+}
+const figAoSair = e => { e.preventDefault(); e.returnValue = ''; };
+async function enviarFiguras() {
+  const F = A.fig;
+  if (F.enviando) return;   // clique duplo
+  Object.assign(F, { enviando: true, feitos: 0, ok: 0, total: F.sit ? F.sit.pendentes.length : 0, erros: [], fim: '' });
+  figAtualizar(true);
+  window.addEventListener('beforeunload', figAoSair);
+  const falhou = (id, e) => F.erros.push({ id, msg: msgErro(e, MIG_FIGURAS) });
+  try {
+    if (!await carregarFiguras()) return;   // lista atual de pendentes (outra aba pode ter enviado)
+    const ids = F.sit.pendentes; F.total = ids.length; figAtualizar(true);
+    for (let i = 0; i < ids.length && A.sess; i += FIG_LOTE) {
+      const lote = ids.slice(i, i + FIG_LOTE); let linhas = null;
+      try {
+        const lista = 'in.(' + lote.map(id => '"' + String(id).replace(/["\\]/g, '\\$&') + '"').join(',') + ')';
+        linhas = new Map((await rest('imagens?select=id,dados&id=' + encodeURIComponent(lista)) || []).map(x => [x.id, x]));
+      } catch (e) { for (const id of lote) falhou(id, e); F.feitos += lote.length; }
+      for (const id of linhas ? lote : []) {
+        if (!A.sess) break;
+        try { if (!linhas.has(id)) throw new Error('não está mais no banco.'); await figEnviarUma(linhas.get(id)); F.ok++; }
+        catch (e) { falhou(id, e); }
+        F.feitos++;
+        const barra = $('#figBarra'), txt = $('#figProgresso');
+        if (barra) { barra.max = F.total; barra.value = F.feitos; }
+        if (txt) txt.textContent = figProgresso();
+      }
+    }
+    F.fim = !A.sess ? 'Sua sessão expirou. Entre de novo pelo app e continue o envio por aqui.'
+      : `${figPlural(F.ok, 'figura enviada', 'figuras enviadas')}${F.erros.length ? ` e ${figPlural(F.erros.length, 'figura com erro', 'figuras com erro')}. Clique de novo para tentar as que faltam.` : '.'}`;
+    A.aud.carregado = false;
+    if (A.sess) await carregarFiguras();
+    toast(F.fim, F.erros.length || !A.sess ? 'err' : 'ok');
+  } finally {
+    F.enviando = false;
+    window.removeEventListener('beforeunload', figAoSair);
+    figAtualizar(true);
+  }
+}
+/* ==== fim: Storage (Sprint 6) ==== */
+/* ==== taxonomia (Sprint 6) ====
+   Matérias por área, assuntos em árvore e classificação das questões oficiais
+   (RPCs da migração 0018; admin e editor). */
+const MIG_TAX = '0018 (taxonomia)';
+const taxDisc = id => ((A.tax.dados || {}).disciplinas || []).find(d => d.id === id);
+/* assuntos de uma matéria em ordem de árvore, com o nível (0 a 2) */
+function taxArvore(disc) {
+  const l = ((A.tax.dados || {}).assuntos || []).filter(a => a.disciplina_id === disc), out = [];
+  const desce = (pai, nivel) => { for (const a of l) if ((a.pai_id ?? null) === pai && nivel < 3) { out.push({ ...a, nivel }); desce(a.id, nivel + 1); } };
+  desce(null, 0);
+  return out;
+}
+const taxOpcoesAss = (lista, sel) => lista.map(a => `<option value="${a.id}" ${a.id === sel ? 'selected' : ''}>${'\u2003'.repeat(a.nivel)}${esc(a.nome)}</option>`).join('');
+const taxQtd = (n, um, varios) => fmtN(n) + ' ' + (+n === 1 ? um : varios);
+
+function viewTaxonomia() {
+  const T = A.tax;
+  const cab = `<h1 class="view-title">Taxonomia</h1>
+    <p class="view-sub">Matérias, assuntos e a classificação das questões oficiais. Toda alteração fica na auditoria.</p>`;
+  if (!T.carregado) return cab + '<p class="muted">Carregando…</p>';
+  if (!T.dados) return cab + erroHTML(T.erro) + (T.semMigracao ? '' : '<button class="btn mais" data-act="tax-recarregar">Tentar de novo</button>');
+  return cab + erroHTML(T.erro) + (taxDisc(T.sel) ? taxViewMateria() : taxViewLista());
+}
+function taxViewLista() {
+  const D = A.tax.dados, areas = D.areas || [];
+  const nomes = l => (l || []).map(x => `${esc(x.nome)} (${fmtN(x.total)})`).join(' · ') || 'nenhum';
+  return `<section class="card bloco" aria-labelledby="taxNovaT"><h2 id="taxNovaT">Nova matéria</h2>
+      <form class="filtros" data-form="tax-nova" style="margin:10px 0 0">
+        <label class="field"><span>Área</span><input class="input" name="area" id="taxNovaArea" list="taxAreas" maxlength="120" required autocomplete="off"></label>
+        <datalist id="taxAreas">${areas.map(a => `<option value="${esc(a)}"></option>`).join('')}</datalist>
+        <label class="field" style="flex:1;max-width:420px"><span>Nome da matéria</span><input class="input" name="nome" id="taxNovaNome" maxlength="120" required autocomplete="off"></label>
+        <button class="btn btn-primary" type="submit">Criar matéria</button>
+      </form></section>
+    ${areas.map((a, i) => `<section class="card bloco" aria-labelledby="taxA${i}"><h2 id="taxA${i}">${esc(a)}</h2>
+      <div class="tabela"><table class="tax-tabela"><caption class="sr-only">Matérias de ${esc(a)}</caption>
+        <thead><tr><th scope="col">Matéria</th><th scope="col">Questões</th><th scope="col">Sem assunto</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
+        <tbody>${D.disciplinas.filter(d => d.area === a).map(d => `<tr data-disc="${d.id}"><td><strong>${esc(d.nome)}</strong>${d.ativo ? '' : ' <span class="badge">Desativada</span>'}</td>
+          <td class="num">${fmtN(d.total)}</td><td class="num">${fmtN(d.sem_assunto)}</td>
+          <td><button class="btn btn-sm" data-act="tax-abrir" data-id="${d.id}" aria-label="Abrir ${esc(d.nome)}">Abrir</button></td></tr>`).join('')}</tbody></table></div></section>`).join('')}
+    ${areas.length ? '' : '<p class="muted">Nenhuma matéria cadastrada.</p>'}
+    <section class="card bloco" aria-labelledby="taxRefT"><h2 id="taxRefT">Bancas e órgãos</h2>
+      <p id="taxBancas"><strong>Bancas:</strong> ${nomes(D.bancas)}</p><p id="taxOrgaos"><strong>Órgãos:</strong> ${nomes(D.orgaos)}</p>
+      <p class="dica">São criados automaticamente quando questões oficiais são carregadas.</p></section>`;
+}
+function taxViewMateria() {
+  const T = A.tax, d = taxDisc(T.sel);
+  const outras = T.dados.disciplinas.filter(x => x.area === d.area && x.id !== d.id && x.ativo);
+  return `<button class="btn btn-sm" data-act="tax-voltar">← Todas as matérias</button>
+    <section class="card bloco" style="margin-top:12px" aria-labelledby="taxDT" data-disc-aberta="${d.id}">
+      <h2 id="taxDT" tabindex="-1">${esc(d.nome)}</h2>
+      <p class="muted">${esc(d.area)} · ${taxQtd(d.total, 'questão oficial', 'questões oficiais')} · ${fmtN(d.sem_assunto)} sem assunto${d.ativo ? '' : ' · desativada'}</p>
+      ${(d.apelidos || []).length ? `<p class="muted" id="taxApelidos">Nomes antigos: ${d.apelidos.map(esc).join(', ')}. Questões carregadas com eles entram nesta matéria.</p>` : ''}
+      <form class="filtros" data-form="tax-editar" style="margin:12px 0 0">
+        <label class="field" style="flex:1;max-width:420px"><span>Nome</span><input class="input" name="nome" id="taxNome" maxlength="120" required value="${esc(d.nome)}" autocomplete="off"></label>
+        <label class="field" style="min-width:110px;width:110px"><span>Ordem</span><input class="input" name="ordem" id="taxOrdem" type="number" step="1" min="-9999" max="9999" value="${esc(d.ordem)}"></label>
+        <label class="check"><input type="checkbox" name="ativo" id="taxAtivo" ${d.ativo ? 'checked' : ''} ${d.total && d.ativo ? 'disabled' : ''}> Ativa</label>
+        <button class="btn btn-primary" type="submit">Salvar</button>
+      </form>
+      ${d.total && d.ativo ? '<p class="dica">Uma matéria com questões oficiais não pode ser desativada; use Mesclar.</p>' : ''}
+      ${outras.length ? `<form class="filtros" data-form="tax-mesclar" style="margin:12px 0 0">
+        <label class="field" style="flex:1;max-width:420px"><span>Mesclar esta matéria com</span><select class="input" name="destino" id="taxDestino" required><option value="">Escolha…</option>${outras.map(x => `<option value="${x.id}">${esc(x.nome)} (${fmtN(x.total)})</option>`).join('')}</select></label>
+        <button class="btn btn-danger" type="submit">Mesclar…</button>
+      </form>` : ''}
+    </section>
+    ${taxAssuntosHTML()}
+    ${taxQuestoesHTML()}`;
+}
+function taxAssuntosHTML() {
+  const T = A.tax, l = taxArvore(T.sel), ed = l.find(a => a.id === T.assEd) || null;
+  // pais possíveis: até o 2º nível; na edição, fora dele mesmo e do que está dentro dele
+  const dentro = new Set(ed ? [ed.id] : []); if (ed) for (const a of l) if (dentro.has(a.pai_id)) dentro.add(a.id);
+  const pais = l.filter(a => a.nivel < 2 && !dentro.has(a.id));
+  return `<section class="card bloco" id="taxAssuntos" aria-labelledby="taxAT"><h2 id="taxAT">Assuntos</h2>
+    ${l.length ? `<ul class="tax-arvore">${l.map(a => `<li data-ass="${a.id}" data-nivel="${a.nivel}"><span class="nome">${a.nivel ? '<span aria-hidden="true">↳ </span>' : ''}${esc(a.nome)}<span class="sr-only"> (nível ${a.nivel + 1})</span></span>
+      <span class="muted num">${taxQtd(a.total, 'questão', 'questões')}</span>
+      <button class="btn btn-sm" data-act="tax-ass-editar" data-id="${a.id}" aria-label="Editar ${esc(a.nome)}">Editar</button></li>`).join('')}</ul>` : '<p class="muted">Nenhum assunto ainda. Crie o primeiro abaixo.</p>'}
+    <form class="filtros" data-form="tax-assunto" style="margin:14px 0 0">
+      <label class="field" style="flex:1;max-width:380px"><span>${ed ? `Editar “${esc(ed.nome)}”` : 'Novo assunto'}</span><input class="input" name="nome" id="taxAssNome" maxlength="120" required value="${esc(ed ? ed.nome : '')}" autocomplete="off"></label>
+      <label class="field"><span>Dentro de</span><select class="input" name="pai" id="taxAssPai"><option value="">(assunto principal)</option>${taxOpcoesAss(pais, ed ? ed.pai_id : null)}</select></label>
+      <button class="btn btn-primary" type="submit">${ed ? 'Salvar assunto' : 'Criar assunto'}</button>
+      ${ed ? '<button class="btn" type="button" data-act="tax-ass-cancelar">Cancelar</button>' : ''}
+    </form><p class="dica">Até 3 níveis.</p></section>`;
+}
+function taxQuestoesHTML() {
+  const T = A.tax, Q = T.q, ass = taxArvore(T.sel), n = T.marcadas.size;
+  return `<section class="card bloco" id="taxQuestoes" aria-labelledby="taxQT" aria-busy="${Q.carregando}"><h2 id="taxQT">Classificar questões</h2>
+    <form class="filtros" data-form="tax-busca" role="search" style="margin-top:10px">
+      <label class="field" style="flex:1;max-width:420px"><span>Buscar no texto</span><input class="input" type="search" name="texto" id="taxTexto" maxlength="200" value="${esc(Q.texto)}" autocomplete="off"></label>
+      <label class="check"><input type="checkbox" name="sem" id="taxSem" ${Q.sem ? 'checked' : ''}> Só sem assunto</label>
+      <button class="btn" type="submit">Filtrar</button>
+    </form>
+    ${erroHTML(Q.erro)}
+    <p class="muted" role="status" id="taxQTotal">${Q.carregando && !Q.itens.length ? 'Carregando…' : taxQtd(Q.total, 'questão', 'questões') + ' com estes filtros'}</p>
+    ${Q.itens.length ? `<button class="btn btn-sm" data-act="tax-todas" style="margin:8px 0">Marcar todas as ${fmtN(Q.itens.length)} da lista</button>` : ''}
+    <div><ul class="lista">${Q.itens.map(q => `<li class="questao tax-q" data-q="${esc(q.id)}">
+      <input type="checkbox" id="taxq-${esc(q.id)}" data-tax-q="${esc(q.id)}" ${T.marcadas.has(q.id) ? 'checked' : ''}>
+      <label for="taxq-${esc(q.id)}"><span class="meta">${[q.banca, q.orgao, q.ano, q.prova, q.num ? 'nº ' + q.num : '', q.situacao !== 'ativa' ? SITUACAO[q.situacao] || q.situacao : ''].filter(Boolean).map(esc).join(' · ')}</span><br>
+        <span class="enun">${esc(q.enun)}</span><br>
+        <span class="muted">${(q.assuntos || []).length ? 'Assuntos: ' + q.assuntos.map(a => esc(a.nome)).join(', ') : 'Sem assunto'}</span></label></li>`).join('')}</ul>
+    ${Q.proximo ? `<button class="btn mais" data-act="tax-mais" ${Q.carregando ? 'disabled' : ''}>Carregar mais</button>` : ''}
+    ${Q.itens.length ? `<div class="tax-barra">${ass.length ? `<div class="filtros">
+        <strong id="taxNMarc" role="status">${taxQtd(n, 'marcada', 'marcadas')}</strong>
+        <label class="field" style="flex:1;max-width:380px"><span>Assunto</span><select class="input" id="taxAlvo"><option value="">Escolha…</option>${taxOpcoesAss(ass, T.alvo)}</select></label>
+        <button class="btn btn-primary" data-act="tax-classificar">Pôr nas marcadas</button>
+        <button class="btn" data-act="tax-classificar" data-remover="1">Retirar das marcadas</button></div>`
+      : '<p class="muted">Crie um assunto acima para poder classificar as questões.</p>'}</div>` : ''}</div>
+  </section>`;
+}
+/* redesenha só a parte pedida, mantendo o foco quando o campo continua existindo */
+function taxTrocar(id, html) {
+  const el = document.getElementById(id), f = document.activeElement && document.activeElement.id;
+  if (!el || A.atual !== 'taxonomia') return;
+  el.outerHTML = html;
+  const n = f && document.getElementById(f); if (n) n.focus({ preventScroll: true });
+}
+async function carregarTaxonomia() {
+  const T = A.tax, seq = T.seq = (T.seq || 0) + 1;
+  try { const r = await rpc('admin_taxonomia'); if (seq !== T.seq) return; T.dados = r; T.erro = ''; T.semMigracao = false; }
+  catch (e) { if (seq !== T.seq) return; T.semMigracao = rpcFaltando(e); T.erro = msgErro(e, MIG_TAX); }
+  T.carregado = true;
+  if (A.atual === 'taxonomia') render();
+}
+async function taxCarregarQuestoes(mais) {
+  const T = A.tax, Q = T.q, seq = Q.seq = (Q.seq || 0) + 1, disc = T.sel;
+  if (!mais) { Q.itens = []; Q.proximo = null; T.marcadas.clear(); }
+  Q.carregando = true; Q.erro = ''; taxTrocar('taxQuestoes', taxQuestoesHTML());
+  try {
+    const f = { disciplina: disc }; if (Q.sem) f.sem_assunto = true; if (Q.texto) f.texto = Q.texto;
+    const r = await rpc('admin_questoes_taxonomia', { p_filtros: f, p_cursor: mais ? Q.proximo : null, p_limite: 20 });
+    if (seq !== Q.seq) return;
+    Q.itens = mais ? Q.itens.concat(r.itens || []) : (r.itens || []); Q.proximo = r.proximo || null; Q.total = +r.total || 0;
+  } catch (e) { if (seq !== Q.seq) return; Q.erro = msgErro(e, MIG_TAX); }
+  Q.carregando = false;
+  if (T.sel === disc) taxTrocar('taxQuestoes', taxQuestoesHTML());
+}
+function taxAbrir(id) {
+  const T = A.tax;
+  T.sel = id; T.assEd = null; T.alvo = null; T.marcadas.clear();
+  Object.assign(T.q, { sem: true, texto: '', itens: [], proximo: null, total: 0, erro: '' });
+  render(); window.scrollTo(0, 0); const h = $('#taxDT'); if (h) h.focus();
+  taxCarregarQuestoes();
+}
+function taxMarcar(c) {
+  const s = A.tax.marcadas; if (c.checked) s.add(c.dataset.taxQ); else s.delete(c.dataset.taxQ);
+  const n = $('#taxNMarc'); if (n) n.textContent = taxQtd(s.size, 'marcada', 'marcadas');
+}
+async function taxClique(act, b) {
+  const T = A.tax;
+  if (act === 'tax-recarregar') { T.carregado = false; render(); carregarTaxonomia(); }
+  else if (act === 'tax-abrir') taxAbrir(+b.dataset.id);
+  else if (act === 'tax-voltar') { const id = T.sel; T.sel = null; T.q.seq = (T.q.seq || 0) + 1; render(); const x = $(`[data-act=tax-abrir][data-id="${id}"]`); if (x) x.focus(); }
+  else if (act === 'tax-ass-editar') { T.assEd = +b.dataset.id; taxTrocar('taxAssuntos', taxAssuntosHTML()); $('#taxAssNome').focus(); }
+  else if (act === 'tax-ass-cancelar') { const id = T.assEd; T.assEd = null; taxTrocar('taxAssuntos', taxAssuntosHTML()); const x = $(`[data-act=tax-ass-editar][data-id="${id}"]`); if (x) x.focus(); }
+  else if (act === 'tax-mais') taxCarregarQuestoes(true);
+  else if (act === 'tax-todas') { $$('[data-tax-q]').forEach(c => { c.checked = true; taxMarcar(c); }); }
+  else if (act === 'tax-classificar') taxClassificar(b);
+}
+async function taxClassificar(b) {
+  const T = A.tax, ids = [...T.marcadas], alvo = +$('#taxAlvo').value, remover = !!b.dataset.remover;
+  if (!ids.length) { toast('Marque ao menos uma questão.', 'err'); return; }
+  if (!alvo) { toast('Escolha o assunto.', 'err'); $('#taxAlvo').focus(); return; }
+  T.alvo = alvo; b.disabled = true;
+  try {
+    let n = 0;
+    for (let i = 0; i < ids.length; i += 200) n += +(await rpc('admin_classificar_questoes', { p_questoes: ids.slice(i, i + 200), p_assunto: alvo, p_remover: remover })).alteradas || 0;
+    toast(taxQtd(n, 'questão alterada.', 'questões alteradas.'), 'ok');
+    A.aud.carregado = false;
+    await carregarTaxonomia();
+    await taxCarregarQuestoes();
+    const s = $('#taxAlvo') || $('#taxTexto'); if (s) s.focus({ preventScroll: true });
+  } catch (e) { b.disabled = false; toast(msgErro(e, MIG_TAX), 'err'); }
+}
+async function taxEnviar(f) {
+  const T = A.tax, d = taxDisc(T.sel), form = f.dataset.form, val = n => String((f.elements[n] || {}).value || '').trim();
+  if (form === 'tax-busca') { T.q.texto = val('texto'); T.q.sem = f.elements.sem.checked; taxCarregarQuestoes(); return; }
+  const botao = $('button[type=submit]', f);
+  const gravar = async (nome, args, msg, depois) => {
+    botao.disabled = true;
+    try { const r = await rpc(nome, args); A.aud.carregado = false; toast(msg, 'ok'); await depois(r); }
+    catch (e) { botao.disabled = false; toast(msgErro(e, MIG_TAX), 'err'); }
+  };
+  if (form === 'tax-nova') {
+    if (!val('area') || !val('nome')) { toast('Informe a área e o nome da matéria.', 'err'); return; }
+    await gravar('admin_salvar_disciplina', { p_id: null, p_area: val('area'), p_nome: val('nome'), p_ordem: null, p_ativo: null }, 'Matéria criada.', async r => { await carregarTaxonomia(); taxAbrir(r.id); });
+  } else if (form === 'tax-editar') {
+    const nome = val('nome'), ordem = val('ordem');
+    if (!nome) { toast('Informe o nome da matéria.', 'err'); return; }
+    if (nome !== d.nome && !await confirmar('Renomear a matéria?',
+      `“${d.nome}” passa a se chamar “${nome}” para todos os alunos: ${taxQtd(d.total, 'questão oficial muda', 'questões oficiais mudam')} de nome e os cadernos que filtram por ela são atualizados.\n\nSimulados em andamento mantêm o peso desta matéria; os já finalizados não mudam. O nome antigo continua reconhecido quando questões forem carregadas de novo.`, { ok: 'Renomear' })) return;
+    await gravar('admin_salvar_disciplina', { p_id: d.id, p_area: null, p_nome: nome, p_ordem: /^-?\d{1,4}$/.test(ordem) ? +ordem : null, p_ativo: f.elements.ativo.checked },
+      'Matéria salva.', async () => { await carregarTaxonomia(); const x = $('#taxNome'); if (x) x.focus(); });
+  } else if (form === 'tax-mesclar') {
+    const alvo = taxDisc(+val('destino')); if (!alvo) { toast('Escolha a matéria de destino.', 'err'); return; }
+    if (!await confirmar(`Mesclar “${d.nome}” com “${alvo.nome}”?`,
+      `${taxQtd(d.total, 'questão oficial passa', 'questões oficiais passam')} para “${alvo.nome}”, com os assuntos (os de mesmo nome são unificados). Cadernos que filtram por “${d.nome}” passam a usar “${alvo.nome}”.\n\n“${d.nome}” é desativada e some das listas. Simulados em andamento usam a média dos pesos das duas; os já finalizados não mudam.\n\nNão há botão para desfazer.`,
+      { ok: 'Mesclar', perigo: true, digitar: 'MESCLAR' })) return;
+    await gravar('admin_mesclar_disciplinas', { p_origem: d.id, p_destino: alvo.id }, `Matérias mescladas em “${alvo.nome}”.`, async () => { await carregarTaxonomia(); taxAbrir(alvo.id); });
+  } else if (form === 'tax-assunto') {
+    if (!val('nome')) { toast('Informe o nome do assunto.', 'err'); return; }
+    await gravar('admin_salvar_assunto', { p_id: T.assEd, p_disciplina: d.id, p_pai: val('pai') ? +val('pai') : null, p_nome: val('nome') }, 'Assunto salvo.',
+      async () => { T.assEd = null; await carregarTaxonomia(); const x = $('#taxAssNome'); if (x) x.focus(); });
+  }
+}
+/* ==== fim: taxonomia (Sprint 6) ==== */
+
 /* ---------- eventos (delegados) ---------- */
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
@@ -890,7 +1300,11 @@ document.addEventListener('click', e => {
   else if (act === 'aud-mais') carregarAuditoria(true);
   else if (act === 'ind-atualizar') { A.ind.dados = null; render(); carregarIndicadores(); }
   else if (act === 'cobranca') alternarCobranca(b);
+  else if (act === 'pag-checkout') alternarCheckout(b);   // pagamentos (Sprint 6)
+  else if (act === 'pag-atualizar') carregarPagamentos(true);
   else if (act === 'pla-sel') selecionarConta(b.dataset.uid);
+  else if (act === 'fig-enviar') enviarFiguras();   // Storage (Sprint 6)
+  else if (act.startsWith('tax-')) taxClique(act, b);   /* taxonomia (Sprint 6) */
 });
 document.addEventListener('submit', e => {
   const f = e.target.closest('form[data-form]'); if (!f) return;
@@ -902,8 +1316,10 @@ document.addEventListener('submit', e => {
   if (f.dataset.form === 'plano') salvarPlano(f);
   if (f.dataset.form === 'pla-busca') { A.pla.busca = String(v.busca || '').trim(); buscarContas(); }
   if (f.dataset.form === 'conceder') concederPlano(f);
+  if (f.dataset.form.startsWith('tax-')) taxEnviar(f);   /* taxonomia (Sprint 6) */
 });
 document.addEventListener('change', e => { const s = e.target.closest('select[data-papel-de]'); if (s) trocarPapel(s); });
+document.addEventListener('change', e => { const c = e.target.closest('[data-tax-q]'); if (c) taxMarcar(c); });   /* taxonomia (Sprint 6) */
 document.addEventListener('keydown', e => {   // setas entre as abas
   const t = e.target.closest('[role=tab]'); if (!t || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
   const i = A.secoes.findIndex(s => s.id === A.atual), n = A.secoes.length;

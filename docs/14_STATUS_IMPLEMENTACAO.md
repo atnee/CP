@@ -1,6 +1,6 @@
 # 14 — Status de implementação (memória do projeto)
 
-**Última atualização:** 21/12/2026 · **Fase atual:** Sprint 5 mesclado (migrações até 0006 aplicadas; 0007–0009, 0010–0012 e 0013–0015 entregues ao dono para colar no SQL Editor).
+**Última atualização:** 22/12/2026 · **Fase atual:** Sprint 6 (migrações até 0006 aplicadas; 0007 a 0018 entregues ao dono para colar no SQL Editor).
 
 ## Contexto técnico em uma página
 
@@ -12,6 +12,7 @@
 - Sprint 3: `admin.html` (painel separado, RPCs `admin_*` com checagem de papel); planos em `planos`/`assinaturas`/`configuracoes` (`cobranca_ativa` false = beta ilimitado); `plano_atual()`; cota em `responder()`.
 - Sprint 4: aba Planos no admin; `revisoes` (FSRS-5, gatilho em `tentativas`), abas "Revisão" e "Desempenho" (`meu_desempenho`).
 - Sprint 5: `cadernos`/`caderno_questoes` (0013, aba Cadernos, link público `#caderno=`), `regras_banca`/`simulados`/`simulado_questoes` (0014, aba Simulados, prazo no servidor), `exportar_meus_dados` com cadernos e simulados (0015); landing `inicio.html` e onboarding "Primeiros passos" (perfil ganha meta diária e área).
+- Sprint 6: `pedidos_assinatura`/`pagamentos`/`eventos_pagamento` e Edge Functions `asaas-checkout`/`asaas-webhook` (0016, desligado e em sandbox, ver 15); bucket `figuras` e `imagens.caminho` (0017); `disciplinas`/`assuntos`/`bancas`/`orgaos` com ids em `questoes` mantidos por gatilho (0018; os textos continuam valendo para os filtros).
 - Testes: `supabase/tests/run.sh` (banco, Postgres local/CI) e `tests/e2e/*.test.mjs` (infra comum em `_infra.mjs`) (Playwright com Supabase simulado). CI em `.github/workflows/ci.yml`.
 - Migrações: base = `supabase/01_estrutura.sql` (até haver dump do banco real); novas em `supabase/migrations/` (aplicar no SQL Editor, em ordem).
 - Papéis: `perfis.papel` (admin, editor, professor, moderador, suporte, estudante). Correção de respostas: RPC `responder()`; histórico em `tentativas`.
@@ -37,11 +38,12 @@ D-01/S-05 repo público com dados · D-02/S-01 gabaritos legíveis (resolvido no
 
 1. Autorizar tornar o repositório privado (e decidir se limpa o histórico com os dados).
 2. Fornecer dump do esquema real do Supabase.
-3. Colar no SQL Editor, em ordem, os arquivos de `/mnt/project-files/` `sprint3/` (0007–0009), `sprint4/` (0010–0012) e `sprint5/` (0013–0015), se ainda não colou (0003–0006 já aplicadas).
-4. Aprovar o provedor de pagamento recomendado (Asaas).
+3. Colar no SQL Editor, em ordem, os arquivos de `/mnt/project-files/` `sprint3/` (0007–0009), `sprint4/` (0010–0012) `sprint5/` (0013–0015) e `sprint6/` (0016–0018), se ainda não colou (0003–0006 já aplicadas).
+4. Criar conta no sandbox do Asaas e seguir `docs/15_PAGAMENTOS_ASAAS.md` (quando quiser testar pagamento); definir preços.
+5. Depois da 0017, clicar em enviar em Painel > Figuras.
 4. Criar projeto Supabase de homologação.
 5. Contratar validação jurídica sobre conteúdo.
 
 ## Próxima etapa recomendada
 
-Sprint 6: pagamento (Asaas, depende da conta do dono), imagens no Storage, taxonomia normalizada (matérias/assuntos), relatório de simulado com comparação entre tentativas e ranking opcional. Antes de cobrar: repo privado, Supabase Pro e revisão jurídica.
+Sprint 7: cadastro e revisão de questões no admin (B-090), classificação das questões por assunto, relatório de simulado com comparação entre tentativas e reconciliação diária de pagamentos. Antes de cobrar: repo privado, Supabase Pro e revisão jurídica.

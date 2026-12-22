@@ -6,7 +6,7 @@
 <title>Estudos para concursos</title>
 <meta name="claude:search" content="Painel de estudos para concursos públicos com banco de questões oficiais (Engenharia Elétrica e Direito) filtráveis por banca, prova e matéria, com correção na hora. O usuário importa um ou mais editais verticalizados (colados ou em PDF) e acompanha cada assunto num checklist com status, anotações e caderno de erros. Inclui registro de estudos com revisão espaçada, um jardim de revisões com pomar isométrico, calendário tracker com mapa anual e backup em JSON. Visual escuro em vidro sobre degradê azul-marinho, com destaque roxo.">
 <meta name="theme-color" content="#0b1230">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://wdrmgxennmrtgjbldznz.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://wdrmgxennmrtgjbldznz.supabase.co; connect-src 'self' https://wdrmgxennmrtgjbldznz.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -593,6 +593,14 @@ details.fmt pre{background:var(--input-bg);border:1px solid var(--border);border
 .conta-msg{min-height:1.2em;margin:10px 0 0;font-size:14px}.conta-msg.err{color:var(--warn)}.conta-msg.ok{color:var(--ok)}
 .conta-dlg ul{margin:6px 0 0;padding-left:20px;color:var(--muted)}
 @media(max-width:900px){.side-legal{display:none}}@media(min-width:901px){.conta-top{display:none}}
+/* ==== assinatura (Sprint 6) ==== */
+.ass-teste{border:1px solid var(--warn);color:var(--warn);border-radius:10px;padding:8px 12px;font-size:13.5px;margin:8px 0}
+.ass-ops{border:0;padding:0;margin:10px 0;display:grid;gap:8px}.ass-ops legend{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.ass-op{display:flex;gap:10px;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:12px;cursor:pointer}
+.ass-op:has(input:checked){border-color:var(--accent)}.ass-op input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--accent)}.ass-op b{margin-left:auto;text-align:right}
+.ass-botoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ass-botoes a.btn{text-decoration:none}
+#assBox .label{display:block;margin-top:10px}
+/* ==== fim assinatura (Sprint 6) ==== */
 .sync-state[data-st=ok]{color:var(--ok)}.sync-state[data-st=err]{color:var(--warn)}
 @media (max-width:900px){
   .qimp-grid{grid-template-columns:1fr}.sync-state{display:none}
@@ -2647,6 +2655,7 @@ async function qbsIniciar() {
     qbsInvalidar();
     qbState = 'ok';
     if (ui.tab === 'questoes') renderView();
+    taxCarregar();   /* taxonomia (Sprint 6) */
     return true;
   } catch (e) {
     if (rpcFaltando(e)) { SB.rpcAusente.add('opcoes_filtros'); return false; }
@@ -2656,6 +2665,7 @@ async function qbsIniciar() {
 function qbsFiltros() {
   const f = ui.qf, o = {};
   for (const k of ['area', 'banca', 'prova', 'materia']) if (f[k]) o[k] = f[k];
+  const as = taxEscolhido(); if (as) o.assunto = String(as.id);   /* taxonomia (Sprint 6): só se existir na matéria escolhida */
   const t = String(f.q || '').trim(); if (t) o.texto = t.slice(0, 200);
   if (QBS_STATUS[f.st]) o.status = QBS_STATUS[f.st];
   if (f.fav && !V2.sem.favoritos) o.favoritas = true;   /* correções Sprint 3: só com favoritos no servidor */
@@ -2694,16 +2704,93 @@ async function qbsBuscarPagina(k) {
   } finally { if (ger === QBS.ger) QBS.carregando = null; }
   qbsRender();
 }
-/* figuras só das questões da página */
-async function qbsImagens(rows) {
-  const falta = [...new Set(rows.flatMap(q => q.img))].filter(id => !(id in QB.img));
-  try {
-    for (let i = 0; i < falta.length; i += 40) {
-      const part = await sbRest('imagens?select=id,dados&id=' + inList(falta.slice(i, i + 40)));
-      for (const im of part || []) QB.img[im.id] = im.dados;
-    }
-  } catch (e) { console.warn(e); }
+/* ==== Storage (Sprint 6) ====
+   Figuras só das questões da página. Com a migração 0017, imagens.caminho aponta para o
+   arquivo no bucket privado "figuras" e o navegador recebe uma URL assinada (1 h). Sem
+   caminho, sem a migração ou se a assinatura falhar, usa a data URL de imagens.dados. */
+const FIG = {
+  semColuna: false,   // banco sem a 0017 (lembrado até recarregar a página)
+  ate: {},            // id -> até quando (ms) a URL assinada em QB.img vale
+  renovando: {}       // id -> promessa da recuperação em curso
+};
+const FIG_VALIDADE = 3600;   // segundos
+/* ajudante único: devolve o endereço se for uma figura aceitável (data:image/ ou URL
+   assinada do bucket figuras deste projeto); qualquer outra origem vira '' */
+function figUrl(v) {
+  if (typeof v !== 'string') return '';
+  if (v.startsWith('data:image/')) return v;
+  try { const u = new URL(v); return !u.username && !u.password && u.href.startsWith(SB_URL + '/storage/v1/object/sign/figuras/') ? u.href : ''; }
+  catch (e) { return ''; }
 }
+const figIds = q => (Array.isArray(q.img) ? q.img : []).filter(id => figUrl(QB.img && QB.img[id]));
+const figHTML = (id, alt) => `<div class="qimg"><img src="${esc(figUrl(QB.img[id]))}" data-fig="${esc(id)}" alt="${esc(alt)}" loading="lazy"></div>`;
+const figAssinada = v => typeof v === 'string' && !v.startsWith('data:') && !!figUrl(v);
+const figPronta = id => id in QB.img && (!figAssinada(QB.img[id]) || (FIG.ate[id] || 0) > Date.now());
+async function qbsImagens(rows) {
+  const falta = [...new Set(rows.flatMap(q => Array.isArray(q.img) ? q.img : []))].filter(id => !figPronta(id));
+  try { for (let i = 0; i < falta.length; i += 40) await figBaixar(falta.slice(i, i + 40)); }
+  catch (e) { console.warn(e); }
+}
+async function figBaixar(ids) {
+  if (FIG.semColuna) return figDados(ids);
+  let linhas;
+  try { linhas = await sbRest('imagens?select=id,caminho&id=' + inList(ids)) || []; }
+  catch (e) {
+    if (!(e.status === 400 && /42703|PGRST204/.test(e.message || ''))) throw e;
+    FIG.semColuna = true;
+    return figDados(ids);
+  }
+  const falhas = await figAssinar(linhas.filter(x => x.caminho));
+  const resto = linhas.filter(x => !x.caminho).concat(falhas).map(x => x.id);
+  if (resto.length) await figDados(resto);
+}
+async function figDados(ids) {
+  for (const im of await sbRest('imagens?select=id,dados&id=' + inList(ids)) || []) { QB.img[im.id] = im.dados; delete FIG.ate[im.id]; }
+}
+/* assina em lote; devolve os itens que não deu para assinar */
+async function figAssinar(itens) {
+  if (!itens.length) return [];
+  const ate = Date.now() + (FIG_VALIDADE - 60) * 1000;   // folga de 1 min
+  let lista;
+  try {
+    const go = async () => fetch(SB_URL + '/storage/v1/object/sign/figuras', {
+      method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + await sbToken(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ expiresIn: FIG_VALIDADE, paths: itens.map(x => x.caminho) }),
+      signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined   // Storage lento não segura a página de questões
+    });
+    let r = await go();
+    if (r.status === 401 && SB.sess) { await sbRefresh(); r = await go(); }
+    if (!r.ok) throw new Error('assinatura das figuras: http ' + r.status);
+    lista = await r.json();
+  } catch (e) { console.warn(e); return itens; }
+  const urls = new Map((Array.isArray(lista) ? lista : []).filter(x => x && !x.error && typeof x.signedURL === 'string').map(x => [x.path, x.signedURL]));
+  return itens.filter(x => {
+    const u = urls.get(x.caminho) || '';
+    const url = figUrl(u.startsWith('/') ? SB_URL + '/storage/v1' + u : u);
+    if (!figAssinada(url)) return true;
+    QB.img[x.id] = url; FIG.ate[x.id] = ate;
+    return false;
+  });
+}
+/* <img> que não abriu: URL vencida => assina de novo; URL ainda válida => cai para dados.
+   Data URL é o último recurso, então nunca entra em laço. */
+function figRecuperar(id) {
+  if (!FIG.renovando[id]) FIG.renovando[id] = (async () => {
+    try { await (figPronta(id) ? figDados([id]) : figBaixar([id])); }
+    catch (e) { console.warn(e); }
+    finally { delete FIG.renovando[id]; }
+  })();
+  return FIG.renovando[id];
+}
+document.addEventListener('error', async e => {
+  const im = e.target;
+  if (!(im instanceof HTMLImageElement) || !im.dataset.fig || !figAssinada(im.src)) return;
+  const id = im.dataset.fig, falhou = im.src;
+  if (figUrl(QB.img[id]) === falhou) await figRecuperar(id);
+  const nova = figUrl(QB.img[id]);   // outra cópia da mesma figura pode já ter renovado
+  if (nova && nova !== falhou) im.src = nova;
+}, true);
+/* ==== fim: Storage (Sprint 6) ==== */
 /* atualiza a tela sem tirar o foco da busca enquanto a pessoa digita */
 function qbsRender() {
   if (ui.tab !== 'questoes') return;
@@ -2856,7 +2943,7 @@ function viewQuestoesServidor() {
   const areas = [...new Set(fac.map(r => r.area).concat(S.qb.custom.map(q => q.area)))].filter(Boolean).sort((a, b) => a.localeCompare(b, 'pt-BR'));
   const im = ui.qimp;
   const parsed = im.open ? parseQuestions(im.text) : null;
-  const nAct = [f.banca, f.prova, f.materia, f.fav].filter(Boolean).length + (f.st !== 'todas' ? 1 : 0);   /* correções Sprint 3: conta "Só favoritas" */
+  const nAct = [f.banca, f.prova, f.materia, taxEscolhido(), f.fav].filter(Boolean).length + (f.st !== 'todas' ? 1 : 0);   /* correções Sprint 3: conta "Só favoritas" */
   const w = n => tot ? (n / tot * 100).toFixed(2) : 0;
   return `<div class="view-anim qb">
     <section class="card qhero">
@@ -2912,6 +2999,7 @@ function viewQuestoesServidor() {
         ${qSel('qfBanca', 'Banca', 'banca', 'Todas')}
         ${qSel('qfProva', 'Prova', 'prova', 'Todas')}
         ${qSel('qfMat', 'Matéria', 'materia', 'Todas')}
+        ${taxFiltro()}
         <label for="qfSt">Situação<select id="qfSt" class="input" data-qf="st">${QSTATUS.map(([v, l]) => `<option value="${v}" ${f.st === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
         ${qFavFiltro()}
       </div>
@@ -2922,6 +3010,46 @@ function viewQuestoesServidor() {
   </div>`;
 }
 /* ==== fim: busca no servidor (Sprint 2) ==== */
+
+/* ==== taxonomia (Sprint 6) ====
+   Filtro "Assunto" (migração 0018). Os assuntos vêm de rpc/assuntos_filtros (só os que têm
+   questão visível). O campo aparece quando a matéria escolhida tem assuntos; a chave "assunto"
+   só vai nos filtros se o assunto for dessa matéria. Banco sem a 0018: nada aparece. */
+const TAX = { lista: [], carregando: null };
+function taxCarregar() {
+  if (TAX.carregando || !SB.sess || SB.rpcAusente.has('assuntos_filtros')) return;
+  TAX.carregando = (async () => {
+    try {
+      const r = await sbRest('rpc/assuntos_filtros', { method: 'POST', body: {} });
+      TAX.lista = (Array.isArray(r) ? r : []).filter(a => a && a.id != null && a.nome);
+      if (!TAX.lista.length) return;
+      const m = document.getElementById('qfMat');   // só acrescenta o campo: não redesenha a tela nem tira o foco
+      if (ui.tab === 'questoes' && m && !document.getElementById('qfAss')) m.closest('label').insertAdjacentHTML('afterend', taxFiltro());
+      else if (ui.tab === 'cadernos') cadRender();
+    } catch (e) { if (rpcFaltando(e)) SB.rpcAusente.add('assuntos_filtros'); else console.warn(e); }
+    finally { TAX.carregando = null; }
+  })();
+}
+/* assuntos da matéria escolhida nos filtros, em ordem de árvore, com o nível de cada um */
+function taxDaMateria() {
+  const f = ui.qf; if (!f.materia) return [];
+  const l = TAX.lista.filter(a => a.materia === f.materia && (!f.area || a.area === f.area));
+  const ids = new Set(l.map(a => a.id)), out = [];
+  const desce = (pai, nivel) => { for (const a of l) if ((ids.has(a.pai_id) ? a.pai_id : null) === pai && nivel < 3) { out.push({ ...a, nivel }); desce(a.id, nivel + 1); } };
+  desce(null, 0);
+  return out;
+}
+function taxEscolhido() { const id = ui.qf.assunto; return id ? taxDaMateria().find(a => String(a.id) === String(id)) || null : null; }
+const taxNome = id => { const a = TAX.lista.find(x => String(x.id) === String(id)); return a ? a.nome : 'assunto escolhido'; };
+function taxFiltro() {
+  const l = taxDaMateria(); if (!l.length) return '';
+  const cur = taxEscolhido();
+  return `<label for="qfAss">Assunto<select id="qfAss" class="input" data-qf="assunto">
+    <option value="">Todos</option>
+    ${l.map(a => `<option value="${esc(a.id)}" ${cur && cur.id === a.id ? 'selected' : ''}>${'\u2003'.repeat(a.nivel)}${esc(a.nome)} (${+a.total || 0})</option>`).join('')}
+  </select></label>`;
+}
+/* ==== fim: taxonomia (Sprint 6) ==== */
 
 function normQB(v) {
   const o = obj(v), ans = {};
@@ -2989,7 +3117,7 @@ function qCard(q) {
   const ans = qShown(q);
   v2CardInicio(q, ans);   /* resolução v2 */
   const sel = ans ? ans.a : (ui.qsel[q.id] || '');
-  const imgs = (q.img || []).map(k => QB.img[k]).filter(s => typeof s === 'string' && s.startsWith('data:image/'));
+  const imgs = figIds(q);   /* Storage (Sprint 6) */
   const isCeb = q.tipo === 'CE';
   const imgOnly = imgs.length > 0;
   const letters = isCeb ? [['C', 'Certo'], ['E', 'Errado']] : Object.keys(q.alts || {}).map(k => [k, q.alts[k]]);
@@ -3014,7 +3142,7 @@ function qCard(q) {
       ${v2Estrela(q)}
     </header>
     <div class="qc-body">
-      ${imgs.map(s => `<div class="qimg"><img src="${s}" alt="Trecho da prova original com o enunciado${isCeb ? ' e os itens' : ''} da questão" loading="lazy"></div>`).join('')}
+      ${imgs.map(id => figHTML(id, `Trecho da prova original com o enunciado${isCeb ? ' e os itens' : ''} da questão`)).join('')}
       ${imgOnly && isCeb ? `<p class="qtext">Julgue o <b>item ${esc(q.num)}</b> da imagem acima.</p>` : ''}
       ${imgOnly && !isCeb ? `<p class="qtext muted">Escolha a alternativa conforme a imagem acima.</p>` : ''}
       ${!imgOnly && q.ctx ? `<p class="qctx">${esc(q.ctx)}</p>` : ''}
@@ -4138,7 +4266,7 @@ function contaModalTermos(atualizacao) {
 async function contaAbrir() {
   if (!SB.sess) return;
   contaDialogo(`<div class="dialog conta-dlg" role="dialog" aria-modal="true" aria-labelledby="contaT"><h2 id="contaT">Minha conta</h2><p class="muted" role="status">Carregando…</p></div>`);
-  const [p] = await Promise.all([contaCarregarPerfil(), planoCarregar() /* planos Sprint 3 */]);
+  const [p] = await Promise.all([contaCarregarPerfil(), planoCarregar() /* planos Sprint 3 */, assCarregar() /* assinatura Sprint 6 */]);
   if (p) CONTA.perfil = p;
   if (!$('#dialog-root [aria-labelledby="contaT"]')) return;   // fechado enquanto carregava
   contaRenderPainel();
@@ -4157,6 +4285,7 @@ function contaRenderPainel() {
       <dt>Plano</dt><dd id="contaPlano">${esc(planoRotulo()) /* planos Sprint 3 */}</dd>
     </dl>
     ${contaLinksLegais('conta-links')}
+    ${assBloco() /* assinatura Sprint 6 */}
     <h3>Seus dados</h3>
     <p>Baixe um arquivo (JSON) com tudo o que está ligado à sua conta no servidor: perfil, progresso, respostas, histórico, questões próprias, favoritos e anotações.</p>
     <button class="btn" data-act="conta-baixar">${ICON.download} Baixar meus dados</button>
@@ -4293,8 +4422,155 @@ function planoAvisarLimite() {
     <div class="actions"><button type="button" class="btn btn-primary" data-v2dlg="fechar" autofocus>Entendi</button></div>
   </div>`);
   planoCarregar();   // atualiza o uso de hoje
+  assOferecerNoLimite();   /* assinatura Sprint 6: botão só para quem pode assinar */
 }
 /* ==== fim planos (Sprint 3) ==== */
+
+/* ==== assinatura (Sprint 6) ==== */
+/* Assinatura paga (Asaas), em "Minha conta". Tudo vem de rpc/minha_assinatura (migração 0016);
+   assinar e cancelar passam pela Edge Function asaas-checkout. Banco sem a 0016 → nada aparece.
+   Também não aparece para quem não pode assinar e não tem assinatura (checkout desligado ou em
+   testes). Quem já tem assinatura continua podendo cancelar mesmo com o checkout desligado.
+   O CPF só existe no campo do formulário: não vai para o estado, o navegador nem o nosso banco. */
+const ASS = { dados: null, planos: [], uid: '', ausente: false, confirmando: false, trocar: false };
+const assReais = c => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const assData = v => { const d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(v) ? v + 'T12:00:00-03:00' : v); return isNaN(d) ? '—' : d.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }); };
+function assLink(u) {   // só https de *.asaas.com
+  try { const x = new URL(String(u)); return x.protocol === 'https:' && !x.username && !x.port && (x.hostname === 'asaas.com' || x.hostname.endsWith('.asaas.com')) ? x.href : ''; } catch (e) { return ''; }
+}
+async function assCarregar() {
+  if (!SB.sess) return null;
+  const uid = SB.sess.user.id;
+  if (ASS.uid !== uid) Object.assign(ASS, { dados: null, planos: [], uid, ausente: false });
+  ASS.confirmando = false; ASS.trocar = false;
+  if (ASS.ausente) return null;
+  try {
+    const d = await sbRest('rpc/minha_assinatura', { method: 'POST', body: {} });
+    const planos = d && d.pode_assinar ? await sbRest('rpc/planos_publicos', { method: 'POST', body: {} }) : [];
+    if (ASS.uid !== uid) return null;
+    ASS.dados = d && typeof d === 'object' ? d : null; ASS.planos = Array.isArray(planos) ? planos : [];
+  } catch (e) { if (rpcFaltando(e)) ASS.ausente = true; else console.warn(e); ASS.dados = null; }
+  return ASS.dados;
+}
+const assTem = d => !!d && ((d.situacao && d.situacao !== 'nenhuma') || !!d.pendente);
+const assVisivel = d => !!d && (assTem(d) || (d.checkout_ativo === true && d.pode_assinar === true));
+const assCiclo = c => c === 'anual' ? 'por ano' : 'por mês';
+function assOpcoes() {
+  return ASS.planos.filter(p => p.id !== 'gratis').flatMap(p => [['mensal', p.preco_mensal_centavos], ['anual', p.preco_anual_centavos]]
+    .filter(([, c]) => Number.isFinite(c) && c > 0).map(([ciclo, c]) => ({ plano: p.id, nome: p.nome, ciclo, c })));
+}
+function assBloco() { return assVisivel(ASS.dados) ? `<section id="assBox" aria-labelledby="assT">${assHTML()}</section>` : ''; }
+function assHTML() {
+  const d = ASS.dados, pen = d.pendente, linkPen = pen && !pen.vencida ? assLink(pen.link) : '', linkReg = assLink(d.link_regularizar);
+  const abrir = (u, t) => `<a class="btn btn-primary" data-ass="pagar" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}<span class="sr-only"> (abre em nova aba)</span></a>`;
+  const nome = `<b>${esc(d.plano_nome || d.plano || '')}</b>`;
+  const valor = Number.isFinite(d.valor_centavos) ? ` — ${esc(assReais(d.valor_centavos))} ${assCiclo(d.ciclo)}` : '';
+  const texto = {
+    ativa: `<p>${nome}${valor}. Renova em ${esc(assData(d.periodo_fim))}.</p>`,
+    inadimplente: `<p>${nome}${valor}. <b>A última cobrança venceu sem pagamento.</b> Seu acesso continua até ${esc(assData(d.fim))}.</p>`,
+    suspensa: `<p>${nome}${valor}. <b>Sem acesso no momento</b>, mas a assinatura ainda gera cobranças. Pague a cobrança em aberto ou cancele.</p>`,
+    cancelada: `<p>${nome}: assinatura cancelada, não haverá novas cobranças. Seu acesso vai até ${esc(assData(d.periodo_fim))}.</p>`
+  }[d.situacao] || '';
+  let h = `<h3 id="assT" tabindex="-1" data-situacao="${esc(d.situacao || '')}">Assinatura</h3>`;
+  if (d.ambiente !== 'producao') h += '<p class="ass-teste" data-ass="teste"><b>Ambiente de testes:</b> as cobranças são fictícias. Não use dinheiro de verdade.</p>';
+  h += texto;
+  if (linkReg && d.renova) h += `<div class="ass-botoes">${abrir(linkReg, 'Pagar cobrança em aberto')}</div>`;
+  if (pen) {
+    h += `<p data-ass="pendente">Aguardando pagamento: <b>${esc(pen.plano_nome || pen.plano)}</b> — ${esc(assReais(pen.valor_centavos))} ${assCiclo(pen.ciclo)}${pen.vencida ? '. <b>Esta cobrança venceu.</b> Gere outra abaixo ou cancele' : ', vence em ' + esc(assData(pen.primeira_cobranca))}. O plano é liberado quando o pagamento for confirmado (boleto pode levar até 3 dias úteis).</p>
+      <div class="ass-botoes">${linkPen ? abrir(linkPen, 'Abrir página de pagamento') : ''}<button type="button" class="btn" data-act="ass-atualizar">Já paguei: atualizar</button></div>`;
+  }
+  if (d.renova || pen) {
+    h += ASS.confirmando
+      ? `<p role="alert">Cancelar agora? ${d.renova ? 'As próximas cobranças deixam de existir' + (['ativa', 'inadimplente'].includes(d.situacao) && new Date(d.periodo_fim) > new Date() ? ` e o acesso segue até ${esc(assData(d.periodo_fim))}` : '') + '.' : 'A cobrança em aberto será apagada.'}</p>
+        <div class="ass-botoes"><button type="button" class="btn btn-danger" data-act="ass-cancelar-ok">Sim, cancelar</button><button type="button" class="btn" data-act="ass-cancelar-nao">Voltar</button></div>`
+      : `<div class="ass-botoes"><button type="button" class="btn" data-act="ass-cancelar">${d.renova ? 'Cancelar assinatura' : 'Cancelar cobrança'}</button></div>`;
+  }
+  const ops = d.checkout_ativo && d.pode_assinar && !ASS.confirmando ? assOpcoes() : [];
+  if (ops.length) {
+    const sel = pen ? ops.findIndex(o => o.plano === pen.plano && o.ciclo === pen.ciclo) : -1;
+    const form = `<form id="assForm" novalidate>
+      <fieldset class="ass-ops"><legend>Escolha o plano</legend>${ops.map((o, i) => `<label class="ass-op"><input type="radio" name="assOp" value="${i}" ${i === Math.max(sel, 0) ? 'checked' : ''}><span>${esc(o.nome)} ${o.ciclo}</span><b>${esc(assReais(o.c))} ${assCiclo(o.ciclo)}</b></label>`).join('')}</fieldset>
+      <label class="label" for="assNome">Nome completo</label><input class="input" id="assNome" autocomplete="name" maxlength="100" required>
+      <label class="label" for="assCpf">CPF ou CNPJ</label><input class="input" id="assCpf" autocomplete="off" maxlength="20" required aria-describedby="assCpfD">
+      <p class="muted" id="assCpfD" style="font-size:13px;margin-top:6px">Nome, CPF/CNPJ e e-mail são enviados ao Asaas, empresa que processa o pagamento. Não guardamos seu CPF/CNPJ.${d.situacao === 'cancelada' ? ` A primeira cobrança vence em ${esc(assData(d.periodo_fim))}, quando termina o período que você já pagou.` : ''} A assinatura renova sozinha e pode ser cancelada aqui quando quiser.</p>
+      <div class="ass-botoes"><button type="submit" class="btn btn-primary">Gerar cobrança</button></div></form>`;
+    // botão em vez de <details>: o foco preso do diálogo não pode cair em campo escondido
+    h += pen && !pen.vencida && !ASS.trocar ? '<div class="ass-botoes"><button type="button" class="btn" data-act="ass-trocar">Trocar o plano</button></div>' : form;
+  }
+  return h + '<p class="conta-msg" id="assMsg" role="status" aria-live="polite"></p>';
+}
+function assPintar(msg = '', tipo = '', foco = '#assT') {
+  const box = $('#assBox'); if (!box) return;
+  if (assVisivel(ASS.dados)) box.innerHTML = assHTML();
+  else box.innerHTML = '<h3 id="assT" tabindex="-1">Assinatura</h3><p class="conta-msg" id="assMsg" role="status"></p>';
+  const pl = $('#contaPlano'); if (pl) pl.textContent = planoRotulo();
+  assAviso(msg, tipo);
+  const f = $(foco) || $('#assT'); if (f) f.focus();
+}
+function assAviso(txt, tipo = '') { const m = $('#assMsg'); if (m) { m.textContent = txt; m.className = 'conta-msg ' + tipo; } }
+async function assFuncao(corpo) {
+  let r, j = null;
+  try {
+    const tok = await sbToken();
+    r = await fetch(SB_URL + '/functions/v1/asaas-checkout', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+    j = await r.json().catch(() => null);
+  } catch (e) { throw new Error('Sem conexão com o serviço de pagamento. Tente de novo em instantes.'); }
+  if (!r.ok) throw new Error(j && typeof j.erro === 'string' ? j.erro : r.status === 404 ? 'Os pagamentos ainda não estão disponíveis.' : 'Não foi possível concluir agora. Tente de novo em instantes.');
+  return j || {};
+}
+async function assExecutar(espera, fn) {   // trava o diálogo durante a ação
+  if (CONTA.ocupado) return;
+  CONTA.ocupado = true; assAviso(espera);
+  const bts = $$('#dialog-root button, #assBox input').filter(b => !b.disabled); bts.forEach(b => { b.disabled = true; });
+  try { await fn(); }
+  catch (e) { assAviso(e.message || 'Não foi possível concluir agora.', 'err'); }
+  finally { CONTA.ocupado = false; bts.forEach(b => { b.disabled = false; }); }
+}
+function assAssinar() {
+  const op = $('#assForm input[name=assOp]:checked'), o = op && assOpcoes()[+op.value], nome = $('#assNome'), cpf = $('#assCpf');
+  const erro = (m, el) => { assAviso(m, 'err'); if (el) { el.setAttribute('aria-invalid', 'true'); el.focus(); } };
+  [nome, cpf].forEach(x => x.removeAttribute('aria-invalid'));
+  if (!o) return erro('Escolha o plano.');
+  if (nome.value.trim().length < 3) return erro('Informe seu nome completo.', nome);
+  if (![11, 14].includes(cpf.value.replace(/[^0-9a-z]/gi, '').length)) return erro('Informe um CPF (11 números) ou CNPJ (14 caracteres).', cpf);
+  return assExecutar('Gerando a cobrança… isso pode levar alguns segundos.', async () => {
+    const r = await assFuncao({ acao: 'assinar', plano: o.plano, ciclo: o.ciclo, nome: nome.value.trim(), cpf: cpf.value });
+    if (!assLink(r.link)) throw new Error('O link de pagamento recebido não é válido. Tente de novo em instantes.');
+    await assCarregar();
+    assPintar('Cobrança pronta. Abra a página de pagamento para escolher Pix, boleto ou cartão.', 'ok', '#assBox [data-ass="pagar"]');
+  });
+}
+const assCancelar = () => assExecutar('Cancelando…', async () => {
+  await assFuncao({ acao: 'cancelar' });
+  await Promise.all([assCarregar(), planoCarregar()]);
+  assPintar('Cancelamento feito. Não haverá novas cobranças.', 'ok');
+});
+document.addEventListener('submit', e => { if (e.target.id === 'assForm') { e.preventDefault(); assAssinar(); } });
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act^="ass-"]');
+  if (!el || el.disabled) return;
+  switch (el.dataset.act) {
+    case 'ass-atualizar': assExecutar('Atualizando…', async () => {
+      await Promise.all([assCarregar(), planoCarregar()]);
+      const p = ASS.dados && ASS.dados.pendente;
+      assPintar(p ? 'O pagamento ainda não foi confirmado. Tente de novo mais tarde.' : 'Atualizado.', p ? '' : 'ok');
+    }); break;
+    case 'ass-trocar': ASS.trocar = true; assPintar('', '', '#assForm input:checked'); break;
+    case 'ass-cancelar': ASS.confirmando = true; assPintar('', '', '[data-act="ass-cancelar-ok"]'); break;
+    case 'ass-cancelar-nao': ASS.confirmando = false; assPintar('', '', '[data-act="ass-cancelar"]'); break;
+    case 'ass-cancelar-ok': assCancelar(); break;
+  }
+});
+/* aviso de limite diário: oferece a assinatura só para quem pode assinar */
+async function assOferecerNoLimite() {
+  const d = await assCarregar(), ac = $('[data-plano="limite"] .actions');
+  if (!d || !d.checkout_ativo || !d.pode_assinar || !ac || !assOpcoes().length) return;
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'btn'; b.dataset.ass = 'ver-planos'; b.textContent = 'Ver planos';
+  b.addEventListener('click', async () => { $('[data-plano="limite"] [data-v2dlg=fechar]').click(); await contaAbrir(); const t = $('#assT'); if (t) { t.scrollIntoView({ block: 'start' }); t.focus({ preventScroll: true }); } });
+  ac.prepend(b);
+}
+/* ==== fim assinatura (Sprint 6) ==== */
 
 /* ==== revisão Sprint 4 ==== */
 /* Caderno de erros + revisão espaçada (FSRS) por questão — migração 0011.
@@ -4823,7 +5099,7 @@ const cadLink = codigo => location.origin + location.pathname + '#caderno=' + en
 function cadFiltrosQuestoes() { const o = qbsFiltros(); delete o.status; return o; }
 function cadDescFiltros(f) {
   f = f || {};
-  return [f.area, f.banca, f.prova, f.materia, f.ano, f.tipo === 'CE' ? 'Certo/Errado' : f.tipo === 'ME' ? 'Múltipla escolha' : '',
+  return [f.area, f.banca, f.prova, f.materia, f.assunto ? taxNome(f.assunto) : '', f.ano, f.tipo === 'CE' ? 'Certo/Errado' : f.tipo === 'ME' ? 'Múltipla escolha' : '',
     f.src === 'minha' ? 'minhas questões' : '', f.texto ? '“' + f.texto + '”' : '', f.favoritas ? 'só favoritas' : '',
     f.status ? ({ respondidas: 'respondidas', nao_respondidas: 'não respondidas', acertadas: 'acertadas', erradas: 'erradas' }[f.status] || '') : '']
     .filter(Boolean).join(' · ');
@@ -5518,9 +5794,9 @@ function simFiltrosForm() {
   return o;
 }
 function simResumoFiltros(o) {
-  const nomes = { area: 'Área', banca: 'Banca', prova: 'Prova', materia: 'Matéria', texto: 'Texto', status: 'Situação', tipo: 'Tipo' };
+  const nomes = { area: 'Área', banca: 'Banca', prova: 'Prova', materia: 'Matéria', assunto: 'Assunto', texto: 'Texto', status: 'Situação', tipo: 'Tipo' };
   const st = { respondidas: 'respondidas', nao_respondidas: 'não respondidas', acertadas: 'acertadas', erradas: 'erradas' };
-  const p = Object.entries(o).filter(([k]) => nomes[k]).map(([k, v]) => `${nomes[k]}: ${k === 'status' ? st[v] || v : k === 'tipo' ? (v === 'CE' ? 'Certo/Errado' : 'Múltipla escolha') : v}`);
+  const p = Object.entries(o).filter(([k]) => nomes[k]).map(([k, v]) => `${nomes[k]}: ${k === 'status' ? st[v] || v : k === 'tipo' ? (v === 'CE' ? 'Certo/Errado' : 'Múltipla escolha') : k === 'assunto' ? taxNome(v) : v}`);
   if (o.favoritas) p.push('Só favoritas');
   return p.length ? p.join(' · ') : 'Todas as questões (sem filtro)';
 }
@@ -5655,7 +5931,7 @@ function simViewProva() {
   const resp = qs.filter(x => x.resposta).length;
   const isCE = q.tipo === 'CE';
   const ops = isCE ? [['C', 'Certo'], ['E', 'Errado']] : Object.keys(q.alts || {}).sort().map(k => [k, q.alts[k]]);
-  const imgs = (q.img || []).map(k => QB.img && QB.img[k]).filter(x => typeof x === 'string' && x.startsWith('data:image/'));
+  const imgs = figIds(q);   /* Storage (Sprint 6) */
   const ms = simRestanteMs();
   const estado = x => x.resposta ? 'respondida' : 'em branco';
   return `<div class="view-anim sim sim-prova-v">
@@ -5676,7 +5952,7 @@ function simViewProva() {
           <span class="chip chip-acc">${esc(q.materia || 'Sem matéria')}</span>
           <span class="muted">${esc([q.banca, q.orgao, q.ano].filter(Boolean).join(' · '))}</span></header>
         <div class="qc-body">
-          ${imgs.map(src => `<div class="qimg"><img src="${src}" alt="Trecho da prova original com o enunciado da questão" loading="lazy"></div>`).join('')}
+          ${imgs.map(id => figHTML(id, 'Trecho da prova original com o enunciado da questão')).join('')}
           ${q.ctx ? `<p class="qctx">${esc(q.ctx)}</p>` : ''}
           <p class="qtext">${esc(q.enun)}</p>
         </div>
@@ -5733,11 +6009,11 @@ function simViewResultado() {
       <h2 class="card-title sim-qs-t" id="simQsT">Questões e gabarito</h2>
       ${(r.questoes || []).map(q => {
         const [rot, cls] = sit[q.situacao] || ['', ''];
-        const imgs = (q.img || []).map(k => QB.img && QB.img[k]).filter(v => typeof v === 'string' && v.startsWith('data:image/'));
+        const imgs = figIds(q);   /* Storage (Sprint 6) */
         const alts = q.tipo === 'ME' && q.alts ? Object.keys(q.alts).sort().map(k => `<li class="${k === q.gab ? 'sim-gab' : k === q.resposta ? 'sim-errada' : ''}"><b>${esc(k)})</b> ${esc(q.alts[k])}${k === q.gab ? ' <span class="sr-only">(gabarito)</span>' : k === q.resposta ? ' <span class="sr-only">(sua resposta)</span>' : ''}</li>`).join('') : '';
         return `<article class="card sim-rq sim-rq-${esc(q.situacao)}" id="simR-${+q.ordem}" aria-labelledby="simRT-${+q.ordem}">
           <header class="sim-q-h"><h3 id="simRT-${+q.ordem}">${q.tipo === 'CE' ? 'Item' : 'Questão'} ${+q.ordem}</h3><span class="chip ${cls}">${rot}</span><span class="chip chip-acc">${esc(q.materia || '')}</span>${q.marcada_revisao ? '<span class="chip">Marcada</span>' : ''}${q.contabilizada === false ? '<span class="chip" title="Fora do limite diário do plano">Não contabilizada</span>' : ''}</header>
-          ${imgs.map(src => `<div class="qimg"><img src="${src}" alt="Trecho da prova original com o enunciado da questão" loading="lazy"></div>`).join('')}
+          ${imgs.map(id => figHTML(id, 'Trecho da prova original com o enunciado da questão')).join('')}
           ${q.ctx ? `<p class="qctx">${esc(q.ctx)}</p>` : ''}<p class="qtext">${esc(q.enun)}</p>
           ${alts ? `<ul class="sim-alts">${alts}</ul>` : ''}
           <p class="sim-rq-resp">Sua resposta: <b>${esc(simLetra(q.tipo, q.resposta))}</b> · Gabarito: <b>${esc(simLetra(q.tipo, q.gab))}</b></p>
@@ -5854,8 +6130,8 @@ document.addEventListener('click', async e => {
       ui.qpage = 0; ui.qkeep.clear(); renderView(); break;
     case 'q-imp-toggle': ui.qimp.open = !ui.qimp.open; renderView(); if (ui.qimp.open) { const t = $('#qImpText'); if (t) t.focus(); } break;
     case 'q-imp-save': qImportSave(); break;
-    case 'q-area': ui.qf.area = el.dataset.v; ui.qf.banca = ''; ui.qf.prova = ''; ui.qf.materia = ''; ui.qpage = 0; ui.qkeep.clear(); renderView(); { const b = document.querySelector('[data-act="q-area"][aria-pressed="true"]'); if (b) b.focus({ preventScroll: true }); } break;
-    case 'q-mat': ui.qf.materia = ui.qf.materia === el.dataset.v ? '' : el.dataset.v; ui.qpage = 0; ui.qkeep.clear(); renderView(); { const t = $('#qList'); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' }); } break;
+    case 'q-area': ui.qf.area = el.dataset.v; ui.qf.banca = ''; ui.qf.prova = ''; ui.qf.materia = ''; ui.qf.assunto = ''; ui.qpage = 0; ui.qkeep.clear(); renderView(); { const b = document.querySelector('[data-act="q-area"][aria-pressed="true"]'); if (b) b.focus({ preventScroll: true }); } break;
+    case 'q-mat': ui.qf.materia = ui.qf.materia === el.dataset.v ? '' : el.dataset.v; ui.qf.assunto = ''; ui.qpage = 0; ui.qkeep.clear(); renderView(); { const t = $('#qList'); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' }); } break;
     case 'q-filt': ui.qfOpen = !ui.qfOpen; { const b = $('#qfBox'); if (b) b.classList.toggle('open', ui.qfOpen); el.setAttribute('aria-expanded', String(ui.qfOpen)); } break;
     case 'q-del': {
       const ok = await confirmDlg({ title: 'Excluir esta questão?', msg: 'A questão que você adicionou e o seu histórico nela serão apagados.', ok: 'Excluir', danger: true });
@@ -5917,7 +6193,7 @@ document.addEventListener('change', async e => {
     return;
   }
   if (el.id === 'edFile') { const f = el.files && el.files[0]; if (f) readEditalFile(f); return; }
-  if (el.dataset.qf && el.dataset.qf !== 'q') { const k = el.dataset.qf; ui.qf[k] = el.type === 'checkbox' ? el.checked : el.value; /* correções Sprint 3: "Só favoritas" */ if (k === 'area') { ui.qf.banca = ''; ui.qf.prova = ''; ui.qf.materia = ''; } if (k === 'banca') { ui.qf.prova = ''; } ui.qpage = 0; ui.qkeep.clear(); renderView(); const n = document.getElementById(el.id); if (n) n.focus({ preventScroll: true }); return; }
+  if (el.dataset.qf && el.dataset.qf !== 'q') { const k = el.dataset.qf; ui.qf[k] = el.type === 'checkbox' ? el.checked : el.value; /* correções Sprint 3: "Só favoritas" */ if (k === 'area') { ui.qf.banca = ''; ui.qf.prova = ''; ui.qf.materia = ''; } if (k === 'area' || k === 'materia') ui.qf.assunto = ''; /* taxonomia (Sprint 6) */ if (k === 'banca') { ui.qf.prova = ''; } ui.qpage = 0; ui.qkeep.clear(); renderView(); const n = document.getElementById(el.id); if (n) n.focus({ preventScroll: true }); return; }
   if (el.dataset.pf) { S.profile[el.dataset.pf] = el.value.trim(); save(); renderTop(); return; }
   if (!ed) return;
   const ch = el.dataset.ch;

@@ -205,7 +205,9 @@ test('simulados: o tempo acaba pelo relógio do servidor e o simulado é finaliz
   await page.waitForSelector('#simForm');
   await page.fill('#simQtd', '5');
   await page.click('#simCriarBtn');
-  await page.waitForSelector('#simQ');
+  await page.waitForSelector('#simQ').catch(async e => {   // falhou 1 vez no CI sem causa achada: registra o estado da tela
+    throw new Error(`${e.message}\nchamadas: ${est.chamadas.map(c => c.nome)}\nproblemas: ${problemas}\ntela: ${(await page.innerText('main')).slice(0, 600)}`);
+  });
   assert.deepEqual(chamadas(est, 'criar_simulado')[0].body.p_filtros, {}, 'usa os filtros da aba Questões (nenhum)');
   await page.click('#simQ label.sim-op:has-text("Certo")');
   await page.waitForSelector('#simNotaLiq', { timeout: 10000 });

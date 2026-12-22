@@ -184,7 +184,7 @@ test('painel: admin vê todas as seções, troca papel com confirmação e vê i
   await page.waitForSelector('#navAdmin');
   await irAoPainel(page);
   await page.waitForSelector('[data-den="7"]');
-  assert.deepEqual(await abas(page), ['Denúncias', 'Usuários e papéis', 'Auditoria', 'Indicadores', 'Planos e cobrança']);
+  assert.deepEqual(await abas(page), ['Denúncias', 'Usuários e papéis', 'Auditoria', 'Indicadores', 'Planos e cobrança', 'Figuras', 'Taxonomia']);
 
   // usuários: busca e troca de papel
   await page.click('[data-act=secao][data-secao=usuarios]');
