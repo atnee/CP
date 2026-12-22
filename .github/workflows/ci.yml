@@ -30,6 +30,17 @@ jobs:
       - name: Rodar supabase/tests/run.sh
         run: bash supabase/tests/run.sh
 
+  funcoes:
+    name: Testes das Edge Functions (Node, sem rede)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Rodar testes
+        run: node --test tests/unit/*.test.mjs
+
   e2e:
     name: Testes E2E (Playwright)
     runs-on: ubuntu-latest

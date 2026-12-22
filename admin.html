@@ -539,7 +539,7 @@ const LIMITES_NUM = [
   ['simulados_por_mes', 'Simulados por mês'], ['ia_mensagens_por_dia', 'Mensagens de IA por dia']
 ];
 const LIMITES_BOOL = [['filtros_avancados', 'Filtros avançados'], ['estatisticas_avancadas', 'Estatísticas avançadas']];
-const ORIGEM = { cortesia: 'Cortesia', manual: 'Manual' };
+const ORIGEM = { cortesia: 'Cortesia', manual: 'Manual' };   // origens que o admin concede
 const ST_ASS = { ativa: 'Ativa', em_teste: 'Em teste', inadimplente: 'Inadimplente', cancelada: 'Cancelada', expirada: 'Expirada' };
 const MAX_CENTAVOS = 100000000;   // mesmo teto do banco (R$ 1.000.000,00)
 
@@ -571,7 +571,7 @@ function viewPlanos() {
     <p class="view-sub">Preços, limites e recursos de cada plano, a chave geral da cobrança e concessões manuais. Toda alteração fica na auditoria.</p>`;
   if (P.semMigracao) return cab + `<div class="aviso err" role="alert" id="plaSemMigracao">${esc(P.erro)} Enquanto isso, os planos não podem ser vistos nem editados aqui; o app continua no beta gratuito.</div>`;
   if (!P.carregado) return cab + '<p class="muted">Carregando…</p>';
-  return cab + blocoCobranca() + `
+  return cab + blocoCobranca() + blocoPagamentos() /* pagamentos (Sprint 6) */ + `
     <section class="bloco" aria-labelledby="plaListaT"><h2 id="plaListaT">Planos</h2>
       <p class="muted" style="margin-bottom:10px">Preço vazio = "não definido" (o plano aparece sem preço). Limite vazio = sem limite. Valores em reais, com até 2 casas decimais.</p>
       ${erroHTML(P.erro)}
@@ -627,6 +627,71 @@ async function alternarCobranca(btn) {
   } catch (e) { toast(msgErro(e, MIG_PLANOS), 'err'); }
   if (seq === P.cfgSeq && trocar('blocoCobranca', blocoCobranca())) $('#cobSwitch').focus();
 }
+
+/* ==== pagamentos (Sprint 6) ==== */
+/* Asaas: ambiente, chave do checkout e últimos avisos (rpc/admin_pagamentos, migração 0016).
+   Sem a 0016 o bloco só explica o que falta. Mudar para produção não tem botão de propósito. */
+const rotuloOrigem = o => ORIGEM[o] || (o === 'provedor' ? 'Assinatura paga' : o || '');
+const PAG_RESULTADO = {
+  ativada: 'Assinatura ativada', renovada: 'Assinatura renovada', ja_pago: 'Já estava pago', registrado: 'Registrado', cancelada: 'Renovação cancelada',
+  ja_cancelada: 'Já estava cancelada', pedido_cancelado: 'Pedido cancelado', encerrada: 'Acesso encerrado', periodo_reduzido: 'Período reduzido (estorno)',
+  ignorado: 'Tipo sem efeito', ignorado_ordem: 'Aviso antigo, sem efeito', ignorado_final: 'Já estornado, sem efeito', assinatura_divergente: 'Outra assinatura, sem efeito',
+  sem_pedido: 'Sem pedido correspondente', valor_divergente: 'Valor menor que o do plano', ambiente_divergente: 'Ambiente diferente do configurado',
+  pago_periodo_encerrado: 'Pago depois do fim do período', pago_sem_troca: 'Pago, mas há assinatura mais longa', sandbox_sem_acesso: 'Teste: sem acesso liberado'
+};
+const PAG_ATENCAO = ['sem_pedido', 'valor_divergente', 'ambiente_divergente', 'pago_periodo_encerrado', 'pago_sem_troca'];
+function blocoPagamentos() {
+  const G = A.pla.pag || {}, d = G.dados;
+  const cab = '<section class="card bloco" id="blocoPagamentos" aria-labelledby="pagT"><h2 id="pagT">Pagamentos (Asaas)</h2>';
+  if (G.semMigracao) return cab + '<p class="muted" id="pagSem">O banco ainda não tem a migração 0016 (pagamentos). Até lá, não há assinatura paga.</p></section>';
+  if (G.erro) return cab + erroHTML(G.erro) + '<button class="btn btn-sm" data-act="pag-atualizar">Tentar de novo</button></section>';
+  if (!d) return cab + '<p class="muted">Carregando…</p></section>';
+  const on = d.checkout_ativo === true, prod = d.ambiente === 'producao', evs = d.eventos || [];
+  return cab + `
+    <p>Ambiente: <strong id="pagAmbiente" data-ambiente="${esc(d.ambiente)}">${prod ? 'PRODUÇÃO (cobrança real)' : 'Testes (sandbox): dinheiro fictício'}</strong></p>
+    <div class="cob-linha">
+      <p class="cob-estado" id="pagEstado" data-cob="${on ? 'ligada' : 'desligada'}">${on ? 'Checkout LIGADO' : 'Checkout DESLIGADO'}</p>
+      <button class="switch" id="pagSwitch" role="switch" aria-checked="${on}" aria-describedby="pagTxt" data-act="pag-checkout"><span class="trilho" aria-hidden="true"></span>Permitir assinar</button>
+    </div>
+    <p class="muted" id="pagTxt">${prod ? 'Com o checkout ligado, qualquer conta pode assinar os planos que têm preço.' : 'Em testes, só administradores veem a área de assinatura e podem assinar.'} Planos sem preço não são vendidos. Desligar impede novas assinaturas, mas não cancela as existentes.</p>
+    <p>${fmtN(d.assinaturas_renovando)} assinatura(s) renovando · ${fmtN(d.pedidos_pendentes)} pedido(s) aguardando pagamento</p>
+    <h3 style="margin-top:12px">Últimos avisos recebidos</h3>
+    ${evs.length ? `<div class="tabela"><table id="pagEventos"><caption class="sr-only">Últimos avisos do Asaas</caption>
+      <thead><tr><th scope="col">Recebido</th><th scope="col">Tipo</th><th scope="col">Resultado</th><th scope="col">Valor</th><th scope="col">Cobrança / assinatura</th></tr></thead>
+      <tbody>${evs.map(e => `<tr data-ev="${esc(e.id)}"><td class="num">${esc(dataHora(e.recebido_em))}</td><td><code>${esc(e.tipo)}</code></td><td>${PAG_ATENCAO.includes(e.resultado) ? '<strong>Atenção:</strong> ' : ''}${esc(PAG_RESULTADO[e.resultado] || e.resultado || 'Não processado')}</td><td class="num">${typeof e.valor_centavos === 'number' ? esc(reais(e.valor_centavos)) : '—'}</td><td>${esc([e.pagamento, e.assinatura].filter(Boolean).join(' · ') || '—')}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Nenhum aviso recebido ainda.</p>'}
+    <button class="btn btn-sm" data-act="pag-atualizar" style="margin-top:10px">Atualizar</button>
+  </section>`;
+}
+async function carregarPagamentos(focar) {
+  const P = A.pla, G = P.pag = P.pag || {}, seq = G.seq = (G.seq || 0) + 1;
+  try {
+    const r = await rpc('admin_pagamentos', { p_limite: 30 });
+    if (seq !== G.seq) return;
+    G.dados = r && typeof r === 'object' ? r : null; G.erro = G.dados ? '' : 'Resposta inesperada do servidor.'; G.semMigracao = false;
+  } catch (e) { if (seq !== G.seq) return; G.dados = null; G.semMigracao = rpcFaltando(e) || e.status === 404; G.erro = G.semMigracao ? '' : msgErro(e, '0016 (pagamentos)'); }
+  if (P.carregado && !P.semMigracao && trocar('blocoPagamentos', blocoPagamentos()) && focar) { const b = $('[data-act=pag-atualizar]'); if (b) b.focus(); }
+}
+async function alternarCheckout(btn) {
+  const G = A.pla.pag, ligar = G.dados.checkout_ativo !== true, prod = G.dados.ambiente === 'producao';
+  const semPreco = !A.pla.planos.some(p => p.id !== 'gratis' && p.ativo && (p.preco_mensal_centavos > 0 || p.preco_anual_centavos > 0));
+  const ok = ligar
+    ? await confirmar('Ligar o checkout?', (prod
+        ? 'Ambiente de PRODUÇÃO: qualquer conta poderá assinar e as cobranças serão reais.'
+        : 'Ambiente de testes: só administradores poderão assinar, com cobranças fictícias.')
+        + '\n\nAs funções asaas-checkout e asaas-webhook precisam estar publicadas e com os segredos configurados no Supabase.'
+        + (semPreco ? '\n\nAtenção: nenhum plano ativo tem preço. Sem preço, a área de assinatura não aparece.' : ''),
+        { ok: 'Ligar checkout', perigo: prod, digitar: prod ? 'LIGAR' : '' })
+    : await confirmar('Desligar o checkout?', 'Ninguém poderá criar uma nova assinatura. As existentes continuam renovando e podem ser canceladas pela própria pessoa.', { ok: 'Desligar checkout' });
+  if (!ok) return;
+  btn.disabled = true;
+  try {
+    await rpc('admin_definir_configuracao', { p_chave: 'checkout_ativo', p_valor: ligar });
+    toast(ligar ? 'Checkout ligado.' : 'Checkout desligado.', 'ok'); A.aud.carregado = false;
+  } catch (e) { toast(msgErro(e, '0016 (pagamentos)'), 'err'); }
+  await carregarPagamentos();
+  const s = $('#pagSwitch'); if (s) { s.disabled = false; s.focus(); }
+}
+/* ==== fim pagamentos (Sprint 6) ==== */
 
 /* ---------- planos ---------- */
 function cardPlano(p) {
@@ -718,7 +783,7 @@ async function salvarPlano(f) {
 }
 async function carregarPlanos() {
   const P = A.pla, seq = P.seq = (P.seq || 0) + 1;
-  carregarCobranca();
+  carregarCobranca(); carregarPagamentos();   // pagamentos (Sprint 6)
   try {
     const r = await rpc('admin_planos');
     if (seq !== P.seq) return;
@@ -812,12 +877,12 @@ function assinaturaAtual() {
   const v = vigenteDe(P.ass), lista = P.ass.assinaturas || [];
   const temAss = v && v.status;
   return `<div id="plaAtual" class="aviso" data-vigente="${esc(v ? v.plano : '')}">
-    <p><strong>Plano vigente:</strong> ${esc(v ? v.nome || nomePlano(v.plano) : '—')}${temAss ? ` · ${esc(ORIGEM[v.origem] || v.origem || '')} · ${v.fim ? 'até ' + esc(dataDia(v.fim)) : 'sem data de fim'}` : ' (sem assinatura vigente)'}</p>
+    <p><strong>Plano vigente:</strong> ${esc(v ? v.nome || nomePlano(v.plano) : '—')}${temAss ? ` · ${esc(rotuloOrigem(v.origem))} · ${v.fim ? 'até ' + esc(dataDia(v.fim)) : 'sem data de fim'}` : ' (sem assinatura vigente)'}</p>
     ${P.ass.equipe_sem_limite ? '<p class="muted">Conta da equipe: não tem limite de cota, qualquer que seja o plano.</p>' : ''}
     ${P.cobranca === false ? '<p class="muted">Beta: com a cobrança desligada, os limites não são aplicados a ninguém.</p>' : ''}
     ${lista.length ? `<details style="margin-top:6px"><summary>Histórico (${lista.length})</summary><div class="tabela"><table><caption class="sr-only">Assinaturas da conta</caption>
       <thead><tr><th scope="col">Plano</th><th scope="col">Situação</th><th scope="col">Origem</th><th scope="col">Início</th><th scope="col">Fim</th><th scope="col">Observação</th></tr></thead>
-      <tbody>${lista.map(a => `<tr data-ass="${esc(a.id)}"><td>${esc(a.plano_nome || nomePlano(a.plano_id))}</td><td>${esc(ST_ASS[a.status] || a.status)}${a.vigente ? ' (vigente)' : ''}</td><td>${esc(ORIGEM[a.origem] || a.origem)}${a.concedido_por_email ? ' · ' + esc(a.concedido_por_email) : ''}</td><td class="num">${esc(dataHora(a.inicio))}</td><td class="num">${esc(a.fim ? dataHora(a.fim) : '—')}</td><td>${esc(a.observacao || '')}</td></tr>`).join('')}</tbody></table></div></details>` : ''}
+      <tbody>${lista.map(a => `<tr data-ass="${esc(a.id)}"><td>${esc(a.plano_nome || nomePlano(a.plano_id))}</td><td>${esc(ST_ASS[a.status] || a.status)}${a.vigente ? ' (vigente)' : ''}</td><td>${esc(rotuloOrigem(a.origem))}${a.concedido_por_email ? ' · ' + esc(a.concedido_por_email) : ''}</td><td class="num">${esc(dataHora(a.inicio))}</td><td class="num">${esc(a.fim ? dataHora(a.fim) : '—')}</td><td>${esc(a.observacao || '')}</td></tr>`).join('')}</tbody></table></div></details>` : ''}
   </div>`;
 }
 async function carregarAssinatura() {
@@ -890,6 +955,8 @@ document.addEventListener('click', e => {
   else if (act === 'aud-mais') carregarAuditoria(true);
   else if (act === 'ind-atualizar') { A.ind.dados = null; render(); carregarIndicadores(); }
   else if (act === 'cobranca') alternarCobranca(b);
+  else if (act === 'pag-checkout') alternarCheckout(b);   // pagamentos (Sprint 6)
+  else if (act === 'pag-atualizar') carregarPagamentos(true);
   else if (act === 'pla-sel') selecionarConta(b.dataset.uid);
 });
 document.addEventListener('submit', e => {
