@@ -189,6 +189,37 @@ legend{font-size:13px;font-weight:700;color:var(--muted);padding:0 6px}
 .tax-barra .filtros{margin:0}
 @media(max-width:700px){.tax-barra{position:static}}
 /* ==== fim: taxonomia (Sprint 6) ==== */
+/* ==== questões (Sprint 7) ==== */
+.badge[data-st=ativa]{border-color:var(--ok);color:var(--ok)}
+.badge[data-st=em_revisao]{border-color:var(--accent-text);color:var(--accent-text)}
+.badge[data-st=rascunho]{border-color:var(--warn);color:var(--warn)}
+.badge[data-st=anulada],.badge[data-st=desatualizada]{border-color:var(--danger);color:var(--danger)}
+.qst-linha{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.qst-chips .btn[aria-pressed=true]{background:var(--accent);border-color:transparent;color:var(--on-accent)}
+.qst-item,#qstCab,#qstErro{overflow-wrap:anywhere}
+.qst-item .enun{white-space:pre-wrap;margin:6px 0}
+.qst-ed{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px;align-items:start}
+.qst-previa{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.qst-alt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;margin:8px 0}
+.qst-alt .check{min-width:62px}
+.qst-alt textarea.input{min-height:48px}
+.qst-cartao{border:1px solid var(--border);border-radius:16px;padding:14px;background:var(--glass);overflow-wrap:anywhere}
+.qst-cartao .txt{white-space:pre-line;line-height:1.7}
+.qst-cartao .ctx{white-space:pre-line;color:var(--muted);margin-bottom:10px;font-size:14px}
+.qst-op{display:flex;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;margin-top:8px}
+.qst-ops-lado{display:flex;flex-wrap:wrap;gap:8px}
+.qst-fig{background:#fff;border-radius:12px;padding:10px;margin-bottom:10px;overflow-x:auto}
+.qst-fig img{display:block;max-width:100%;height:auto;margin:0 auto}
+.qst-figs li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0}
+.qst-figs img{height:48px;max-width:120px;object-fit:contain;background:#fff;border-radius:8px}
+.qst-ass label{display:flex;gap:8px;align-items:center;min-height:36px}
+.qst-ass input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.qst-ass [data-nivel="1"]{padding-left:22px}.qst-ass [data-nivel="2"]{padding-left:44px}
+.qst-erros{margin:6px 0 0 18px;list-style:disc}
+.qst-imp td{overflow-wrap:anywhere}
+.input[aria-invalid=true]{border-color:var(--danger)}
+@media(max-width:900px){.qst-ed{grid-template-columns:minmax(0,1fr)}.qst-previa{position:static;max-height:none}}
+/* ==== fim: questões (Sprint 7) ==== */
 </style>
 </head>
 <body>
@@ -218,7 +249,8 @@ const fmtN = n => Number(n || 0).toLocaleString('pt-BR');
 const PAPEL = { admin: 'Administrador', editor: 'Editor', professor: 'Professor', moderador: 'Moderador', suporte: 'Suporte', estudante: 'Estudante' };
 const MOTIVO = { gabarito_errado: 'Gabarito errado', enunciado_errado: 'Enunciado com erro', desatualizada: 'Desatualizada', anulada: 'Anulada', outro: 'Outro' };
 const STATUS = { aberta: 'Aberta', em_analise: 'Em análise', resolvida: 'Resolvida', rejeitada: 'Rejeitada' };
-const SITUACAO = { ativa: 'Ativa', anulada: 'Anulada', desatualizada: 'Desatualizada', em_revisao: 'Em revisão' };
+const SITUACAO = { ativa: 'Ativa', anulada: 'Anulada', desatualizada: 'Desatualizada', em_revisao: 'Em revisão', rascunho: 'Rascunho' };
+const { rascunho: _semRascunho, ...SITUACAO_MOD } = SITUACAO;   // a moderação de denúncias não oferece rascunho
 /* quem vê cada seção (espelha as checagens das RPCs) */
 const SECOES = [
   { id: 'denuncias',   rotulo: 'Denúncias',          papeis: ['admin', 'editor', 'moderador'] },
@@ -227,7 +259,8 @@ const SECOES = [
   { id: 'indicadores', rotulo: 'Indicadores',        papeis: ['admin'] },
   { id: 'planos',      rotulo: 'Planos e cobrança',  papeis: ['admin'] },  // planos e cobrança (Sprint 4)
   { id: 'figuras',     rotulo: 'Figuras',            papeis: ['admin'] },  // Storage (Sprint 6)
-  { id: 'taxonomia',   rotulo: 'Taxonomia',          papeis: ['admin', 'editor'] }   // taxonomia (Sprint 6)
+  { id: 'taxonomia',   rotulo: 'Taxonomia',          papeis: ['admin', 'editor'] },   // taxonomia (Sprint 6)
+  { id: 'questoes',    rotulo: 'Questões',           papeis: ['admin', 'editor'] }   // questões (Sprint 7)
 ];
 
 const A = {
@@ -240,7 +273,9 @@ const A = {
   pla: { planos: [], erro: '', semMigracao: false, carregado: false, cobranca: null, cfgErro: '',
          busca: '', usuarios: [], buscaErro: '', buscou: false, sel: null, ass: null, assErro: '', assCarregando: false },
   tax: { dados: null, erro: '', carregado: false, sel: null, assEd: null, marcadas: new Set(),
-         q: { sem: true, texto: '', itens: [], proximo: null, total: 0, erro: '', carregando: false } }   // taxonomia (Sprint 6)
+         q: { sem: true, texto: '', itens: [], proximo: null, total: 0, erro: '', carregando: false } },   // taxonomia (Sprint 6)
+  qst: { modo: 'lista', filtros: { situacao: '', area: '', disciplina: '', banca: '', ano: '', tipo: '', texto: '' }, itens: [], contagem: {}, total: 0, proximo: null, erro: '', carregado: false,
+         sel: null, form: null, base: null, erros: [], figs: {}, imp: null }   // questões (Sprint 7)
 };
 window.__admin = A;   // gancho para os testes
 
@@ -273,7 +308,7 @@ async function rest(path, { method = 'GET', body } = {}) {
   if (r.status === 401 && A.sess) { await renovar(); r = await go(); }
   const t = await r.text();
   let j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
-  if (!r.ok) { const e = new Error((j && j.message) || ('Erro ' + r.status)); e.status = r.status; e.code = j && j.code; throw e; }
+  if (!r.ok) { const e = new Error((j && j.message) || ('Erro ' + r.status)); e.status = r.status; e.code = j && j.code; e.hint = j && j.hint; throw e; }
   return j;
 }
 const rpc = (nome, args = {}) => rest('rpc/' + nome, { method: 'POST', body: args });
@@ -336,15 +371,16 @@ function render() {
   renderTopo();
   if (!A.secoes.length) return;
   const abas = A.secoes.map(s => `<button role="tab" id="aba-${s.id}" aria-controls="painel" aria-selected="${A.atual === s.id}" data-act="secao" data-secao="${s.id}">${esc(s.rotulo)}</button>`).join('');
-  const corpo = { denuncias: viewDenuncias, usuarios: viewUsuarios, auditoria: viewAuditoria, indicadores: viewIndicadores, planos: viewPlanos, figuras: viewFiguras, taxonomia: viewTaxonomia }[A.atual]();
+  const corpo = { denuncias: viewDenuncias, usuarios: viewUsuarios, auditoria: viewAuditoria, indicadores: viewIndicadores, planos: viewPlanos, figuras: viewFiguras, taxonomia: viewTaxonomia, questoes: viewQuestoes }[A.atual]();
   $('#conteudo').innerHTML = `<nav class="abas" role="tablist" aria-label="Seções do painel">${abas}</nav>
     <section id="painel" role="tabpanel" aria-labelledby="aba-${A.atual}" data-secao="${A.atual}">${corpo}</section>`;
 }
 function irPara(id) {
   if (!A.secoes.some(s => s.id === id)) return;
+  if (qstSegurar(id)) return;   // questões (Sprint 7): edição não salva
   A.atual = id; render();
-  const carregar = { denuncias: carregarDenuncias, usuarios: carregarUsuarios, auditoria: carregarAuditoria, indicadores: carregarIndicadores, planos: carregarPlanos, figuras: carregarFiguras, taxonomia: carregarTaxonomia }[id];
-  if (!A[{ denuncias: 'den', usuarios: 'usr', auditoria: 'aud', indicadores: 'ind', planos: 'pla', figuras: 'fig', taxonomia: 'tax' }[id]].carregado) carregar();
+  const carregar = { denuncias: carregarDenuncias, usuarios: carregarUsuarios, auditoria: carregarAuditoria, indicadores: carregarIndicadores, planos: carregarPlanos, figuras: carregarFiguras, taxonomia: carregarTaxonomia, questoes: carregarQuestoes }[id];
+  if (!A[{ denuncias: 'den', usuarios: 'usr', auditoria: 'aud', indicadores: 'ind', planos: 'pla', figuras: 'fig', taxonomia: 'tax', questoes: 'qst' }[id]].carregado) carregar();
 }
 const erroHTML = m => m ? `<div class="aviso err" role="alert">${esc(m)}</div>` : '';
 const opcoes = (mapa, sel, vazio) => (vazio !== undefined ? `<option value="">${esc(vazio)}</option>` : '') + Object.entries(mapa).map(([v, l]) => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(l)}</option>`).join('');
@@ -391,7 +427,7 @@ function cardDenuncia(d) {
     ${(d.historico || []).length ? `<details class="hist"><summary>Histórico (${d.historico.length})</summary><ul>${d.historico.map(h => `<li>${esc(dataHora(h.ocorrido_em))} — ${esc(h.acao)}${h.detalhes && h.detalhes.status ? ': ' + esc(STATUS[h.detalhes.status] || h.detalhes.status) : ''}${h.detalhes && h.detalhes.situacao ? ': questão ' + esc(SITUACAO[h.detalhes.situacao] || h.detalhes.situacao) : ''}${h.ator_email ? ' · ' + esc(h.ator_email) : ''}</li>`).join('')}</ul></details>` : ''}
     <div class="acoes">
       <label class="field"><span>Resposta ao aluno (obrigatória para rejeitar)</span><textarea class="input" id="resp-${d.id}" maxlength="1000">${esc(d.resposta || '')}</textarea></label>
-      <label class="field"><span>Situação da questão</span><select class="input" id="sit-${d.id}" ${q && q.oficial ? '' : 'disabled'}>${opcoes(SITUACAO, '', 'Manter como está')}</select></label>
+      <label class="field"><span>Situação da questão</span><select class="input" id="sit-${d.id}" ${q && q.oficial ? '' : 'disabled'}>${opcoes(SITUACAO_MOD, '', 'Manter como está')}</select></label>
       <div class="botoes">
         ${d.status !== 'em_analise' ? `<button class="btn btn-sm" data-act="moderar" data-id="${d.id}" data-status="em_analise">Em análise</button>` : ''}
         <button class="btn btn-sm btn-primary" data-act="moderar" data-id="${d.id}" data-status="resolvida">Resolver</button>
@@ -658,9 +694,69 @@ const PAG_RESULTADO = {
   ja_cancelada: 'Já estava cancelada', pedido_cancelado: 'Pedido cancelado', encerrada: 'Acesso encerrado', periodo_reduzido: 'Período reduzido (estorno)',
   ignorado: 'Tipo sem efeito', ignorado_ordem: 'Aviso antigo, sem efeito', ignorado_final: 'Já estornado, sem efeito', assinatura_divergente: 'Outra assinatura, sem efeito',
   sem_pedido: 'Sem pedido correspondente', valor_divergente: 'Valor menor que o do plano', ambiente_divergente: 'Ambiente diferente do configurado',
-  pago_periodo_encerrado: 'Pago depois do fim do período', pago_sem_troca: 'Pago, mas há assinatura mais longa', sandbox_sem_acesso: 'Teste: sem acesso liberado'
+  pago_periodo_encerrado: 'Pago depois do fim do período', pago_sem_troca: 'Pago, mas há assinatura mais longa', sandbox_sem_acesso: 'Teste: sem acesso liberado',
+  reconciliado: 'Resolvido pela conferência'
 };
 const PAG_ATENCAO = ['sem_pedido', 'valor_divergente', 'ambiente_divergente', 'pago_periodo_encerrado', 'pago_sem_troca'];
+/* Conferência com o Asaas (Sprint 7, migração 0021 e função asaas-reconciliar) */
+const REC_STATUS = { rodando: 'Em andamento', concluida: 'Concluída', parcial: 'Parou no limite de tempo', falhou: 'Interrompida', expirada: 'Interrompida (a função parou de responder)' };
+const REC_MOTIVO = { chave_recusada: 'o Asaas recusou a chave da API', limite_do_asaas: 'limite de consultas do Asaas', asaas_fora_do_ar: 'o Asaas não respondeu', banco: 'erro ao gravar no banco' };
+const REC_PENDENCIA = {
+  nao_encontrada: 'Assinatura não encontrada no Asaas', cancelada_aqui_ativa_no_asaas: 'Cancelada aqui, mas ativa no Asaas: cancele lá, a pessoa pode estar sendo cobrada',
+  parada_no_asaas: 'Inativa ou expirada no Asaas, mas renovando aqui', assinaturas_duplicadas: 'Mais de uma assinatura no Asaas para o mesmo pedido',
+  assinatura_sem_dono: 'O pedido já tem outra assinatura', pago_sem_acesso: 'Pagou, mas está sem acesso', cobranca_nao_encontrada: 'Cobrança não encontrada no Asaas',
+  status_sem_regra: 'Situação da cobrança sem regra aqui', assinatura_divergente: 'Cobrança ligada a outro pedido',
+  ignorado_final: 'Estornada ou contestada aqui, diferente no Asaas', ignorado_ordem: 'Situação diferente no Asaas'
+};
+function recHTML(R) {
+  if (!R || (!R.dados && !R.erro && !R.semMigracao)) return '';
+  const cab = '<h3 style="margin-top:12px" id="recT">Conferência com o Asaas</h3>';
+  if (R.semMigracao) return cab + '<p class="muted" id="recSem">O banco ainda não tem a migração 0021 (reconciliação). Até lá, um aviso perdido precisa ser reenviado pelo painel do Asaas.</p>';
+  if (R.erro) return cab + erroHTML(R.erro);
+  const d = R.dados, u = d.ultima, pend = Array.isArray(d.pendencias) ? d.pendencias : [], rodando = R.rodando || (u && u.status === 'rodando');
+  return cab + `<div id="recBox">
+    <p id="recUltima">${u ? `Última: <strong>${esc(dataHora(u.inicio))}</strong> (${u.origem === 'cron' ? 'automática' : 'pelo painel'}) · ${esc(REC_STATUS[u.status] || u.status)}${REC_MOTIVO[u.motivo] ? ': ' + esc(REC_MOTIVO[u.motivo]) : ''}<br>
+      ${fmtN(u.verificados)} conferido(s) · ${fmtN(u.corrigidos)} corrigido(s) · ${fmtN(u.erros)} com erro${u.restantes > 0 ? ` · ${fmtN(u.restantes)} ficaram para a próxima` : ''}` : 'Nenhuma conferência feita ainda.'}</p>
+    ${u && u.freio ? '<p class="aviso err" id="recFreio"><strong>Atenção:</strong> muitas assinaturas não foram encontradas no Asaas. Nada foi cancelado. Confira se a chave da API é da conta certa.</p>' : ''}
+    ${d.atrasados > 0 || d.avisos_presos > 0 ? `<p>${[d.atrasados > 0 ? fmtN(d.atrasados) + ' pedido(s) sem conferência há mais de 2 dias' : '', d.avisos_presos > 0 ? fmtN(d.avisos_presos) + ' aviso(s) sem pedido correspondente' : ''].filter(Boolean).join(' · ')}</p>` : ''}
+    ${pend.length ? `<div class="tabela"><table id="recPend"><caption class="sr-only">Pedidos que precisam de atenção</caption>
+      <thead><tr><th scope="col">Atenção (${fmtN(d.pendencias_total)})</th><th scope="col">Visto em</th><th scope="col">Cobrança / assinatura</th></tr></thead>
+      <tbody>${pend.map(x => `<tr><td>${esc(REC_PENDENCIA[x.codigo] || PAG_RESULTADO[x.codigo] || x.codigo)}</td><td class="num">${esc(dataHora(x.criado_em))}</td><td>${esc([x.pagamento, x.assinatura].filter(Boolean).join(' · ') || 'pedido ' + x.pedido_id)}</td></tr>`).join('')}</tbody></table></div>` : u ? '<p class="muted">Nenhuma pendência apontada.</p>' : ''}
+    <button class="btn btn-sm" data-act="rec-agora" aria-describedby="recTxt" ${rodando ? 'disabled' : ''} style="margin-top:10px">${rodando ? 'Conferindo…' : 'Conferir com o Asaas agora'}</button>
+    <p class="muted" id="recTxt">Consulta o Asaas e corrige aqui o que um aviso perdido deixou diferente. Não cria nem cancela nada no Asaas. Pode levar até 2 minutos.</p></div>`;
+}
+async function carregarReconciliacao() {   // devolve o estado; quem chama redesenha
+  const R = {};
+  try {
+    const r = await rpc('admin_reconciliacao', { p_limite: 20 });
+    if (r && typeof r === 'object') R.dados = r; else R.erro = 'Resposta inesperada do servidor.';
+  } catch (e) { R.semMigracao = rpcFaltando(e) || e.status === 404; if (!R.semMigracao) R.erro = msgErro(e, '0021 (reconciliação)'); }
+  return R;
+}
+async function conferirAsaas() {
+  const G = A.pla.pag; if (!G || !G.rec || G.rec.rodando) return;
+  G.rec.rodando = true; trocar('blocoPagamentos', blocoPagamentos());
+  toast('Conferindo com o Asaas… isso pode levar até 2 minutos.');
+  let msg = '', tipo = 'err';
+  try {
+    const tok = await token();
+    let r, j = null;
+    try {
+      r = await fetch(SB_URL + '/functions/v1/asaas-reconciliar', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + tok } });
+      j = await r.json().catch(() => null);
+    } catch (e) { throw new Error('Não foi possível chamar a função asaas-reconciliar. Ela pode não estar instalada no Supabase, ou a conexão caiu.'); }
+    if (r.status === 404) throw new Error('A função asaas-reconciliar ainda não está instalada no Supabase.');
+    if (!r.ok || !j) throw new Error(j && typeof j.erro === 'string' ? j.erro : 'Não foi possível concluir a conferência agora.');
+    if (j.status === 'falhou') msg = 'Conferência interrompida: ' + (REC_MOTIVO[j.motivo] || 'tente de novo mais tarde') + '.';
+    else { msg = `Conferência feita: ${fmtN(j.verificados)} conferido(s), ${fmtN(j.corrigidos)} corrigido(s), ${fmtN(j.erros)} com erro.`; tipo = 'ok'; }
+  } catch (e) { msg = msgErro(e); }
+  if (A.pla.pag.rec) A.pla.pag.rec.rodando = false;
+  A.aud.carregado = false;
+  toast(msg, tipo);
+  const livre = !document.activeElement || document.activeElement === document.body;   // não rouba o foco de quem foi para outro lugar
+  await carregarPagamentos();
+  const b = $('[data-act=rec-agora]'); if (b && livre) b.focus();
+}
 function blocoPagamentos() {
   const G = A.pla.pag || {}, d = G.dados;
   const cab = '<section class="card bloco" id="blocoPagamentos" aria-labelledby="pagT"><h2 id="pagT">Pagamentos (Asaas)</h2>';
@@ -681,13 +777,15 @@ function blocoPagamentos() {
       <thead><tr><th scope="col">Recebido</th><th scope="col">Tipo</th><th scope="col">Resultado</th><th scope="col">Valor</th><th scope="col">Cobrança / assinatura</th></tr></thead>
       <tbody>${evs.map(e => `<tr data-ev="${esc(e.id)}"><td class="num">${esc(dataHora(e.recebido_em))}</td><td><code>${esc(e.tipo)}</code></td><td>${PAG_ATENCAO.includes(e.resultado) ? '<strong>Atenção:</strong> ' : ''}${esc(PAG_RESULTADO[e.resultado] || e.resultado || 'Não processado')}</td><td class="num">${typeof e.valor_centavos === 'number' ? esc(reais(e.valor_centavos)) : '—'}</td><td>${esc([e.pagamento, e.assinatura].filter(Boolean).join(' · ') || '—')}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Nenhum aviso recebido ainda.</p>'}
     <button class="btn btn-sm" data-act="pag-atualizar" style="margin-top:10px">Atualizar</button>
+    ${recHTML(G.rec)}
   </section>`;
 }
 async function carregarPagamentos(focar) {
   const P = A.pla, G = P.pag = P.pag || {}, seq = G.seq = (G.seq || 0) + 1;
   try {
-    const r = await rpc('admin_pagamentos', { p_limite: 30 });
+    const [r, rec] = await Promise.all([rpc('admin_pagamentos', { p_limite: 30 }), carregarReconciliacao()]);
     if (seq !== G.seq) return;
+    rec.rodando = !!(G.rec && G.rec.rodando); G.rec = rec;   // conferência (Sprint 7)
     G.dados = r && typeof r === 'object' ? r : null; G.erro = G.dados ? '' : 'Resposta inesperada do servidor.'; G.semMigracao = false;
   } catch (e) { if (seq !== G.seq) return; G.dados = null; G.semMigracao = rpcFaltando(e) || e.status === 404; G.erro = G.semMigracao ? '' : msgErro(e, '0016 (pagamentos)'); }
   if (P.carregado && !P.semMigracao && trocar('blocoPagamentos', blocoPagamentos()) && focar) { const b = $('[data-act=pag-atualizar]'); if (b) b.focus(); }
@@ -1282,6 +1380,543 @@ async function taxEnviar(f) {
   }
 }
 /* ==== fim: taxonomia (Sprint 6) ==== */
+/* ==== questões (Sprint 7) ====
+   Cadastro, revisão, publicação e importação das questões oficiais (RPCs da 0019; admin e
+   editor). A validação que vale é a do banco: os erros voltam por campo e aparecem no formulário. */
+const MIG_QST = '0019 (cadastro de questões)';
+const QST_LETRAS = ['A', 'B', 'C', 'D', 'E'];
+const QST_TIPO = { ME: 'Múltipla escolha', CE: 'Certo ou errado' };
+const QST_ORIGEM = { oficial_publica: 'Prova oficial (pública)', autoral: 'Autoral (da equipe)', licenciada: 'Licenciada', autorizada: 'Autorizada pelo autor', ia_revisada: 'Gerada por IA e revisada' };
+const QST_LICENCA = { a_validar: 'A validar', dominio_publico: 'Domínio público', propria: 'Própria', licenciada: 'Licenciada', autorizada: 'Autorizada' };
+const QST_CAMPO = { area: 'área', materia: 'matéria', banca: 'banca', orgao: 'órgão', ano: 'ano', cargo: 'cargo', prova: 'prova', num: 'número', tipo: 'tipo', ctx: 'texto-base', enun: 'enunciado', alts: 'alternativas', gab: 'gabarito', img: 'figuras', fonte: 'fonte', obs: 'comentário', origem: 'origem', licenca: 'licença' };
+const QST_ACAO = { questao_criada: 'Criada', questao_editada: 'Editada', questao_situacao: 'Situação', questao_excluida: 'Excluída' };
+const QST_CONTEUDO = ['tipo', 'ctx', 'enun', 'alts', 'gab', 'img'];   // mudar um destes numa publicada tira a questão do ar
+const QST_NO_AR = ['ativa', 'anulada', 'desatualizada'];
+const qstMsg = e => msgErro(e, MIG_QST).replace(/^(conflito|ciente|repetidas): ./, m => m.slice(-1).toUpperCase());
+const qstNorm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();   // como taxo_norm
+/* matéria da taxonomia com esta área e este nome (atual ou antigo) */
+const qstDisc = (area, materia) => ((A.tax.dados || {}).disciplinas || []).find(d => qstNorm(d.area) === qstNorm(area) && [d.nome, ...(d.apelidos || [])].some(n => qstNorm(n) === qstNorm(materia)));
+function qstTrocar(id, html) {
+  const el = document.getElementById(id), f = document.activeElement && document.activeElement.id;
+  if (!el || A.atual !== 'questoes') return;
+  el.outerHTML = html;
+  const n = f && document.getElementById(f); if (n && n !== document.activeElement) n.focus({ preventScroll: true });
+}
+
+/* ---------- edição não salva ---------- */
+/* o que vai para o servidor: textos vazios viram null */
+function qstEnvio(F) {
+  const o = {}, t = v => { const s = String(v ?? '').replace(/\r\n/g, '\n'); return s === '' ? null : s; };
+  for (const k of Object.keys(QST_CAMPO)) if (!['alts', 'img'].includes(k)) o[k] = t(F[k]);
+  let alts = Object.entries(F.alts || {}).map(([k, v]) => [k, String(v ?? '').replace(/\r\n/g, '\n')]);
+  if (alts.some(x => x[1].trim())) while (!alts.at(-1)[1].trim()) alts.pop();   // as últimas em branco não contam (todas em branco = estão na figura)
+  o.alts = F.tipo === 'ME' ? Object.fromEntries(alts) : null;
+  o.img = [...(F.img || [])];
+  return o;
+}
+const qstMudou = () => { const Q = A.qst; if (!Q.form) return []; const n = qstEnvio(Q.form); return Object.keys(n).filter(k => JSON.stringify(n[k]) !== JSON.stringify(Q.base[k])); };
+const qstAssMudou = () => { const Q = A.qst; return !!Q.form && [...Q.form.assuntos].sort().join() !== [...Q.baseAss].sort().join(); };
+const qstSujo = () => A.qst.modo === 'form' && (qstMudou().length > 0 || qstAssMudou());
+const qstDescartar = () => confirmar('Descartar as alterações?', 'Você tem alterações não salvas nesta questão. Se sair agora, elas se perdem.', { ok: 'Descartar', perigo: true });
+/* chamada por irPara: true = segura a troca de aba até a pessoa decidir */
+function qstSegurar(id) {
+  if (A.atual !== 'questoes' || id === 'questoes') return false;
+  if (!qstSujo()) { A.qst.carregado = false; return false; }   // a lista é relida na volta
+  // depois do clique, para o foco ficar no diálogo
+  setTimeout(async () => { if (await qstDescartar()) { qstLista(); irPara(id); const t = $('#aba-' + id); if (t) t.focus(); } else { const t = $('#aba-questoes'); if (t) t.focus(); } }, 0);
+  return true;
+}
+window.addEventListener('beforeunload', e => { if (A.qst.salvando || qstSujo()) { e.preventDefault(); e.returnValue = ''; } });
+function qstLista() { const Q = A.qst; Q.modo = 'lista'; Q.sel = Q.form = Q.imp = null; Q.erros = []; Q.selSeq = (Q.selSeq || 0) + 1; }
+
+/* ---------- lista ---------- */
+function viewQuestoes() {
+  const Q = A.qst, cab = `<h1 class="view-title" id="qstT" tabindex="-1">Questões</h1>`;
+  if (Q.semMigracao) return cab + `<div class="aviso err" role="alert" id="qstSemMigracao">${esc(Q.erro)} Enquanto isso, as questões continuam no ar normalmente.</div>`;
+  if (Q.modo === 'form' && Q.form) return qstFormHTML();
+  if (Q.modo === 'importar') return qstImportarHTML();
+  return cab + `<p class="view-sub">Cadastro e revisão das questões oficiais. Uma questão nova nasce em rascunho e só chega aos alunos depois da revisão.</p>
+    <div class="qst-linha" style="margin-bottom:14px"><button class="btn btn-primary" data-act="qst-nova">Nova questão</button><button class="btn" data-act="qst-importar">Importar CSV ou JSON</button></div>
+    ${qstFiltrosHTML()}${qstListaHTML()}`;
+}
+function qstFiltrosHTML() {
+  const f = A.qst.filtros, D = A.tax.dados || {}, areas = D.areas || [];
+  return `<form class="filtros" data-form="qst-filtrar" id="qstFiltros" role="search">
+    <label class="field" style="flex:1 1 240px"><span>Texto ou código</span><input class="input" type="search" name="texto" id="qstTexto" maxlength="200" value="${esc(f.texto)}" autocomplete="off"></label>
+    <label class="field"><span>Área</span><select class="input" name="area" id="qstArea"><option value="">Todas</option>${areas.map(a => `<option ${a === f.area ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select></label>
+    <label class="field" style="max-width:260px"><span>Matéria</span><select class="input" name="disciplina" id="qstDisc"><option value="">Todas</option>${areas.map(a => `<optgroup label="${esc(a)}">${(D.disciplinas || []).filter(d => d.area === a).map(d => `<option value="${d.id}" ${String(d.id) === f.disciplina ? 'selected' : ''}>${esc(d.nome)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+    <label class="field"><span>Banca</span><select class="input" name="banca" id="qstBanca"><option value="">Todas</option>${(D.bancas || []).map(b => `<option ${b.nome === f.banca ? 'selected' : ''}>${esc(b.nome)}</option>`).join('')}</select></label>
+    <label class="field" style="min-width:90px;width:100px"><span>Ano</span><input class="input" name="ano" id="qstAno" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" title="4 dígitos" value="${esc(f.ano)}" autocomplete="off"></label>
+    <label class="field"><span>Tipo</span><select class="input" name="tipo" id="qstTipo">${opcoes(QST_TIPO, f.tipo, 'Todos')}</select></label>
+    <button class="btn" type="submit">Filtrar</button></form>`;
+}
+function qstListaHTML() {
+  const Q = A.qst, c = Q.contagem, soma = Object.values(c).reduce((s, n) => s + +n, 0);
+  const chip = (v, l, n) => `<button type="button" class="btn btn-sm" id="qstChip-${v || 'todas'}" data-act="qst-situacao" data-v="${v}" aria-pressed="${Q.filtros.situacao === v}">${esc(l)} <span class="num">(${fmtN(n)})</span></button>`;
+  return `<section id="qstLista" aria-busy="${!!Q.carregando}">
+    <div class="qst-linha qst-chips" role="group" aria-label="Situação" style="margin-bottom:12px">${chip('', 'Todas', soma)}${['em_revisao', 'rascunho', 'ativa', 'anulada', 'desatualizada'].map(s => chip(s, SITUACAO[s], c[s])).join('')}</div>
+    ${erroHTML(Q.erro)}
+    <p class="muted" role="status" id="qstTotal">${!Q.carregado || (Q.carregando && !Q.itens.length) ? 'Carregando…' : taxQtd(Q.total, 'questão', 'questões') + ' com estes filtros'}</p>
+    ${Q.carregado && !Q.carregando && !Q.erro && !Q.itens.length && Q.filtros.situacao === 'em_revisao' ? '<p class="muted">Nenhuma questão esperando revisão.</p>' : ''}
+    <ul class="lista" style="margin-top:10px">${Q.itens.map(q => `<li class="card qst-item" data-qst="${esc(q.id)}">
+      <div class="qst-linha"><span class="badge" data-st="${esc(q.situacao)}">${esc(SITUACAO[q.situacao] || q.situacao)}</span><strong>${esc(q.materia || 'Sem matéria')}</strong>
+        <span class="muted">${[q.area, q.banca, q.orgao, q.ano, q.num ? 'nº ' + q.num : '', QST_TIPO[q.tipo]].filter(Boolean).map(esc).join(' · ')}</span></div>
+      <p class="enun">${esc(q.enun)}${String(q.enun).length >= 300 ? '…' : ''}</p>
+      ${q.pendencias ? `<p><strong>Atenção:</strong> ${taxQtd(q.pendencias, 'pendência', 'pendências')} no cadastro.</p>` : ''}
+      ${q.nota && ['rascunho', 'em_revisao'].includes(q.situacao) ? `<p class="muted">Nota: ${esc(q.nota)}</p>` : ''}
+      <div class="qst-linha"><button class="btn btn-sm" data-act="qst-abrir" data-id="${esc(q.id)}" aria-label="Abrir ${esc(q.id)}">Abrir</button>
+        <span class="faint"><code>${esc(q.id)}</code> · ${taxQtd(q.respostas, 'resposta', 'respostas')}${q.denuncias_abertas ? ' · ' + taxQtd(q.denuncias_abertas, 'denúncia aberta', 'denúncias abertas') : ''}</span></div></li>`).join('')}</ul>
+    ${Q.proximo ? `<button class="btn mais" id="qstMais" data-act="qst-mais" ${Q.carregando ? 'disabled' : ''}>Carregar mais</button>` : ''}</section>`;
+}
+async function carregarQuestoes(mais) {
+  const Q = A.qst, seq = Q.seq = (Q.seq || 0) + 1;
+  Q.carregando = true; if (!mais) { Q.itens = []; Q.proximo = null; }
+  if (Q.modo === 'lista') qstTrocar('qstLista', qstListaHTML());
+  if (!A.tax.dados) carregarTaxonomia().then(() => { if (Q.modo === 'lista') qstTrocar('qstFiltros', qstFiltrosHTML()); else if (Q.modo === 'form') { qstTrocar('qstListas', qstListasHTML()); qstTrocar('qstAss', qstAssHTML()); } });
+  try {
+    const f = {}; for (const [k, v] of Object.entries(Q.filtros)) if (v) f[k] = v;
+    const r = await rpc('admin_questoes', { p_filtros: f, p_cursor: mais ? Q.proximo : null, p_limite: 20 });
+    if (seq !== Q.seq) return;
+    Q.itens = mais ? Q.itens.concat(r.itens || []) : (r.itens || []);
+    Q.proximo = r.proximo || null; Q.contagem = r.contagem || {}; Q.total = +r.total || 0; Q.erro = ''; Q.semMigracao = false;
+  } catch (e) { if (seq !== Q.seq) return; Q.semMigracao = rpcFaltando(e); Q.erro = qstMsg(e); }
+  Q.carregando = false; Q.carregado = true;
+  if (A.atual !== 'questoes' || Q.modo !== 'lista') return;
+  if (Q.semMigracao) render(); else qstTrocar('qstLista', qstListaHTML());
+}
+
+/* ---------- formulário ---------- */
+function qstUsar(r) {   // r = resposta de admin_questao/admin_salvar_questao
+  const Q = A.qst, d = r.dados || {};
+  Q.modo = 'form'; Q.sel = r; Q.erros = []; Q.msg = '';
+  Q.form = { ...d, alts: { ...(d.alts || { A: '', B: '', C: '', D: '', E: '' }) }, img: [...(d.img || [])], assuntos: (r.assuntos || []).map(a => a.id) };
+  Q.base = qstEnvio(Q.form); Q.baseAss = [...Q.form.assuntos];
+  qstFiguras();
+}
+function qstNova() {
+  const f = A.qst.filtros, d = taxDisc(+f.disciplina) || {};
+  qstUsar({ id: null, situacao: 'rascunho', dados: { tipo: 'ME', origem: 'oficial_publica', licenca: 'a_validar', area: d.area || f.area, materia: d.nome || '', banca: f.banca, ano: f.ano }, uso: {}, transicoes: [], assuntos: [] });
+  render(); window.scrollTo(0, 0); $('#qstT').focus();
+}
+async function qstAbrir(id, depois) {
+  const Q = A.qst, seq = Q.selSeq = (Q.selSeq || 0) + 1;
+  try {
+    const r = await rpc('admin_questao', { p_id: id });
+    if (seq !== Q.selSeq || A.atual !== 'questoes') return;
+    qstUsar(r); render(); window.scrollTo(0, 0); $('#qstT').focus();
+    if (depois) toast(depois, 'ok');
+  } catch (e) { if (seq === Q.selSeq) toast(qstMsg(e), 'err'); }
+}
+async function qstFiguras() {
+  const Q = A.qst, falta = Q.form.img.filter(id => !(id in Q.figs));
+  if (!falta.length) return true;
+  try {
+    const l = await rest('imagens?select=id,dados&id=' + encodeURIComponent('in.(' + falta.map(i => '"' + i.replace(/["\\]/g, '\\$&') + '"').join(',') + ')')) || [];
+    for (const x of l) if (/^data:image\//.test(x.dados || '')) Q.figs[x.id] = x.dados;
+  } catch (e) { toast(qstMsg(e), 'err'); }
+  if (Q.form) { qstTrocar('qstFigs', qstFigsHTML()); qstTrocar('qstPrevia', qstPreviaHTML()); }
+}
+const qstInput = (k, rot, max, extra = '') => `<label class="field"><span>${rot}</span><input class="input" name="${k}" id="qstF-${k}" maxlength="${max}" value="${esc(A.qst.form[k] ?? '')}" autocomplete="off" ${qstInvalido(k)} ${extra}></label>`;
+const qstInvalido = k => A.qst.erros.some(e => e.campo === k) ? 'aria-invalid="true" aria-describedby="qstErro"' : '';
+const qstArea = (k, rot, max, linhas, dica = '') => `<label class="field"><span>${rot}${dica ? ` <span class="dica">(${dica})</span>` : ''}</span><textarea class="input" name="${k}" id="qstF-${k}" maxlength="${max}" rows="${linhas}" ${qstInvalido(k)}>${esc(A.qst.form[k] ?? '')}</textarea></label>`;
+function qstListasHTML() {
+  const D = A.tax.dados || {}, op = l => l.map(x => `<option value="${esc(x)}"></option>`).join(''), area = A.qst.form ? A.qst.form.area : '';
+  return `<div id="qstListas"><datalist id="qstLArea">${op(D.areas || [])}</datalist>
+    <datalist id="qstLMat">${op((D.disciplinas || []).filter(d => !area || qstNorm(d.area) === qstNorm(area)).map(d => d.nome))}</datalist>
+    <datalist id="qstLBanca">${op((D.bancas || []).map(b => b.nome))}</datalist><datalist id="qstLOrgao">${op((D.orgaos || []).map(b => b.nome))}</datalist></div>`;
+}
+function qstFormHTML() {
+  const Q = A.qst, F = Q.form, s = Q.sel, nova = !s.id;
+  return `<button class="btn btn-sm" data-act="qst-voltar">← Voltar à lista</button>
+    <h1 class="view-title" id="qstT" tabindex="-1" style="margin-top:12px">${nova ? 'Nova questão' : 'Questão'}</h1>
+    ${qstCabHTML()}
+    <div class="qst-ed"><form data-form="qst-salvar" id="qstForm" novalidate class="card">
+      ${qstListasHTML()}
+      <div class="grade">
+        ${qstInput('area', 'Área', 120, 'list="qstLArea" required')}${qstInput('materia', 'Matéria', 120, 'list="qstLMat" required')}
+        ${qstInput('banca', 'Banca', 120, 'list="qstLBanca"')}${qstInput('orgao', 'Órgão', 200, 'list="qstLOrgao"')}
+        ${qstInput('ano', 'Ano', 4, 'inputmode="numeric"')}${qstInput('num', 'Número na prova', 20)}
+        ${qstInput('cargo', 'Cargo', 200)}${qstInput('prova', 'Prova', 200)}
+      </div>
+      <p class="dica" id="qstMatDica" role="status">${qstMatDica()}</p>
+      <fieldset><legend>Tipo</legend><div class="qst-linha">${Object.entries(QST_TIPO).map(([v, l]) => `<label class="check"><input type="radio" name="tipo" id="qstF-tipo-${v}" value="${v}" ${F.tipo === v ? 'checked' : ''} ${qstEmUso() ? 'disabled' : ''}> ${l}</label>`).join('')}</div>
+        ${qstEmUso() ? '<p class="dica">Questão já usada por alunos: o tipo não muda e nenhuma letra pode ser retirada.</p>' : ''}</fieldset>
+      <div style="display:grid;gap:12px">${qstArea('ctx', 'Texto-base', 40000, 3, 'opcional; aparece antes do enunciado')}${qstArea('enun', 'Enunciado', 20000, 5)}</div>
+      ${qstAltsHTML()}
+      ${qstFigsHTML()}
+      ${qstAssHTML()}
+      <div style="display:grid;gap:12px;margin:12px 0">${qstArea('obs', 'Comentário', 20000, 3, 'opcional; o aluno só vê depois de responder')}${qstInput('fonte', 'Fonte (endereço da prova original)', 500, 'placeholder="https://…"')}</div>
+      <div class="grade">
+        <label class="field"><span>Origem</span><select class="input" name="origem" id="qstF-origem">${opcoes({ ...QST_ORIGEM, ...(F.origem && !QST_ORIGEM[F.origem] ? { [F.origem]: F.origem } : {}) }, F.origem)}</select></label>
+        <label class="field"><span>Licença</span><select class="input" name="licenca" id="qstF-licenca">${opcoes({ ...QST_LICENCA, ...(F.licenca && !QST_LICENCA[F.licenca] ? { [F.licenca]: F.licenca } : {}) }, F.licenca)}</select></label>
+      </div>
+      ${qstErroHTML()}
+      <div class="qst-linha" style="margin-top:12px"><button class="btn btn-primary" type="submit" id="qstSalvar">${nova ? 'Salvar rascunho' : 'Salvar alterações'}</button><span class="muted" id="qstSujo" role="status">${qstSujo() ? 'Alterações não salvas.' : ''}</span></div>
+    </form>
+    <div class="qst-previa">${qstPreviaHTML()}</div></div>
+    ${nova ? '' : qstHistHTML()}`;
+}
+const qstEmUso = () => { const u = (A.qst.sel || {}).uso || {}; return +u.respostas + +u.tentativas + +u.simulados > 0; };
+function qstMatDica() {
+  const F = A.qst.form; if (!A.tax.dados || !F.area || !F.materia) return '';
+  const d = qstDisc(F.area, F.materia);
+  if (!d) return 'Matéria nova: será criada ao salvar. Confira se ela já não existe com outro nome.';
+  return d.nome === F.materia && d.area === F.area ? '' : `Será salva como “${esc(d.nome)}” (${esc(d.area)}).`;
+}
+/* situação, botões do fluxo e avisos */
+function qstCabHTML() {
+  const Q = A.qst, s = Q.sel, u = s.uso || {}, e = s.edicao || {}, sujo = qstSujo();
+  if (!s.id) return '<p class="view-sub">Ao salvar, a questão fica em rascunho: nenhum aluno vê.</p>';
+  const rot = { em_revisao: s.situacao === 'rascunho' ? 'Enviar para revisão' : 'Tirar do ar para revisão', ativa: s.situacao === 'em_revisao' ? 'Publicar' : 'Voltar a ativa', rascunho: 'Devolver ao rascunho', anulada: 'Marcar como anulada', desatualizada: 'Marcar como desatualizada' };
+  const quem = (t, em, por) => em ? `${t} em ${esc(dataHora(em))}${por ? ' por ' + esc(por) : ''}` : '';
+  const nResp = +u.respostas || 0, nSim = +u.simulados_em_andamento || 0;
+  return `<section class="card bloco" id="qstCab" aria-label="Situação da questão">
+    <div class="qst-linha"><span class="badge" id="qstSit" data-st="${esc(s.situacao)}">${esc(SITUACAO[s.situacao] || s.situacao)}</span><code>${esc(s.id)}</code></div>
+    <p class="muted" style="margin-top:6px">${[quem(e.no_painel ? 'Criada' : 'Carregada', e.criada_em, e.criada_por), quem('editada', e.editada_em, e.editada_por), quem('revisada', e.revisada_em, e.revisada_por)].filter(Boolean).join(' · ')}</p>
+    <p class="muted" id="qstUso">Uso: ${taxQtd(nResp, 'pessoa respondeu', 'pessoas responderam')} · ${taxQtd(u.simulados || 0, 'simulado', 'simulados')} (${fmtN(nSim)} em andamento) · ${taxQtd(u.cadernos || 0, 'caderno', 'cadernos')} · ${taxQtd(u.favoritos || 0, 'favorito', 'favoritos')} · ${taxQtd(u.denuncias_abertas || 0, 'denúncia aberta', 'denúncias abertas')}</p>
+    ${nResp || nSim ? `<p class="aviso" id="qstAvisoUso" style="margin-top:8px">Esta questão já tem respostas. Mudar o gabarito ou anular <strong>não recalcula</strong> o que já foi corrigido: acertos, erros e notas de simulados finalizados ficam como estavam. Quem refizer a questão, e os simulados ainda em andamento, são corrigidos pelo gabarito novo.</p>` : ''}
+    ${e.nota ? `<p class="det" id="qstNotaAtual"><strong>Nota:</strong> ${esc(e.nota)}</p>` : ''}
+    ${(s.pendencias || []).length ? `<div class="aviso err" id="qstPend" style="margin-top:8px"><strong>Falta corrigir para publicar:</strong><ul class="qst-erros">${s.pendencias.map(x => `<li>${esc(x.erro)}</li>`).join('')}</ul></div>` : ''}
+    ${(s.iguais || []).length ? `<p class="aviso" id="qstIguais" style="margin-top:8px"><strong>Possível repetida:</strong> mesmo enunciado de ${s.iguais.map(i => `<code>${esc(i)}</code>`).join(', ')}.</p>` : ''}
+    <label class="field" style="margin-top:10px"><span>Nota da revisão <span class="dica">(obrigatória para devolver; só a equipe vê)</span></span><textarea class="input" id="qstNota" maxlength="1000" rows="2">${esc(Q.nota || '')}</textarea></label>
+    <div class="qst-linha" style="margin-top:10px" role="group" aria-label="Mudar a situação">
+      ${(s.transicoes || []).map(t => `<button class="btn btn-sm ${t === 'ativa' || (t === 'em_revisao' && s.situacao === 'rascunho') ? 'btn-primary' : ''}" data-act="qst-mudar" id="qstMudar-${t}" data-v="${t}" ${sujo ? 'disabled' : ''}>${rot[t]}</button>`).join('')}
+      ${s.pode_excluir ? `<button class="btn btn-sm btn-danger" data-act="qst-excluir" id="qstExcluir" ${sujo ? 'disabled' : ''}>Excluir rascunho</button>` : ''}</div>
+    <p class="dica" id="qstCabDica">${sujo ? 'Salve ou descarte as alterações para mudar a situação.' : ''}</p></section>`;
+}
+function qstAltsHTML() {
+  const Q = A.qst, F = Q.form, letras = Object.keys(F.alts);
+  if (F.tipo === 'CE') return `<fieldset id="qstAlts"><legend>Gabarito</legend><div class="qst-linha">${[['C', 'Certo'], ['E', 'Errado']].map(([v, l]) => `<label class="check"><input type="radio" name="gab" id="qstF-gab-${v}" value="${v}" ${F.gab === v ? 'checked' : ''} ${qstInvalido('gab')}> ${l}</label>`).join('')}</div></fieldset>`;
+  return `<fieldset id="qstAlts"><legend>Alternativas e gabarito</legend><p class="dica">Marque a letra correta. De 2 a 5 alternativas; as últimas em branco são ignoradas.</p>
+    ${letras.map(k => `<div class="qst-alt"><label class="check"><input type="radio" name="gab" id="qstF-gab-${k}" value="${k}" ${F.gab === k ? 'checked' : ''} aria-label="A alternativa ${k} é a correta" ${qstInvalido('gab')}> ${k})</label>
+      <textarea class="input" name="alt_${k}" id="qstF-alt-${k}" rows="1" maxlength="5000" aria-label="Texto da alternativa ${k}" ${qstInvalido('alts')}>${esc(F.alts[k])}</textarea></div>`).join('')}
+    <div class="qst-linha">${letras.length < 5 ? '<button class="btn btn-sm" type="button" data-act="qst-alt-mais" id="qstAltMais">Adicionar alternativa</button>' : ''}
+      ${letras.length > 2 && !qstEmUso() ? `<button class="btn btn-sm" type="button" data-act="qst-alt-menos" id="qstAltMenos">Retirar a ${letras.at(-1)}</button>` : ''}</div></fieldset>`;
+}
+function qstFigsHTML() {
+  const Q = A.qst, F = Q.form;
+  return `<fieldset id="qstFigs"><legend>Figuras</legend>
+    ${F.img.length ? `<ul class="qst-figs">${F.img.map((id, i) => `<li>${Q.figs[id] ? `<img src="${esc(Q.figs[id])}" alt="Figura ${i + 1}">` : '<span class="muted">(sem imagem)</span>'}<code>${esc(id)}</code><button class="btn btn-sm" type="button" data-act="qst-fig-tirar" data-id="${esc(id)}" aria-label="Retirar a figura ${esc(id)}">Retirar</button></li>`).join('')}</ul>` : ''}
+    <div class="qst-linha"><label class="field" style="flex:1 1 200px"><span>Código de uma figura que já está no banco</span><input class="input" id="qstFigId" maxlength="100" autocomplete="off" ${qstInvalido('img')}></label><button class="btn btn-sm" type="button" data-act="qst-fig-por" style="align-self:flex-end">Incluir figura</button></div>
+    ${F.img.length ? '<p class="aviso" style="margin-top:8px">Com figura, o aluno vê <strong>só a figura</strong> e as letras: o texto-base, o enunciado e o texto das alternativas não aparecem (servem para a busca). Confira na pré-visualização.</p>' : ''}</fieldset>`;
+}
+function qstAssHTML() {
+  const Q = A.qst, F = Q.form, d = A.tax.dados && qstDisc(F.area, F.materia), l = d ? taxArvore(d.id) : [];
+  return `<fieldset id="qstAss" class="qst-ass"><legend>Assuntos</legend>${!A.tax.dados ? `<p class="muted">${A.tax.carregado ? 'Não foi possível ler os assuntos.' : 'Carregando…'}</p>` : !d ? '<p class="muted">Escolha uma matéria que já existe para ver os assuntos dela.</p>'
+    : !l.length ? '<p class="muted">Esta matéria ainda não tem assuntos. Crie na aba Taxonomia.</p>'
+    : l.map(a => `<label data-nivel="${a.nivel}"><input type="checkbox" name="ass" id="qstA-${a.id}" value="${a.id}" ${F.assuntos.includes(a.id) ? 'checked' : ''}> ${esc(a.nome)}</label>`).join('')}</fieldset>`;
+}
+function qstErroHTML() {
+  const Q = A.qst;
+  if (!Q.msg && !Q.erros.length) return '<div id="qstErro"></div>';
+  return `<div class="aviso err" role="alert" id="qstErro" tabindex="-1" style="margin-top:12px">${Q.erros.length ? `<strong>Não foi salva. Corrija:</strong><ul class="qst-erros">${Q.erros.map(e => `<li>${esc(e.erro)}</li>`).join('')}</ul>` : esc(Q.msg)}
+    ${Q.conflito ? '<div style="margin-top:8px"><button class="btn btn-sm" type="button" data-act="qst-recarregar">Recarregar a versão atual</button></div>' : ''}</div>`;
+}
+/* como o aluno vê (mesmas regras do cartão de index.html: com figura, só a figura e as letras) */
+function qstPreviaHTML() {
+  const Q = A.qst, F = Q.form, ce = F.tipo === 'CE', figs = F.img.filter(i => Q.figs[i]), sofig = figs.length > 0;
+  const ops = ce ? [['', 'Certo'], ['', 'Errado']] : Object.entries(F.alts).map(([k, t]) => [k, sofig ? '' : t]);
+  return `<section class="card" id="qstPrevia" aria-labelledby="qstPT"><h2 id="qstPT" style="font-size:16px;margin-bottom:10px">Como o aluno vê</h2>
+    <div class="qst-cartao"><p class="muted" style="margin-bottom:10px">${F.num ? `<strong>${esc(F.num)}</strong> · ` : ''}<strong>${esc(F.banca || 'Sem banca')}${F.orgao ? ' · ' + esc(F.orgao) : ''}${F.ano ? ' · ' + esc(F.ano) : ''}</strong><br>${esc(F.cargo || F.prova || '')}${F.materia ? ' · ' + esc(F.materia) : ''}</p>
+      ${figs.map(i => `<div class="qst-fig"><img src="${esc(Q.figs[i])}" alt="Figura ${esc(i)}"></div>`).join('')}
+      ${sofig ? `<p class="txt">${ce ? `Julgue o <b>item ${esc(F.num || '(sem número)')}</b> da imagem acima.` : 'Escolha a alternativa conforme a imagem acima.'}</p>`
+        : `${F.ctx ? `<p class="ctx">${esc(F.ctx)}</p>` : ''}<p class="txt">${F.enun ? esc(F.enun) : '<span class="faint">(enunciado)</span>'}</p>`}
+      <div class="${ce || sofig ? 'qst-ops-lado' : ''}">${ops.map(([k, t]) => `<div class="qst-op">${k ? `<strong>${k}</strong>` : ''}${t ? `<span>${esc(t)}</span>` : ''}</div>`).join('')}</div>
+      <p class="muted" style="margin-top:12px"><strong>Depois de responder:</strong> Gabarito: ${esc(F.gab ? (ce ? (F.gab === 'C' ? 'Certo' : 'Errado') : F.gab) : '(não marcado)')}.${F.obs ? ' ' : ''}</p>
+      ${F.obs ? `<p class="ctx" style="margin:6px 0 0">${esc(F.obs)}</p>` : ''}</div></section>`;
+}
+function qstHistHTML() {
+  const h = A.qst.sel.historico || [], g = v => v ?? '—';
+  return `<section class="card bloco" id="qstHist" style="margin-top:18px"><h2 style="font-size:16px">Histórico</h2>
+    ${h.length ? `<ul class="hist">${h.map(x => `<li>${esc(dataHora(x.ocorrido_em))} — ${esc(QST_ACAO[x.acao] || x.acao)}${(x.campos || []).length ? ': ' + x.campos.map(c => esc(QST_CAMPO[c] || c)).join(', ') : ''}${x.gab_depois ? ` (gabarito ${esc(g(x.gab_antes))} → ${esc(x.gab_depois)})` : ''}${x.situacao && x.situacao_anterior ? `: ${esc(SITUACAO[x.situacao_anterior] || x.situacao_anterior)} → ${esc(SITUACAO[x.situacao] || x.situacao)}` : ''}${x.nota ? ` · “${esc(x.nota)}”` : ''}${x.ator_email ? ' · ' + esc(x.ator_email) : x.voce ? ' · você' : ''}</li>`).join('')}</ul>` : '<p class="muted">Sem registros no painel.</p>'}</section>`;
+}
+/* cada tecla: guarda no estado e atualiza só o que depende do campo */
+function qstDigitou(el) {
+  const Q = A.qst, F = Q.form, n = el.name; if (!F) return;
+  if (el.id === 'qstNota') { Q.nota = el.value; return; }
+  if (!n) return;
+  if (n === 'ass') { const id = +el.value; F.assuntos = el.checked ? [...F.assuntos, id] : F.assuntos.filter(x => x !== id); }
+  else if (n.startsWith('alt_')) F.alts[n.slice(4)] = el.value;
+  else F[n] = el.value;
+  if (n === 'tipo') { if (F.tipo === 'CE' ? !['C', 'E'].includes(F.gab) : !(F.gab in F.alts)) F.gab = ''; qstTrocar('qstAlts', qstAltsHTML()); }
+  if (n === 'area') qstTrocar('qstListas', qstListasHTML());
+  if (n === 'area' || n === 'materia') { $('#qstMatDica').innerHTML = qstMatDica(); qstTrocar('qstAss', qstAssHTML()); }
+  if (n !== 'ass') qstTrocar('qstPrevia', qstPreviaHTML());
+  qstMarcar();
+}
+/* "não salvo" e botões do fluxo, sem redesenhar o cabeçalho */
+function qstMarcar() {
+  const sujo = qstSujo(), s = $('#qstSujo'); if (s && s.textContent !== (sujo ? 'Alterações não salvas.' : '')) s.textContent = sujo ? 'Alterações não salvas.' : '';
+  $$('#qstCab [data-act=qst-mudar], #qstExcluir').forEach(b => { b.disabled = sujo; });
+  const d = $('#qstCabDica'); if (d) d.textContent = sujo ? 'Salve ou descarte as alterações para mudar a situação.' : '';
+}
+async function qstSalvar() {
+  const Q = A.qst, s = Q.sel, F = Q.form, campos = qstMudou(), envio = qstEnvio(F);
+  if (Q.salvando) return;
+  if (s.id && !campos.length && !qstAssMudou()) { toast('Nada mudou.'); return; }
+  const u = s.uso || {}, usos = (+u.respostas || 0) + (+u.simulados_em_andamento || 0), gab = campos.includes('gab') && usos > 0;
+  const sai = s.id && QST_NO_AR.includes(s.situacao) && campos.some(k => QST_CONTEUDO.includes(k));
+  if (gab || sai) {
+    const p = [];
+    if (sai) p.push(`Você mudou o conteúdo (${campos.filter(k => QST_CONTEUDO.includes(k)).map(k => QST_CAMPO[k]).join(', ')}). Ela sai do ar e volta para "Em revisão"; os alunos só a veem de novo depois que for publicada.`);
+    if (gab) p.push(`O gabarito muda de ${Q.base.gab} para ${envio.gab || '(vazio)'}. ${taxQtd(u.respostas, 'pessoa já respondeu', 'pessoas já responderam')} e ${taxQtd(u.simulados_em_andamento, 'simulado em andamento usa', 'simulados em andamento usam')} esta questão. O resultado já registrado não é recalculado; quem refizer e os simulados em andamento usam o gabarito novo.`);
+    if (!await confirmar(gab ? 'Mudar o gabarito?' : 'Salvar e tirar do ar?', p.join('\n\n'), { ok: 'Salvar', perigo: true })) return;
+  }
+  Q.salvando = true; Q.msg = ''; Q.erros = []; Q.conflito = false;
+  const b = $('#qstSalvar'); if (b) b.disabled = true;
+  const querAss = [...F.assuntos], tinhaAss = [...Q.baseAss];
+  try {
+    let r = s;
+    if (campos.length || !s.id) {
+      const dados = {}; for (const k of s.id ? campos : Object.keys(envio)) dados[k] = envio[k];
+      r = await rpc('admin_salvar_questao', { p_id: s.id, p_dados: dados, p_versao: s.id ? s.versao : null, p_ciente: gab });
+    }
+    // assuntos: o servidor já tirou os da matéria antiga, se ela mudou
+    let falhaAss = '';
+    const novaMat = !(A.tax.dados && qstDisc(r.dados.area, r.dados.materia)), tem = (r.assuntos || []).map(a => a.id);
+    const daMat = new Set(novaMat ? [] : taxArvore(r.disciplina_id).map(a => a.id)), quer = querAss.filter(a => daMat.has(a));
+    try {
+      for (const a of quer) if (!tem.includes(a)) await rpc('admin_classificar_questoes', { p_questoes: [r.id], p_assunto: a, p_remover: false });
+      for (const a of tem) if (tinhaAss.includes(a) && !quer.includes(a)) await rpc('admin_classificar_questoes', { p_questoes: [r.id], p_assunto: a, p_remover: true });
+    } catch (e) { falhaAss = qstMsg(e); }
+    const saiu = r !== s && r.saiu_do_ar;
+    if (qstAssMudou() || falhaAss) r = await rpc('admin_questao', { p_id: r.id }).catch(() => r);
+    A.aud.carregado = false; A.tax.carregado = false; Q.carregado = false;
+    if (novaMat || !((A.tax.dados || {}).bancas || []).some(x => qstNorm(x.nome) === qstNorm(r.dados.banca))) await carregarTaxonomia();
+    qstUsar(r);
+    if (falhaAss) Q.msg = 'A questão foi salva, mas os assuntos não: ' + falhaAss;
+    if (A.atual === 'questoes') { render(); const t = $('#qstSalvar'); if (t) t.focus({ preventScroll: true }); }
+    toast(saiu ? 'Salva. A questão saiu do ar e está em revisão.' : 'Questão salva.', 'ok');
+  } catch (e) {
+    let l = null; try { l = e.code === '22023' && e.hint ? JSON.parse(e.hint) : null; } catch (_) {}
+    Q.erros = Array.isArray(l) ? l : []; Q.msg = qstMsg(e); Q.conflito = /^conflito:/.test(e.message || '');
+    if (/^ciente:/.test(e.message || '')) { try { s.uso = JSON.parse(e.hint); } catch (_) {} Q.msg += ' Clique em salvar de novo para confirmar.'; }   // alguém respondeu enquanto se editava
+    if (A.atual === 'questoes' && Q.form === F) { render(); const x = $('#qstErro'); if (x) x.focus(); }
+  } finally { Q.salvando = false; const x = $('#qstSalvar'); if (x) x.disabled = false; if (A.atual === 'questoes' && Q.modo === 'form') qstMarcar(); }
+}
+async function qstMudar(para, b) {
+  const Q = A.qst, s = Q.sel, u = s.uso || {}, nota = (Q.nota || '').trim(), n = +u.respostas || 0;
+  if (para === 'rascunho' && !nota) { toast('Escreva na nota o que precisa ser corrigido.', 'err'); $('#qstNota').focus(); return; }
+  const resp = n ? `\n\n${taxQtd(n, 'pessoa já respondeu', 'pessoas já responderam')} esta questão. O resultado delas não é recalculado: acertos e erros ficam como foram registrados.` : '';
+  const T = {
+    em_revisao: s.situacao === 'rascunho' ? ['Enviar para revisão?', 'A questão entra na fila "Em revisão". Os alunos ainda não a veem.', 'Enviar'] : ['Tirar a questão do ar?', 'Ela sai da busca, dos cadernos e da revisão dos alunos até ser publicada de novo. Simulados em andamento continuam com ela.' + resp, 'Tirar do ar'],
+    ativa: ['Publicar para os alunos?', 'A questão passa a aparecer para todos os alunos e pode entrar em simulados.' + ((s.avisos || []).some(a => a.campo === 'licenca') ? '\n\nAtenção: a licença ainda está "A validar".' : '') + ((s.iguais || []).length ? '\n\nAtenção: há outra questão com o mesmo enunciado.' : ''), 'Publicar'],
+    rascunho: ['Devolver ao rascunho?', 'A nota fica registrada para quem for corrigir.', 'Devolver'],
+    anulada: ['Marcar como anulada?', 'Ela não entra em simulados novos, mas continua na lista de questões dos alunos.' + resp, 'Marcar como anulada'],
+    desatualizada: ['Marcar como desatualizada?', 'Ela não entra em simulados novos, mas continua na lista de questões dos alunos.' + resp, 'Marcar como desatualizada']
+  }[para];
+  if (!await confirmar(T[0], T[1], { ok: T[2], perigo: para !== 'ativa' && s.situacao !== 'rascunho' })) return;
+  b.disabled = true; Q.salvando = true;
+  try {
+    const r = await rpc('admin_situacao_questao', { p_id: s.id, p_situacao: para, p_versao: s.versao, p_nota: nota || null });
+    A.aud.carregado = false; Q.carregado = false; Q.nota = '';
+    qstUsar(r); if (A.atual === 'questoes') { render(); $('#qstT').focus(); }
+    toast('Situação: ' + SITUACAO[para] + '.', 'ok');
+  } catch (e) { qstFalhou(e, b); } finally { Q.salvando = false; }
+}
+function qstFalhou(e, b) {
+  const Q = A.qst; if (b) b.disabled = false;
+  toast(qstMsg(e), 'err');
+  if (/^conflito:/.test(e.message || '')) { Q.msg = qstMsg(e); Q.conflito = true; qstTrocar('qstErro', qstErroHTML()); const x = $('#qstErro'); if (x) x.focus(); }
+}
+async function qstExcluir(b) {
+  const Q = A.qst, s = Q.sel;
+  if (!await confirmar('Excluir este rascunho?', 'Ninguém usou esta questão. Ela é apagada de vez e não dá para desfazer.', { ok: 'Excluir', perigo: true })) return;
+  b.disabled = true;
+  try { await rpc('admin_excluir_questao', { p_id: s.id, p_versao: s.versao }); A.aud.carregado = false; toast('Rascunho excluído.', 'ok'); qstLista(); render(); $('#qstT').focus(); carregarQuestoes(); }
+  catch (e) { qstFalhou(e, b); }
+}
+
+/* ---------- importação ---------- */
+const QST_MAX = 200;
+/* cabeçalhos aceitos (sem acento, minúsculas) → campo */
+const QST_COL = { area: 'area', materia: 'materia', disciplina: 'materia', banca: 'banca', orgao: 'orgao', ano: 'ano', cargo: 'cargo', prova: 'prova', numero: 'num', num: 'num', tipo: 'tipo', texto_base: 'ctx', ctx: 'ctx', enunciado: 'enun', enun: 'enun',
+  gabarito: 'gab', gab: 'gab', figuras: 'img', img: 'img', fonte: 'fonte', comentario: 'obs', obs: 'obs', origem: 'origem', licenca: 'licenca', alternativas: 'alts', alts: 'alts', a: 'A', b: 'B', c: 'C', d: 'D', e: 'E' };
+const QST_MODELO = ['area', 'materia', 'banca', 'orgao', 'ano', 'cargo', 'prova', 'numero', 'tipo', 'texto_base', 'enunciado', 'A', 'B', 'C', 'D', 'E', 'gabarito', 'figuras', 'fonte', 'comentario', 'origem', 'licenca'];
+const QST_EXEMPLO = [
+  { area: 'Direito', materia: 'Direito Constitucional', banca: 'FGV', orgao: 'TJ', ano: '2025', cargo: 'Analista', prova: 'TJ 2025', numero: '1', tipo: 'ME', enunciado: 'Exemplo: assinale a alternativa correta.', A: 'Primeira', B: 'Segunda; com ponto e vírgula', C: 'Terceira', D: 'Quarta', gabarito: 'B', origem: 'oficial_publica', licenca: 'a_validar' },
+  { area: 'Direito', materia: 'Direito Constitucional', banca: 'Cebraspe', orgao: 'TJ', ano: '2025', numero: '2', tipo: 'CE', enunciado: 'Exemplo de item para julgar.', gabarito: 'C', comentario: 'Texto que aparece depois de responder.', origem: 'oficial_publica', licenca: 'a_validar' }];
+const qstChave = k => QST_COL[qstNorm(k).replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').replace(/^(alternativa|alt)_(?=[a-e]$)/, '')];
+/* CSV com aspas, quebras de linha dentro das aspas, separador ; , ou tabulação */
+function qstCSV(txt) {
+  txt = txt.replace(/^\uFEFF/, '');
+  const cont = { ';': 0, ',': 0, '\t': 0 };   // separador: o mais comum no cabeçalho, fora das aspas
+  for (let i = 0, asp = false; i < txt.length && (asp || !/[\r\n]/.test(txt[i])); i++) { if (txt[i] === '"') asp = !asp; else if (!asp && txt[i] in cont) cont[txt[i]]++; }
+  const sep = Object.keys(cont).sort((a, b) => cont[b] - cont[a])[0];
+  const linhas = []; let lin = [], cel = '', asp = false, eraAsp = false, n = 1, ini = 1;
+  const fimCel = () => { lin.push(cel); cel = ''; eraAsp = false; };
+  const fimLin = () => { fimCel(); if (lin.some(c => c.trim())) linhas.push({ n: ini, c: lin }); lin = []; };
+  for (let i = 0; i < txt.length; i++) {
+    const c = txt[i];
+    if (asp) { if (c === '"') { if (txt[i + 1] === '"') { cel += '"'; i++; } else asp = false; } else { cel += c; if (c === '\n') n++; } }
+    else if (c === '"' && !cel.trim() && !eraAsp) { asp = eraAsp = true; cel = ''; }
+    else if (c === sep) fimCel();
+    else if (c === '\n' || c === '\r') { if (c === '\r' && txt[i + 1] === '\n') i++; fimLin(); n++; ini = n; }
+    else if (!(eraAsp && /\s/.test(c))) cel += c;
+  }
+  if (asp) throw new Error(`Há aspas abertas que não fecham (a partir da linha ${ini}).`);
+  fimLin();
+  return linhas;
+}
+/* um registro solto → formato do banco */
+function qstRegistro(o) {
+  const q = {}, alts = {};
+  for (const [k, v] of Object.entries(o)) {
+    const c = qstChave(k);
+    if (!c) q[k] = v;   // o banco responde "campo desconhecido"
+    else if (c.length === 1) { if (String(v ?? '').trim()) alts[c] = v; }
+    else q[c] = v;
+  }
+  if (Object.keys(alts).length) q.alts = alts;
+  else if (Array.isArray(q.alts)) q.alts = Object.fromEntries(q.alts.slice(0, 6).map((t, i) => ['ABCDEF'[i], t]));
+  const temAlts = q.alts && typeof q.alts === 'object' && Object.keys(q.alts).length > 0;
+  const t = qstNorm(q.tipo);
+  q.tipo = !t ? (temAlts ? 'ME' : 'CE') : /^(ce|certo)/.test(t) ? 'CE' : /^(me|multipla)/.test(t) ? 'ME' : q.tipo;
+  if (q.tipo === 'CE') { const g = qstNorm(q.gab); if (g === 'certo') q.gab = 'C'; if (g === 'errado') q.gab = 'E'; if (!temAlts) q.alts = null; }
+  if (typeof q.img === 'string') q.img = q.img.split(/[\s,;|]+/).filter(Boolean);
+  for (const k of ['origem', 'licenca']) if (k in q && !String(q[k] ?? '').trim()) delete q[k];   // vazio = padrão do banco
+  return q;
+}
+function qstLer(txt) {
+  const t = String(txt || '').replace(/^\uFEFF/, '').trim();
+  if (!t) throw new Error('Escolha um arquivo ou cole o conteúdo.');
+  let regs, ignorados = [];
+  if (/^[\[{]/.test(t)) {
+    let d; try { d = JSON.parse(t); } catch (e) { throw new Error('O JSON não pôde ser lido: ' + e.message); }
+    regs = Array.isArray(d) ? d : Array.isArray(d.q) ? d.q : Array.isArray(d.questoes) ? d.questoes : [d];
+    if (regs.some(r => !r || typeof r !== 'object' || Array.isArray(r))) throw new Error('O JSON deve ser uma lista de questões (objetos).');
+    // campos do arquivo do site que o servidor define sozinho
+    ignorados = ['id', 'src', 'ordem'].filter(k => regs.some(r => k in r));
+    regs = regs.map(r => { const o = { ...r }; for (const k of ignorados) delete o[k]; return o; });
+  } else {
+    const l = qstCSV(t), cab = (l.shift() || { c: [] }).c.map(c => c.trim());
+    while (cab.length && !cab.at(-1)) cab.pop();
+    const ruins = cab.filter(c => !qstChave(c)), rep = cab.map(qstChave).filter((c, i, a) => c && a.indexOf(c) !== i);
+    if (cab.length < 2 || !cab.some(c => qstChave(c) === 'enun')) throw new Error('A primeira linha deve ter os nomes das colunas (veja o modelo). Não encontrei a coluna "enunciado".');
+    if (ruins.length) throw new Error('Coluna desconhecida: ' + ruins.map(x => x || '(vazia)').join(', ') + '. Veja os nomes no modelo.');
+    if (rep.length) throw new Error('Coluna repetida: ' + rep.map(c => QST_CAMPO[c] || c).join(', ') + '.');
+    const larga = l.find(x => x.c.slice(cab.length).some(c => c.trim()));
+    if (larga) throw new Error(`A linha ${larga.n} tem mais colunas que o cabeçalho. Textos com o separador precisam estar entre aspas.`);
+    regs = l.map(x => Object.fromEntries(cab.map((c, i) => [c, x.c[i] ?? ''])));
+  }
+  if (!regs.length) throw new Error('Nenhuma questão encontrada.');
+  if (regs.length > QST_MAX) throw new Error(`São ${fmtN(regs.length)} questões; o limite é ${QST_MAX} por vez. Divida o arquivo.`);
+  return { itens: regs.map(qstRegistro), ignorados };
+}
+/* o Excel em português costuma salvar CSV em Windows-1252 */
+async function qstArquivo(f) {
+  const b = await f.arrayBuffer();
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(b); } catch (e) { return new TextDecoder('windows-1252').decode(b); }
+}
+function qstBaixar(nome, tipo, txt) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: tipo })); a.download = nome;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+function qstModelo(json) {
+  if (json) return qstBaixar('modelo-questoes.json', 'application/json', JSON.stringify(QST_EXEMPLO.map(qstRegistro), null, 2));
+  const cel = v => /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  qstBaixar('modelo-questoes.csv', 'text/csv;charset=utf-8', '\uFEFF' + [QST_MODELO, ...QST_EXEMPLO.map(o => QST_MODELO.map(c => o[c] || ''))].map(l => l.map(cel).join(';')).join('\r\n') + '\r\n');
+}
+function qstImportarHTML() {
+  const I = A.qst.imp;
+  return `<button class="btn btn-sm" data-act="qst-voltar">← Voltar à lista</button>
+    <h1 class="view-title" id="qstT" tabindex="-1" style="margin-top:12px">Importar questões</h1>
+    <p class="view-sub">Até ${QST_MAX} por vez. Nada é gravado antes de você conferir, e tudo entra como rascunho.</p>
+    <section class="card bloco"><form data-form="qst-conferir">
+      <div class="qst-linha" style="margin-bottom:10px"><button class="btn btn-sm" type="button" data-act="qst-modelo">Baixar modelo CSV</button><button class="btn btn-sm" type="button" data-act="qst-modelo" data-json="1">Baixar modelo JSON</button></div>
+      <label class="field"><span>Arquivo CSV ou JSON</span><input class="input" type="file" id="qstArq" accept=".csv,.json,.txt,text/csv,application/json"></label>
+      <label class="field" style="margin-top:10px"><span>Ou cole o conteúdo aqui</span><textarea class="input" id="qstCola" rows="5" spellcheck="false">${esc(I.texto)}</textarea></label>
+      <details style="margin-top:8px"><summary>Como preencher</summary><ul class="qst-erros"><li>CSV: a primeira linha tem os nomes das colunas; o separador pode ser ponto e vírgula, vírgula ou tabulação. Texto com separador ou quebra de linha vai entre aspas.</li>
+        <li>Tipo: ME (múltipla escolha) ou CE (certo ou errado). Gabarito: a letra; em CE, C ou E.</li><li>Figuras: só códigos de figuras que já estão no banco, separados por espaço. Alternativas que estão só na figura: use JSON, com os textos vazios.</li>
+        <li>Origem: ${Object.keys(QST_ORIGEM).join(', ')}. Licença: ${Object.keys(QST_LICENCA).join(', ')}.</li></ul></details>
+      ${I.erro ? `<div class="aviso err" role="alert" id="qstImpErro" style="margin-top:10px">${esc(I.erro)}</div>` : ''}
+      <button class="btn btn-primary" type="submit" id="qstConferir" style="margin-top:12px" ${I.ocupado ? 'disabled' : ''}>${I.ocupado ? 'Aguarde…' : 'Conferir'}</button></form></section>
+    ${I.res ? qstConferenciaHTML() : ''}`;
+}
+function qstConferenciaHTML() {
+  const I = A.qst.imp, r = I.res, ok = r.total - r.com_erro;
+  return `<section class="card bloco" id="qstConf" aria-labelledby="qstConfT"><h2 id="qstConfT" tabindex="-1">Conferência</h2>
+    <p id="qstConfRes">${taxQtd(r.total, 'questão lida', 'questões lidas')}: <strong>${fmtN(ok)}</strong> sem erro, <strong>${fmtN(r.com_erro)}</strong> com erro, <strong>${fmtN(r.repetidas)}</strong> possivelmente ${+r.repetidas === 1 ? 'repetida' : 'repetidas'}.</p>
+    <p class="dica">As com erro não podem ser gravadas. As repetidas vêm desmarcadas; marque se for mesmo outra questão.${I.ignorados.length ? ` Campos ignorados do arquivo: ${esc(I.ignorados.join(', '))}.` : ''}</p>
+    <div class="tabela"><table class="qst-imp"><caption class="sr-only">Questões do arquivo</caption><thead><tr><th scope="col">Gravar</th><th scope="col">Nº</th><th scope="col">Questão</th><th scope="col">Conferência</th></tr></thead>
+      <tbody>${r.linhas.map((l, i) => { const q = I.itens[i], ruim = l.erros.length > 0, rep = l.iguais.length + l.iguais_linhas.length > 0;
+        const av = l.avisos.filter(a => a.campo !== 'licenca');
+        return `<tr data-linha="${l.linha}"><td><input type="checkbox" data-qst-linha="${i}" id="qstL-${i}" style="width:22px;height:22px" aria-label="Gravar a questão ${l.linha}" ${I.marc.has(i) ? 'checked' : ''} ${ruim ? 'disabled' : ''}></td><td class="num">${l.linha}</td>
+          <td>${esc(String(q.enun ?? '').slice(0, 160)) || '<span class="faint">(sem enunciado)</span>'}<br><span class="muted">${[q.materia, q.banca, q.ano, q.tipo, 'gabarito ' + (q.gab || '—')].filter(Boolean).map(esc).join(' · ')}</span></td>
+          <td>${ruim ? `<strong>Erro:</strong> ${l.erros.map(e => esc(e.erro)).join(' ')}` : rep ? '' : 'Tudo certo.'}${rep ? `<br><strong>Possível repetida:</strong> ${[...l.iguais.map(x => `<code>${esc(x)}</code>`), ...l.iguais_linhas.map(x => 'questão ' + x + ' deste arquivo')].join(', ')}` : ''}${av.length ? `<br><span class="muted">${av.map(a => esc(a.erro)).join(' ')}</span>` : ''}</td></tr>`; }).join('')}</tbody></table></div>
+    <button class="btn btn-primary" data-act="qst-gravar" id="qstGravar" style="margin-top:12px" ${I.marc.size && !I.ocupado ? '' : 'disabled'}>${qstGravarTxt()}</button></section>`;
+}
+const qstGravarTxt = () => `Gravar ${taxQtd(A.qst.imp.marc.size, 'questão', 'questões')} como rascunho`;
+async function qstConferir() {
+  const Q = A.qst, I = Q.imp, f = $('#qstArq').files[0]; if (I.ocupado) return;
+  I.texto = $('#qstCola').value; I.erro = ''; I.res = null; I.ocupado = true;
+  const b = $('#qstConferir'); b.disabled = true; b.textContent = 'Conferindo…';
+  try {
+    if (f && f.size > 3e6) throw new Error('O arquivo passa de 3 MB. Divida em partes menores.');
+    const txt = f ? await qstArquivo(f) : I.texto, lido = qstLer(txt);
+    const r = await rpc('admin_importar_questoes', { p_itens: lido.itens, p_simular: true, p_repetidas: false });
+    I.itens = lido.itens; I.ignorados = lido.ignorados; I.res = r;
+    I.marc = new Set(r.linhas.map((l, i) => l.erros.length || l.iguais.length || l.iguais_linhas.length ? -1 : i).filter(i => i >= 0));
+  } catch (e) { I.erro = e.status ? qstMsg(e) : e instanceof TypeError ? 'Sem conexão com o servidor.' : e.message; }
+  I.ocupado = false;
+  if (A.atual !== 'questoes' || Q.imp !== I) return;
+  render(); const t = $('#qstConfT') || $('#qstConferir'); if (t) t.focus();
+}
+async function qstGravar() {
+  const Q = A.qst, I = Q.imp, ids = [...I.marc].sort((a, b) => a - b); if (!ids.length || I.ocupado) return;
+  const rep = ids.some(i => I.res.linhas[i].iguais.length || I.res.linhas[i].iguais_linhas.length);
+  if (!await confirmar('Gravar as questões?', `${taxQtd(ids.length, 'questão entra', 'questões entram')} como rascunho. Nenhum aluno vê até a revisão.${rep ? '\n\nVocê marcou questões que parecem repetidas.' : ''}`, { ok: 'Gravar' })) return;
+  I.ocupado = true; Q.salvando = true; const b = $('#qstGravar'); b.disabled = true; b.textContent = 'Gravando…';
+  try {
+    const r = await rpc('admin_importar_questoes', { p_itens: ids.map(i => I.itens[i]), p_simular: false, p_repetidas: rep });
+    A.aud.carregado = false; A.tax.carregado = false;
+    toast(taxQtd(r.gravadas, 'rascunho gravado.', 'rascunhos gravados.'), 'ok');
+    qstLista(); Object.assign(Q.filtros, { situacao: 'rascunho', area: '', disciplina: '', banca: '', ano: '', tipo: '', texto: '' });
+    if (A.atual === 'questoes') { render(); $('#qstT').focus(); carregarTaxonomia().then(() => qstTrocar('qstFiltros', qstFiltrosHTML())); carregarQuestoes(); }
+  } catch (e) { I.ocupado = false; b.disabled = false; b.textContent = qstGravarTxt(); toast(qstMsg(e), 'err'); }
+  finally { Q.salvando = false; }
+}
+
+/* ---------- eventos ---------- */
+async function qstClique(act, b) {
+  const Q = A.qst, F = Q.form;
+  if (act === 'qst-situacao') { Q.filtros.situacao = b.dataset.v; carregarQuestoes(); }
+  else if (act === 'qst-mais') carregarQuestoes(true);
+  else if (act === 'qst-abrir') { b.disabled = true; await qstAbrir(b.dataset.id); b.disabled = false; }
+  else if (act === 'qst-nova') qstNova();
+  else if (act === 'qst-importar') { Q.modo = 'importar'; Q.imp = { texto: '', erro: '', res: null, itens: [], marc: new Set(), ignorados: [] }; render(); $('#qstT').focus(); }
+  else if (act === 'qst-voltar') {
+    if (qstSujo() && !await qstDescartar()) return;
+    const id = Q.sel && Q.sel.id; Q.nota = ''; qstLista(); render(); $('#qstT').focus();
+    await carregarQuestoes(); const x = id && $(`[data-act=qst-abrir][data-id="${CSS.escape(id)}"]`); if (x && document.activeElement === $('#qstT')) x.focus();
+  }
+  else if (act === 'qst-recarregar') { if (!qstSujo() || await qstDescartar()) qstAbrir(Q.sel.id); }
+  else if (act === 'qst-mudar') qstMudar(b.dataset.v, b);
+  else if (act === 'qst-excluir') qstExcluir(b);
+  else if (act === 'qst-alt-mais') { const k = QST_LETRAS.find(l => !(l in F.alts)); F.alts = Object.fromEntries(QST_LETRAS.filter(l => l in F.alts || l === k).map(l => [l, F.alts[l] || ''])); qstRedes('qstF-alt-' + k); }
+  else if (act === 'qst-alt-menos') { const k = Object.keys(F.alts).at(-1); delete F.alts[k]; if (F.gab === k) F.gab = ''; qstRedes('qstF-alt-' + Object.keys(F.alts).at(-1)); }
+  else if (act === 'qst-fig-tirar') { F.img = F.img.filter(i => i !== b.dataset.id); qstTrocar('qstFigs', qstFigsHTML()); qstTrocar('qstPrevia', qstPreviaHTML()); qstMarcar(); $('#qstFigId').focus(); }
+  else if (act === 'qst-fig-por') {
+    const id = $('#qstFigId').value.trim(); if (!id || F.img.includes(id)) return;
+    F.img.push(id); await qstFiguras();
+    if (Q.form !== F) return;
+    if (!Q.figs[id]) { F.img = F.img.filter(i => i !== id); toast('Não há figura com este código no banco.', 'err'); }
+    qstTrocar('qstFigs', qstFigsHTML()); qstTrocar('qstPrevia', qstPreviaHTML()); qstMarcar(); $('#qstFigId').focus();
+  }
+  else if (act === 'qst-modelo') qstModelo(!!b.dataset.json);
+  else if (act === 'qst-gravar') qstGravar();
+}
+function qstRedes(foco) { qstTrocar('qstAlts', qstAltsHTML()); qstTrocar('qstPrevia', qstPreviaHTML()); qstMarcar(); const x = document.getElementById(foco); if (x) x.focus(); }
+function qstEnviar(f) {
+  if (f.dataset.form === 'qst-filtrar') { for (const k of ['texto', 'area', 'disciplina', 'banca', 'ano', 'tipo']) A.qst.filtros[k] = f.elements[k].value.trim(); carregarQuestoes(); }
+  if (f.dataset.form === 'qst-salvar') qstSalvar();
+  if (f.dataset.form === 'qst-conferir') qstConferir();
+}
+document.addEventListener('input', e => {
+  if (e.target.id === 'qstNota' || e.target.closest('#qstForm')) qstDigitou(e.target);
+  else if (e.target.dataset.qstLinha) { const I = A.qst.imp, i = +e.target.dataset.qstLinha; if (e.target.checked) I.marc.add(i); else I.marc.delete(i); const b = $('#qstGravar'); b.disabled = !I.marc.size; b.textContent = qstGravarTxt(); }
+});
+/* ==== fim: questões (Sprint 7) ==== */
 
 /* ---------- eventos (delegados) ---------- */
 document.addEventListener('click', e => {
@@ -1302,9 +1937,11 @@ document.addEventListener('click', e => {
   else if (act === 'cobranca') alternarCobranca(b);
   else if (act === 'pag-checkout') alternarCheckout(b);   // pagamentos (Sprint 6)
   else if (act === 'pag-atualizar') carregarPagamentos(true);
+  else if (act === 'rec-agora') conferirAsaas();   // conferência (Sprint 7)
   else if (act === 'pla-sel') selecionarConta(b.dataset.uid);
   else if (act === 'fig-enviar') enviarFiguras();   // Storage (Sprint 6)
   else if (act.startsWith('tax-')) taxClique(act, b);   /* taxonomia (Sprint 6) */
+  else if (act.startsWith('qst-')) qstClique(act, b);   /* questões (Sprint 7) */
 });
 document.addEventListener('submit', e => {
   const f = e.target.closest('form[data-form]'); if (!f) return;
@@ -1317,6 +1954,7 @@ document.addEventListener('submit', e => {
   if (f.dataset.form === 'pla-busca') { A.pla.busca = String(v.busca || '').trim(); buscarContas(); }
   if (f.dataset.form === 'conceder') concederPlano(f);
   if (f.dataset.form.startsWith('tax-')) taxEnviar(f);   /* taxonomia (Sprint 6) */
+  if (f.dataset.form.startsWith('qst-')) qstEnviar(f);   /* questões (Sprint 7) */
 });
 document.addEventListener('change', e => { const s = e.target.closest('select[data-papel-de]'); if (s) trocarPapel(s); });
 document.addEventListener('change', e => { const c = e.target.closest('[data-tax-q]'); if (c) taxMarcar(c); });   /* taxonomia (Sprint 6) */

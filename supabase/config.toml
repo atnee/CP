@@ -6,3 +6,7 @@ verify_jwt = false
 
 [functions.asaas-webhook]
 verify_jwt = false
+
+# asaas-reconciliar confere o token do agendamento ou o login de administrador.
+[functions.asaas-reconciliar]
+verify_jwt = false
