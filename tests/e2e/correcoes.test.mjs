@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { abrir, esperar, irPara, UID } from './_infra.mjs';
+import { abrir, esperar, irPara, UID, painelConta } from './_infra.mjs';
 
 const espera = ms => new Promise(r => setTimeout(r, ms));
 const chamadas = (fake, p, m) => fake.db.chamadas.filter(c => c.p === p && (!m || c.m === m));
@@ -112,7 +112,7 @@ for (const semDetalhes of [false, true]) {
     await page.click('[data-act="q-pick"][data-id="fgv-t-1"][data-l="B"]');
     await page.click('[data-act="q-answer"][data-id="fgv-t-1"]');
     await page.waitForSelector('#q-fgv-t-1 .qobs');
-    assert.equal(await page.locator('#q-fgv-t-1 .qobs').innerText(), 'Comentário da questão fgv-t-1');
+    assert.equal(await page.locator('#q-fgv-t-1 .qobs').innerText(), 'Comentário: Comentário da questão fgv-t-1');
     assert.match(await page.locator('#q-fgv-t-1 .qres').innerText(), /Você acertou/);
     const det = chamadas(fake, '/rest/v1/rpc/detalhes_questao');
     assert.equal(det.length, 1);
@@ -232,7 +232,7 @@ test('Baixar meus dados: envia a alteração ainda na espera de 1,2 s antes de e
   const st = { log: [] };
   const { page, ctx, problemas } = await abrir({ extras: [contaComEstado(st)] });
   await page.waitForFunction(() => document.getElementById('syncState')?.dataset.st === 'ok');
-  await page.click('.acct [data-act="conta-abrir"]');
+  await painelConta(page);
   await page.locator('[data-conta="painel"]').waitFor();
   st.log.length = 0;
   await mudarPerfil(page, 'agendada');
@@ -250,7 +250,7 @@ test('Baixar meus dados: espera a sincronização em andamento e a alteração f
   const st = { log: [] };
   const { page, ctx, problemas } = await abrir({ extras: [contaComEstado(st)] });
   await page.waitForFunction(() => document.getElementById('syncState')?.dataset.st === 'ok');
-  await page.click('.acct [data-act="conta-abrir"]');
+  await painelConta(page);
   await page.locator('[data-conta="painel"]').waitFor();
   st.log.length = 0; st.atraso = 1200;
   await mudarPerfil(page, 'um');
@@ -268,7 +268,7 @@ test('Baixar meus dados: sincronização falhou → mensagem e não exporta dado
   const st = { log: [] };
   const { page, ctx, problemas } = await abrir({ extras: [contaComEstado(st)] });
   await page.waitForFunction(() => document.getElementById('syncState')?.dataset.st === 'ok');
-  await page.click('.acct [data-act="conta-abrir"]');
+  await painelConta(page);
   await page.locator('[data-conta="painel"]').waitFor();
   st.log.length = 0; st.falhaEstado = true;
   await mudarPerfil(page, 'perdida');
@@ -284,7 +284,7 @@ test('Excluir minha conta: alteração agendada é enviada antes, e nada é grav
   const st = { log: [] };
   const { page, ctx, problemas } = await abrir({ extras: [contaComEstado(st)] });
   await page.waitForFunction(() => document.getElementById('syncState')?.dataset.st === 'ok');
-  await page.click('.acct [data-act="conta-abrir"]');
+  await painelConta(page);
   await page.click('[data-act="conta-excluir"]');
   await page.fill('#contaConf', 'EXCLUIR');
   st.log.length = 0;

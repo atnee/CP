@@ -292,7 +292,7 @@ test('simulados: se finalizar falhar, o relógio volta a correr e finaliza sozin
 test('simulados: banco sem a migração 0014 esconde a aba e mostra aviso pelo endereço', async () => {
   const { page, ctx, fake, problemas } = await abrir({ semMigracao: true });
   assert.ok(await esperar(() => fake.db.chamadas.some(c => c.p === '/rest/v1/rpc/meus_simulados')));
-  await page.locator('[data-act="tab"][data-tab="simulados"]').waitFor({ state: 'detached' });
+  await page.locator('#side [data-act="tab"][data-tab="simulados"]').waitFor({ state: 'detached' });
   await page.evaluate(() => { location.hash = '#simulados'; });
   await page.locator('#simIndisponivel').waitFor();
   await irPara(page, 'questoes');

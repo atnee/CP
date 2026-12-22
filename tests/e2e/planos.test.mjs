@@ -2,7 +2,7 @@
 // (beta gratuito), aviso de limite diário vindo do responder() e banco sem a 0009.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { abrir, esperar, irPara } from './_infra.mjs';
+import { abrir, esperar, irPara, painelConta } from './_infra.mjs';
 
 const BETA = { plano: 'gratis', nome: 'Grátis', limites: { questoes_por_dia: 30 }, status: null, beta: true, ilimitado: true, uso_hoje: {} };
 const GRATIS = { ...BETA, beta: false, ilimitado: false, uso_hoje: { questoes_por_dia: 30 } };
@@ -21,8 +21,8 @@ function planosExtras(st) {
 }
 const chamadas = (fake, rpc) => fake.db.chamadas.filter(c => c.p === '/rest/v1/rpc/' + rpc);
 
-async function abrirConta(page) {
-  await page.click('.acct [data-act="conta-abrir"]');
+async function textoPlano(page) {
+  await painelConta(page);
   await page.locator('[data-conta="painel"]').waitFor();
   return page.locator('#contaPlano').innerText();
 }
@@ -30,14 +30,14 @@ async function abrirConta(page) {
 test('planos: Minha conta mostra o beta gratuito (plano_atual chamado após o login)', async () => {
   const { page, ctx, fake, problemas } = await abrir({ extras: [planosExtras({ plano: BETA })] });
   assert.ok(await esperar(() => chamadas(fake, 'plano_atual').length >= 1), 'plano_atual chamado depois do login');
-  assert.equal(await abrirConta(page), 'Beta gratuito — todos os recursos liberados');
+  assert.equal(await textoPlano(page), 'Beta gratuito — todos os recursos liberados');
   assert.deepEqual(problemas, []);
   await ctx.close();
 });
 
 test('planos: com cobrança ligada, Minha conta mostra o plano e o limite diário', async () => {
   const { page, ctx, problemas } = await abrir({ extras: [planosExtras({ plano: GRATIS })] });
-  assert.match(await abrirConta(page), /^Grátis \(30 questões por dia\)$/);
+  assert.match(await textoPlano(page), /^Grátis \(30 questões por dia\)$/);
   assert.deepEqual(problemas, []);
   await ctx.close();
 });
@@ -82,7 +82,7 @@ test('planos: limite também na correção só pelo servidor (questão sem gabar
 test('planos: banco sem a migração 0009 (plano_atual ausente) não quebra nada', async () => {
   const { page, ctx, fake, problemas } = await abrir({ semMigracao: true });
   assert.ok(await esperar(() => chamadas(fake, 'plano_atual').length >= 1));
-  assert.equal(await abrirConta(page), 'Beta gratuito — todos os recursos liberados');
+  assert.equal(await textoPlano(page), 'Beta gratuito — todos os recursos liberados');
   assert.equal(chamadas(fake, 'plano_atual').length, 1, 'não insiste numa RPC ausente');
   await page.keyboard.press('Escape');
   await irPara(page, 'questoes');

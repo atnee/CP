@@ -106,4 +106,10 @@ export async function abrir(opts = {}) {
   return { page, ctx, fake, problemas, externos };
 }
 export const esperar = async (cond, ms = 8000) => { const t = Date.now(); while (!cond()) { if (Date.now() - t > ms) return false; await new Promise(r => setTimeout(r, 100)); } return true; };
-export const irPara = async (page, tab) => { await page.click(`[data-act="tab"][data-tab="${tab}"]`); };
+export const irPara = async (page, tab) => {   // em telas estreitas o menu lateral abre pelo botão "Mais"
+  const item = page.locator(`#side [data-act="tab"][data-tab="${tab}"]`);
+  if (!await item.isVisible()) { await page.click('#navInf [data-act="menu-abrir"]'); await item.waitFor({ state: 'visible' }); }
+  await item.click();
+};
+/* a conta fica em Configurações */
+export const painelConta = async page => { await irPara(page, 'config'); await page.click('#view [data-act="conta-abrir"]'); };
