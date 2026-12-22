@@ -227,12 +227,15 @@ insert into public.disciplinas (area, nome)
 select a.area, n.nome from novas n join areas a on a.norm = n.area_norm order by a.area, n.nome
 on conflict (area_norm, nome_norm) where mesclada_em is null do nothing;
 
+-- (ao rodar de novo, o gatilho da seção 4 sai aqui e é recriado lá: ele trocaria o
+-- texto antes de os cadernos e os pesos acompanharem)
+drop trigger if exists questoes_taxonomia on public.questoes;
+-- só os ids; a grafia dos textos é unificada na seção 5b, junto com os cadernos
+-- e os pesos dos simulados em andamento que usam a grafia antiga
 update public.questoes q
-   set disciplina_id = r.disciplina_id, banca_id = r.banca_id, orgao_id = r.orgao_id, area = r.area, materia = r.materia
+   set disciplina_id = r.disciplina_id, banca_id = r.banca_id, orgao_id = r.orgao_id
   from (
-    select x.id, d.id as disciplina_id, b.id as banca_id, o.id as orgao_id,
-           case when x.dono is null and d.id is not null then d.area else x.area end as area,
-           case when x.dono is null and d.id is not null then d.nome else x.materia end as materia
+    select x.id, d.id as disciplina_id, b.id as banca_id, o.id as orgao_id
       from public.questoes x
       left join public.disciplinas_apelidos ap
              on ap.area_norm = public.taxo_norm(x.area) and ap.nome_norm = public.taxo_norm(x.materia)
@@ -243,8 +246,7 @@ update public.questoes q
       left join public.orgaos o on o.nome_norm = public.taxo_norm(x.orgao)
   ) r
  where r.id = q.id
-   and (q.disciplina_id, q.banca_id, q.orgao_id, q.area, q.materia)
-       is distinct from (r.disciplina_id, r.banca_id, r.orgao_id, r.area, r.materia);
+   and (q.disciplina_id, q.banca_id, q.orgao_id) is distinct from (r.disciplina_id, r.banca_id, r.orgao_id);
 
 -- ---------------------------------------------------------------------
 -- 4) Gatilhos em questoes e questao_assuntos
@@ -361,7 +363,7 @@ begin
   -- n_para = as que já usam o nome novo.
   with c as (
     select s.id,
-           count(*) filter (where q.dono is null and q.disciplina_id = p_disc) as n_de,
+           count(*) filter (where q.dono is null and q.disciplina_id = p_disc and public.simulado_materia(q.materia) = p_de) as n_de,
            count(*) filter (where public.simulado_materia(q.materia) = p_de
                               and not (q.dono is null and coalesce(q.disciplina_id = p_disc, false))) as resto,
            count(*) filter (where public.simulado_materia(q.materia) = p_para) as n_para
@@ -397,6 +399,35 @@ begin
   return jsonb_build_object('simulados', v_s, 'cadernos', v_c);
 end $$;
 revoke all on function public.taxo_propagar_nome(int, text, text, text) from public, anon, authenticated;
+
+-- ---------------------------------------------------------------------
+-- 5b) Grafia única nas oficiais que já existiam ("DIREITO PENAL" e "Direito
+-- Penal" viram uma só). Antes de trocar o texto, leva os filtros dos cadernos
+-- e os pesos dos simulados em andamento para o nome novo.
+-- ---------------------------------------------------------------------
+do $$
+declare v record;
+begin
+  update public.cadernos c set filtros = c.filtros || jsonb_build_object('area', x.nova)
+    from (select distinct q.area as velha, d.area as nova
+            from public.questoes q join public.disciplinas d on d.id = q.disciplina_id
+           where q.dono is null and q.area <> d.area) x
+   where c.filtros ->> 'area' = x.velha and coalesce(c.filtros ->> 'src', '') <> 'minha';
+  for v in
+    select distinct d.id, d.area, public.simulado_materia(q.materia) as velha, d.nome as nova
+      from public.questoes q join public.disciplinas d on d.id = q.disciplina_id
+     where q.dono is null and q.materia is distinct from d.nome
+     order by 1, 3
+  loop
+    perform public.taxo_propagar_nome(v.id, v.area, v.velha, v.nova);
+    -- um por vez: a média dos pesos conta quantas questões já usam o nome novo
+    update public.questoes set area = v.area, materia = v.nova
+     where dono is null and disciplina_id = v.id and public.simulado_materia(materia) = v.velha;
+  end loop;
+  update public.questoes q set area = d.area, materia = d.nome
+    from public.disciplinas d
+   where d.id = q.disciplina_id and q.dono is null and (q.area, q.materia) is distinct from (d.area, d.nome);
+end $$;
 
 create or replace function public.taxo_disciplina_json(p_id int)
 returns jsonb language sql stable security definer set search_path = '' as $$

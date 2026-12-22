@@ -146,6 +146,13 @@ test('assinar: reaproveita, busca link e troca a cobrança pendente', async () =
   // a pendente acabou de ser paga
   const e = mundo({ 'POST /rest/v1/rpc/pagamento_iniciar': () => J(200, limpar), 'GET /v3/subscriptions/sub_v/payments': () => J(200, { data: [{ status: 'RECEIVED' }] }) });
   assert.equal((await e.pedir(ASSINAR)).status, 409);
+  // não deu para saber se foi paga: não apaga nem cria
+  const f = mundo({ 'POST /rest/v1/rpc/pagamento_iniciar': () => J(200, limpar), 'GET /v3/subscriptions/sub_v/payments': () => J(500, {}) });
+  assert.equal((await f.pedir(ASSINAR)).status, 502);
+  assert.equal(f.fez('DELETE /v3/subscriptions/sub_v').length + f.fez('POST /v3/subscriptions').length + f.fez('POST /rest/v1/rpc/pagamento_cancelada').length, 0);
+  // já não existe no Asaas: segue e cria outra
+  const g = mundo({ ...troca, 'GET /v3/subscriptions/sub_v/payments': () => J(404, {}), 'DELETE /v3/subscriptions/sub_v': () => J(404, {}) });
+  assert.equal((await g.pedir(ASSINAR)).status, 200);
 });
 
 test('assinar: se o pedido mudou no caminho, a assinatura recém-criada é apagada', async () => {

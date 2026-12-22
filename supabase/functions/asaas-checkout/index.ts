@@ -130,7 +130,8 @@ export function criarHandler({ env, fetch: buscar = fetch, esperar = ms => new P
   }
   async function cobrancas(amb, ref) {
     const r = await asaas(amb, 'GET', '/subscriptions/' + enc(ref) + '/payments');
-    return r.ok && r.dados && Array.isArray(r.dados.data) ? r.dados.data : null;
+    if (r.status === 404) return [];   // assinatura não existe mais no Asaas
+    return r.ok && r.dados && Array.isArray(r.dados.data) ? r.dados.data : null;   // null = não deu para saber
   }
   async function buscarLink(amb, ref) {
     for (let i = 0; i < 3; i++) {   // a 1ª cobrança pode demorar um instante para aparecer
@@ -215,7 +216,8 @@ export function criarHandler({ env, fetch: buscar = fetch, esperar = ms => new P
       } else conferirAmbiente(info.ambiente);
       let link = null;
       if (info.acao === 'limpar') {
-        const pagas = info.assinatura_ref ? (await cobrancas(info.ambiente, info.assinatura_ref) || []) : [];
+        const pagas = info.assinatura_ref ? await cobrancas(info.ambiente, info.assinatura_ref) : [];
+        if (!pagas) throw new Falha(502, 'Não foi possível conferir sua cobrança anterior. Nada mudou: tente de novo em instantes.');
         if (pagas.some(p => p && ['CONFIRMED', 'RECEIVED', 'RECEIVED_IN_CASH'].includes(p.status))) {
           throw new Falha(409, 'Já recebemos um pagamento da cobrança anterior. Aguarde a confirmação antes de gerar outra.');
         }

@@ -5,9 +5,9 @@ Formato: data · fase · o que mudou · arquivos · migrações · testes.
 ## 22/12/2026 — Sprint 6 (Asaas em sandbox, figuras no Storage, taxonomia)
 
 - **O que foi implementado:** assinatura recorrente via Asaas com checkout, webhook idempotente, cancelamento, estorno e inadimplência, desligada e em sandbox (só administradores); figuras das questões em bucket privado com URL assinada e envio pelo painel; bancas, órgãos, matérias e assuntos normalizados, com renomear, mesclar e classificar questões no painel e filtro "Assunto" para o estudante.
-- **Arquivos:** `index.html`, `admin.html`, `supabase/functions/`, `supabase/config.toml`; migrações 0016–0018; testes `14`–`16` do banco, `tests/unit/pagamentos`, E2E `pagamentos`, `storage`, `taxonomia`; CI (job `funcoes`); `docs/15_PAGAMENTOS_ASAAS.md`.
+- **Arquivos:** `index.html`, `admin.html`, `supabase/functions/`, `supabase/config.toml`; migrações 0016–0018; testes `14`–`17` do banco, `tests/unit/pagamentos`, E2E `pagamentos`, `storage`, `taxonomia`; CI (job `funcoes`); `docs/15_PAGAMENTOS_ASAAS.md`.
 - **Migrações (depois do site publicado, em ordem):** `20261218000016_pagamentos.sql`, `20261218000017_storage_imagens.sql`, `20261218000018_taxonomia.sql`. Juntas em `/mnt/project-files/sprint6/sprint6_migracoes_0016_a_0018.sql`.
-- **Testes:** banco 17/17 arquivos ok; funções 15/15; E2E 124/124. As 611 questões reais receberam matéria, banca e órgão em banco local.
+- **Testes:** banco 18/18 arquivos ok; funções 15/15; E2E 124/124. As 611 questões reais receberam matéria, banca e órgão em banco local.
 - **Limitações:** nada foi testado no Supabase, no Deno nem no Asaas reais; sem reconciliação diária; nenhuma questão tem assunto ainda (classificação manual no painel); `imagens.dados` continua no banco.
 
 ## 21/12/2026 — Sprint 5 (cadernos, simulados v1, landing e onboarding)
