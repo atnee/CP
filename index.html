@@ -2603,12 +2603,12 @@ async function seedBank() {
     const q = (d.q || []).map((x, i) => ({ id: x.id, area: x.area, banca: x.banca, orgao: x.orgao, ano: x.ano, cargo: x.cargo, prova: x.prova, num: String(x.num ?? ''), materia: x.materia, tipo: x.tipo, ctx: x.ctx || '', enun: x.enun, alts: x.alts || null, gab: x.gab, img: x.img || [], fonte: x.fonte || '', ordem: i + 1 }));
     const im = Object.entries(d.img || {}).map(([id, dados]) => ({ id, dados }));
     const steps = Math.ceil(q.length / 60) + Math.ceil(im.length / 8);
-    let done = 0, res = null;
-    const call = async body => { res = await sbRest('rpc/carregar_oficiais', { method: 'POST', body }); done++; SEED.msg = `Enviando para o banco… ${Math.round(100 * done / steps)}%`; const el = $('#seedMsg'); if (el) el.textContent = SEED.msg; };
+    let done = 0, res = null, pul = 0;
+    const call = async body => { res = await sbRest('rpc/carregar_oficiais', { method: 'POST', body }); pul += +(res && res.puladas) || 0; done++; SEED.msg = `Enviando para o banco… ${Math.round(100 * done / steps)}%`; const el = $('#seedMsg'); if (el) el.textContent = SEED.msg; };
     for (let i = 0; i < q.length; i += 60) await call({ p_questoes: q.slice(i, i + 60), p_imagens: [] });
     for (let i = 0; i < im.length; i += 8) await call({ p_questoes: [], p_imagens: im.slice(i, i + 8) });
     SEED.busy = false; SEED.msg = '';
-    toast(`Pronto: ${res ? res.questoes : q.length} questões e ${res ? res.imagens : im.length} figuras no banco.`, 'ok');
+    toast(`Pronto: ${res ? res.questoes : q.length} questões e ${res ? res.imagens : im.length} figuras no banco.${pul ? ` ${pul} ${pul === 1 ? 'questão editada' : 'questões editadas'} no painel ${pul === 1 ? 'foi mantida' : 'foram mantidas'} como ${pul === 1 ? 'está' : 'estão'}.` : ''}`, 'ok');
     await loadBank();
   } catch (e) {
     SEED.busy = false;
