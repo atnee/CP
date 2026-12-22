@@ -407,10 +407,11 @@ details.fmt pre{background:var(--input-bg);border:1px solid var(--border);border
 @media (max-width:768px){
   .app{display:flex;flex-direction:column}
   .topbar{order:1;padding:calc(10px + env(safe-area-inset-top)) 14px 8px;gap:8px}
-  .side{order:2;position:sticky;top:0;height:auto;flex-direction:row;align-items:center;gap:2px;padding:6px 8px;border-right:0;border-bottom:1px solid var(--border);border-top:1px solid var(--border);background:var(--bar-solid);overflow:visible}
+  .side{order:2;position:sticky;top:0;height:auto;flex-direction:row;align-items:center;gap:2px;padding:6px 8px;border-right:0;border-bottom:1px solid var(--border);border-top:1px solid var(--border);background:var(--bar-solid);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+  .side::-webkit-scrollbar{display:none}
   main{order:3;padding:14px 14px calc(40px + env(safe-area-inset-bottom))}
   .brand,.side-title,.nav-label,.side-sep{display:none}
-  .nav-list{flex-direction:row;gap:2px;flex:1;justify-content:space-around}
+  .nav-list{flex-direction:row;gap:2px;flex:1 0 auto;justify-content:space-around}
   .side .nav-btn{width:44px;padding:0;justify-content:center;flex:none}
   .side .nav-btn[data-tab=dashboard]{display:none}
   .side .backup-group{display:flex;flex:none;gap:2px;border-left:1px solid var(--border);padding-left:4px;justify-content:flex-end}
@@ -1722,6 +1723,14 @@ function avatarHTML(cls = '') {
 }
 
 /* ---------- menu lateral / barra ---------- */
+/* no celular o menu é uma barra que rola para o lado: deixa a aba atual à vista */
+function navMostrarAtual() {
+  const side = $('#side'), b = $('.nav-btn[aria-current=page]', side);
+  if (!b || side.scrollWidth <= side.clientWidth) return;
+  const s = side.getBoundingClientRect(), r = b.getBoundingClientRect();
+  if (r.left < s.left + 8) side.scrollLeft += r.left - s.left - 52;
+  else if (r.right > s.right - 8) side.scrollLeft += r.right - s.right + 52;
+}
 function renderSide() {
   const has = S.editais.length > 0;
   $('#side').innerHTML = `
@@ -1742,6 +1751,7 @@ function renderSide() {
     <div class="sync-state" id="syncState" data-st="${SYNC.status}" role="status">${syncLabel()}</div>
     ${SB.sess ? `<div class="acct"><span class="acct-mail" title="${esc(SB.sess.user.email || '')}">${esc(SB.sess.user.email || '')}</span><button class="linkbtn" data-act="conta-abrir">Minha conta</button><button class="linkbtn" data-act="logout">Sair</button></div>` : ''}
     ${contaLinksLegais('side-legal') /* conta/LGPD (Sprint 2) */}`;
+  navMostrarAtual();
 }
 
 function renderTop() {

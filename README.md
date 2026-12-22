@@ -31,6 +31,10 @@ Arquivos em `supabase/migrations/` são aplicados **em ordem**, depois do `01_es
 - `20261218000016_pagamentos.sql`: assinatura via Asaas (Sprint 6), desligada e em sandbox por padrão. Usa as Edge Functions de `supabase/functions/`. Passo a passo em `docs/15_PAGAMENTOS_ASAAS.md`.
 - `20261218000017_storage_imagens.sql`: bucket privado `figuras` no Storage (Sprint 6). Depois de aplicar, abra Painel > Figuras e clique em "Enviar figuras para o Storage"; os originais continuam na tabela `imagens`.
 - `20261218000018_taxonomia.sql`: bancas, órgãos, matérias e assuntos normalizados (Sprint 6), aba Taxonomia no painel e filtro por assunto. Se rodar de novo a 0004, a 0013 ou a 0014, rode a 0018 depois.
+- `20261218000019_admin_questoes.sql`: aba Questões no painel (cadastro, revisão, importação) e fim do acesso do aluno a oficiais fora do ar (Sprint 7). Se rodar de novo a 0002, 0003, 0005, 0008 ou 0009, rode a 0019 depois.
+- `20261218000020_relatorio_simulado.sql`: refazer simulado e relatório com comparação entre tentativas (Sprint 7). Se rodar de novo a 0014, rode a 0018 e a 0020 depois.
+- `20261218000021_reconciliacao.sql`: conferência dos pagamentos com o Asaas (Sprint 7), usada pela Edge Function `asaas-reconciliar`; nada roda sozinho até ser agendado.
+- `20261218000022_assuntos_oficiais.sql`: assuntos das 611 questões oficiais (Sprint 7). Arquivo gerado de `dados/assuntos.json` por `python3 supabase/scripts/gerar_assuntos.py`.
 
 ## Página inicial (landing) e onboarding (Sprint 5)
 
