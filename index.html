@@ -14,6 +14,7 @@
 <link rel="icon" type="image/png" href="assets/simbolo-gabariva.png">
 <link rel="stylesheet" href="assets/gabariva.css?v=1">
 <script src="assets/marca.js?v=1"></script>
+<script src="assets/erros.js?v=1"></script>
 <script>
   try {
     var _s = JSON.parse(localStorage.getItem('estudosConcurso.v1') || 'null');
@@ -711,7 +712,7 @@ body.q-foco #view:has(.qb){max-width:900px;margin:0 auto;padding-top:calc(16px +
 .sim .card+.card,.sim section+section{margin-top:16px}
 .sim-aviso,.cad-salvas{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-bottom:16px}
 .sim-aviso>div,.cad-salvas>div{flex:1 1 240px}
-.des .view-head .qseg{flex:none}.des-escopo{margin-bottom:8px}.des-escopo .linkbtn,.como .linkbtn{padding:0;min-height:0}
+.des .view-head .qseg{flex:none}.des-escopo{margin-bottom:8px}.des-escopos{margin-bottom:10px}.des-escopos .qseg-b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.des-mats{margin-bottom:12px}.des-mats summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--link);font-weight:600}.des-mats p{margin:4px 0}.des-escopo .linkbtn,.como .linkbtn{padding:0;min-height:0}
 .des-kpi .linkbtn{font-size:14px;padding:8px 0}
 .sim-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;align-items:start}
 .sim-form>label,.sim-escolha>label,.sim-pesos-g>label{display:grid;gap:4px;font-size:14px;font-weight:600}
@@ -831,6 +832,7 @@ body.q-foco #view:has(.qb){max-width:900px;margin:0 auto;padding-top:calc(16px +
    Constantes
    ========================================================= */
 const MARCA = window.MARCA;   // assets/marca.js
+const ERROS = window.ERROS || { iniciar() {}, soltar() {}, http() {} };   // assets/erros.js (um bloqueador pode barrar)
 const KEY = 'estudosConcurso.v1';
 const PDFJS = 'vendor/pdfjs-3.11.174/';
 const LEVELS = [
@@ -4097,6 +4099,7 @@ async function sbRest(path, { method = 'GET', body, prefer, range } = {}) {
   };
   let r = await go();
   if (r.status === 401 && SB.sess) { await sbRefresh(); r = await go(); }
+  ERROS.http(r.status, path);   // Sprint 8: aviso de erro do servidor
   if (!r.ok && r.status !== 416) { const e = new Error('http ' + r.status + ' ' + (await r.text().catch(() => ''))); e.status = r.status; throw e; }
   if (r.status === 416) return [];
   const t = await r.text();
@@ -4225,8 +4228,11 @@ const ansToRow = (uid, id, a) => ({ user_id: uid, questao_id: id, marcada: a.a, 
 const rowToAns = r => ({ a: r.marcada, ok: !!r.acertou, ts: Date.parse(r.respondida_em) || 0, c: r.acertos || 0, e: r.erros || 0 });
 const customToRow = (uid, q) => ({ id: q.id, dono: uid, src: 'minha', area: q.area, banca: q.banca, orgao: q.orgao, ano: q.ano, cargo: q.cargo, prova: q.prova, num: String(q.num ?? ''), materia: q.materia, tipo: q.tipo, ctx: q.ctx, enun: q.enun, alts: q.alts, gab: q.gab, img: [], fonte: '', obs: q.obs || '' });
 
+/* aviso de erros do site (Sprint 8, migração 0026; ver assets/erros.js) */
+ERROS.iniciar({ pagina: 'app', logado: () => !!SB.sess, enviar: b => sbRest('rpc/registrar_erro', { method: 'POST', body: b }) });
 async function startSession() {
   const uid = SB.sess.user.id;
+  ERROS.soltar();
   let dono = null; try { dono = localStorage.getItem(DONO_KEY); } catch (e) {}
   if (dono && dono !== uid) { S = blank(); saveLocal(); }
   try { localStorage.setItem(DONO_KEY, uid); } catch (e) {}
@@ -5067,35 +5073,46 @@ document.addEventListener('change', e => {
    Separa a 1ª tentativa de cada questão (estimativa honesta para a prova) das
    repetições (memória). Nada é inventado: sem tentativas, estado vazio; banco
    sem a 0012 → aviso e um resumo do que este navegador já guarda (S.qb.ans). */
-const DES = { dias: 30, dados: null, chave: null, carregando: null, erro: '', ausente: false, tabela: false, grupo: 'materia' };
+const DES = { dias: 30, dados: null, chave: null, carregando: null, erro: '', ausente: false, tabela: false, grupo: 'materia', escopo: 'conta', semEdital: false };
 const DES_PERIODOS = [7, 30, 90];
-function desLimpar() { DES.dados = null; DES.chave = null; DES.carregando = null; DES.erro = ''; DES.ausente = false; }
+function desLimpar() { DES.dados = null; DES.chave = null; DES.carregando = null; DES.erro = ''; DES.ausente = false; DES.semEdital = false; }
 /* o banco agrupa por dia em America/Sao_Paulo: o período usa a mesma data */
 function hojeBR() { if (TODAY_OVERRIDE) return TODAY_OVERRIDE; try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch (e) { return today(); } }
 function desPeriodo() { const ate = hojeBR(); return { p_de: addDays(ate, -(DES.dias - 1)), p_ate: ate }; }
+/* Por edital (Sprint 8, migração 0027): as respostas não guardam o edital, então o recorte é
+   pelas matérias. O servidor compara os nomes das disciplinas com as matérias do banco. */
+const desEdital = () => { const ed = DES.escopo === 'edital' && !DES.semEdital ? active() : null; return ed && ed.disciplinas.length ? ed : null; };
+function desPedido() {
+  const per = desPeriodo(), ed = desEdital();
+  if (!ed) return { rpc: 'meu_desempenho', body: per, chave: per.p_de + '|' + per.p_ate };
+  const nomes = ed.disciplinas.map(d => d.nome).slice(0, 200);
+  return { rpc: 'meu_desempenho_edital', body: { p_disciplinas: nomes, ...per }, chave: per.p_de + '|' + per.p_ate + '|' + JSON.stringify(nomes) };
+}
 function desGarantir() {
   if (DES.ausente || !SB.sess) return;
-  const per = desPeriodo(), chave = per.p_de + '|' + per.p_ate;
+  const ped = desPedido(), chave = ped.chave;
   if (chave === DES.chave || DES.carregando === chave) return;
   if (DES.erro && DES.chaveErro === chave) return;
-  desCarregar(per, chave);
+  desCarregar(ped, chave);
 }
-async function desCarregar(per, chave) {
+async function desCarregar(ped, chave) {
   DES.carregando = chave; DES.erro = '';
   try {
-    const r = await sbRest('rpc/meu_desempenho', { method: 'POST', body: per });
+    const r = await sbRest('rpc/' + ped.rpc, { method: 'POST', body: ped.body });
     if (DES.carregando !== chave) return;   // pedido antigo (trocou o período)
     DES.dados = r && typeof r === 'object' && r.totais ? r : null; DES.chave = chave;
     if (!DES.dados) { DES.erro = 'Resposta inesperada do servidor.'; DES.chaveErro = chave; }
   } catch (e) {
     if (DES.carregando !== chave) return;
-    if (rpcFaltando(e)) { DES.ausente = true; SB.rpcAusente.add('meu_desempenho'); }
+    if (rpcFaltando(e) && ped.rpc === 'meu_desempenho_edital') { DES.semEdital = true; DES.escopo = 'conta'; toast('O desempenho por edital ainda não está disponível no servidor.', 'err'); }
+    else if (rpcFaltando(e)) { DES.ausente = true; SB.rpcAusente.add('meu_desempenho'); }
     else { DES.erro = 'Não foi possível carregar o desempenho agora. Verifique a conexão e tente de novo.'; DES.chaveErro = chave; console.warn(e); }
   } finally { if (DES.carregando === chave) DES.carregando = null; }
   if (ui.tab === 'desempenho') renderView();
 }
 function desClick(act, el) {
   if (act === 'des-periodo') { const n = +el.dataset.v; if (DES_PERIODOS.includes(n) && n !== DES.dias) { DES.dias = n; DES.erro = ''; renderView(); } }
+  else if (act === 'des-escopo') { if (['conta', 'edital'].includes(el.dataset.v) && el.dataset.v !== DES.escopo) { DES.escopo = el.dataset.v; DES.erro = ''; renderView(); const b = $(`[data-act="des-escopo"][data-v="${DES.escopo}"]`); if (b) b.focus(); } }
   else if (act === 'des-tabela') { DES.tabela = !DES.tabela; renderView(); const b = $('[data-act="des-tabela"]'); if (b) b.focus(); }
   else if (act === 'des-grupo') { if (['materia', 'banca', 'area'].includes(el.dataset.v)) { DES.grupo = el.dataset.v; renderView(); const b = $(`[data-act="des-grupo"][data-v="${DES.grupo}"]`); if (b) b.focus(); } }
   else if (act === 'des-recarregar') { DES.erro = ''; DES.chaveErro = null; DES.chave = null; renderView(); }
@@ -5215,6 +5232,21 @@ function desLocal() {
     ${corpo}
   </section>`;
 }
+function desEscopoHTML() {
+  const ed = active(), seg = ed && ed.disciplinas.length && !DES.semEdital && !DES.ausente && SB.sess, noEd = !!desEdital();
+  const op = (v, l) => `<button type="button" class="qseg-b" data-act="des-escopo" data-v="${v}" aria-pressed="${(v === 'edital') === noEd}">${esc(l)}</button>`;
+  const x = noEd && DES.dados && DES.chave === desPedido().chave ? DES.dados.edital : null;
+  const lista = l => l.map(esc).join(', ');
+  let txt;
+  if (!noEd) txt = `Inclui todas as questões da sua conta, de qualquer edital.${ed ? ` O progresso de ${esc(ed.name)} está em <button type="button" class="linkbtn" data-act="tab" data-tab="dashboard">Início</button>.` : ''}`;
+  else if (!x) txt = 'Só as matérias do banco de questões com o mesmo nome das disciplinas deste edital.';
+  else txt = x.materias.length ? `Conta ${plural(x.materias.length, 'matéria', 'matérias')} do banco com o nome das disciplinas deste edital, de qualquer prova.` : 'Nenhuma disciplina deste edital tem o nome de uma matéria do banco de questões.';
+  return `${seg ? `<div class="qseg des-escopos" role="group" aria-label="Quais questões contar">${op('conta', 'Conta inteira')}${op('edital', ed.name)}</div>` : ''}
+    <p class="muted des-escopo" id="desEscopo">${txt}</p>
+    ${x && (x.materias.length || x.sem_correspondencia.length) ? `<details class="des-mats" id="desMats"><summary>Ver as matérias</summary>
+      ${x.materias.length ? `<p><strong>Contadas:</strong> ${lista(x.materias)}.</p>` : ''}
+      ${x.sem_correspondencia.length ? `<p><strong>Sem matéria igual no banco:</strong> ${lista(x.sem_correspondencia)}.</p>` : ''}</details>` : ''}`;
+}
 function viewDesempenho() {
   desGarantir();
   const per = DES_PERIODOS.map(n => `<button type="button" class="qseg-b" data-act="des-periodo" data-v="${n}" aria-pressed="${DES.dias === n}">${n} dias</button>`).join('');
@@ -5222,9 +5254,9 @@ function viewDesempenho() {
   const topo = `<div class="view-head"><div><h1 class="view-title">Desempenho</h1>
       <p class="view-sub">Suas respostas de ${fmtDMY(pp.p_de)} a ${fmtDMY(pp.p_ate)}.</p></div>
       <div class="qseg" role="group" aria-label="Período">${per}</div></div>
-    <p class="muted des-escopo">Inclui todas as questões da sua conta: as respostas não são separadas por edital.${active() ? ` O progresso de ${esc(active().name)} está em <button type="button" class="linkbtn" data-act="tab" data-tab="dashboard">Início</button>.` : ''}</p>`;
+    ${desEscopoHTML()}`;
   let corpo;
-  const d = DES.dados, chaveAtual = (() => { const p = desPeriodo(); return p.p_de + '|' + p.p_ate; })();
+  const d = DES.dados, chaveAtual = desPedido().chave;
   if (DES.ausente) corpo = desLocal();
   else if (!SB.sess) corpo = '<p class="empty">Entre na sua conta para ver o desempenho.</p>';
   else if (DES.erro) corpo = `<section class="card des-sec" role="alert"><p>${esc(DES.erro)}</p><button type="button" class="btn" data-act="des-recarregar">Tentar de novo</button></section>`;
@@ -5235,6 +5267,8 @@ function viewDesempenho() {
 function desConteudo(d) {
   const t = d.totais, p1 = t.primeira || {}, rp = t.repeticao || {}, sq = d.sequencia || {}, cp = d.comparacao || {}, ea = d.estado_atual || {};
   const semHist = !(+t.tentativas) && !((d.calendario && d.calendario.dias) || []).length && !(+sq.maior);
+  const doEd = !!d.edital;
+  if (semHist && doEd) return `<section class="card des-sec" id="desVazio"><p class="empty">${d.edital.materias.length ? 'Você ainda não respondeu questões das matérias deste edital.' : 'Sem matéria em comum não há o que somar aqui. Veja o desempenho da conta inteira.'}</p></section>`;
   if (semHist) return `<section class="card des-sec" id="desVazio"><p class="empty">Você ainda não respondeu questões${(+ea.questoes_respondidas) ? ' com o histórico novo' : ''}. Resolva algumas no banco de questões e o seu desempenho aparece aqui.</p><div style="text-align:center"><button type="button" class="btn btn-primary" data-act="tab" data-tab="questoes">${ICON.questoes} Ir para Questões</button></div></section>`;
   const ref = `vs. ${plural(+d.periodo.dias || DES.dias, 'dia anterior', 'dias anteriores')}`;
   const ant = cp.anterior || {}, dl = cp.delta || {};
@@ -5259,7 +5293,7 @@ function desConteudo(d) {
       <p>mediana · média ${desTempo(t.tempo && t.tempo.medio_ms)} (${plural(+(t.tempo && t.tempo.n_com_tempo) || 0, 'resposta cronometrada', 'respostas cronometradas')})</p>
       <p>≈ ${fmtH(t.horas_estudo)} resolvendo questões</p></div>
     <div class="card des-kpi" id="desKpiSeq"><h3>Constância</h3><span class="des-num">${plural(+sq.atual || 0, 'dia', 'dias')}</span>
-      <p>seguidos${sq.estudou_hoje ? ' (com hoje)' : (+sq.atual ? ' (até ontem, estude hoje para manter)' : '')} · recorde ${plural(+sq.maior || 0, 'dia', 'dias')}</p>
+      <p>seguidos${doEd ? ' nestas matérias' : ''}${sq.estudou_hoje ? ' (com hoje)' : (+sq.atual ? ' (até ontem, estude hoje para manter)' : '')} · recorde ${plural(+sq.maior || 0, 'dia', 'dias')}</p>
       <p>${plural(+sq.dias_estudados_30 || 0, 'dia estudado', 'dias estudados')} nos últimos 30</p>
       ${sq.estudou_hoje ? '' : '<button type="button" class="linkbtn" data-act="tab" data-tab="questoes">Responder hoje</button>'}</div>
     <div class="card des-kpi" id="desKpiRevisar"><h3>Para revisar</h3><span class="des-num">${desNum(ea.ultima_errada)}</span>

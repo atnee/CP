@@ -54,7 +54,7 @@ end $$;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000017a2';
 do $$ declare n int; begin
   select count(*) into n from storage.objects;
-  if n <> 1 then raise exception 'FALHA: aluno deveria ver só o objeto do bucket figuras (viu %)', n; end if;
+  if n <> 0 then raise exception 'FALHA: aluno viu % objeto(s) sem questão visível (0024)', n; end if;
   begin insert into storage.objects (bucket_id, name) values ('figuras', 'x'); raise exception 'FALHA: aluno enviou';
   exception when insufficient_privilege then null; end;
   update storage.objects set metadata = '{}'; get diagnostics n = row_count;
@@ -63,8 +63,9 @@ do $$ declare n int; begin
   exception when insufficient_privilege then null; end;
   begin perform public.admin_imagens_situacao(); raise exception 'FALHA: aluno viu a situação';
   exception when insufficient_privilege then null; end;
-  if (select count(*) from (select id, dados from public.imagens) x) <> 2
-     or (select count(*) from (select id, caminho from public.imagens) x) <> 2 then raise exception 'FALHA: select em imagens'; end if;
+  -- colunas liberadas, mas nenhuma linha: as figuras do teste não são de questão visível (0024)
+  if (select count(*) from (select id, dados from public.imagens) x) <> 0
+     or (select count(*) from (select id, caminho from public.imagens) x) <> 0 then raise exception 'FALHA: select em imagens'; end if;
   raise notice 'ok  aluno lê só o bucket figuras e as imagens; admin envia e substitui; ninguém apaga; RPCs só para admin';
 end $$;
 

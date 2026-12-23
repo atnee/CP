@@ -21,6 +21,7 @@
 </script>
 <link rel="icon" href="assets/simbolo-gabariva.png">
 <link rel="stylesheet" href="assets/gabariva.css?v=1">
+<script src="assets/erros.js?v=1"></script>
 <style>
 /* Variáveis em assets/gabariva.css; componentes próprios do painel abaixo */
 *,*::before,*::after{box-sizing:border-box;min-width:0}
@@ -189,6 +190,11 @@ legend{font-size:13px;font-weight:700;color:var(--muted);padding:0 6px}
 .input[aria-invalid=true]{border-color:var(--danger)}
 @media(max-width:900px){.qst-ed{grid-template-columns:minmax(0,1fr)}.qst-previa{position:static;max-height:none}}
 /* ==== fim: questões (Sprint 7) ==== */
+.ass-res{display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:14px}
+.ass-item .linha,.err-item .linha{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.ass-item p,.err-item p{margin-top:8px;overflow-wrap:anywhere}
+.ass-item .botoes,.err-item .botoes{margin-top:12px}
+.err-item code{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -198,6 +204,7 @@ legend{font-size:13px;font-weight:700;color:var(--muted);padding:0 6px}
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 <script>
 'use strict';
+window.ERROS = window.ERROS || { iniciar() {}, soltar() {}, http() {} };   // assets/erros.js (um bloqueador pode barrar)
 /* =========================================================
    Painel administrativo v1 (Sprint 3)
    Usa a sessão que o app (index.html) guarda em localStorage
@@ -227,9 +234,11 @@ const SECOES = [
   { id: 'auditoria',   rotulo: 'Auditoria',          papeis: ['admin', 'suporte'] },
   { id: 'indicadores', rotulo: 'Indicadores',        papeis: ['admin'] },
   { id: 'planos',      rotulo: 'Planos e cobrança',  papeis: ['admin'] },  // planos e cobrança (Sprint 4)
+  { id: 'assinaturas', rotulo: 'Assinaturas',        papeis: ['admin', 'suporte'] },   // Sprint 8
   { id: 'figuras',     rotulo: 'Figuras',            papeis: ['admin'] },  // Storage (Sprint 6)
   { id: 'taxonomia',   rotulo: 'Taxonomia',          papeis: ['admin', 'editor'] },   // taxonomia (Sprint 6)
-  { id: 'questoes',    rotulo: 'Questões',           papeis: ['admin', 'editor'] }   // questões (Sprint 7)
+  { id: 'questoes',    rotulo: 'Questões',           papeis: ['admin', 'editor'] },  // questões (Sprint 7)
+  { id: 'erros',       rotulo: 'Erros',              papeis: ['admin'] }   // Sprint 8
 ];
 
 const A = {
@@ -241,6 +250,8 @@ const A = {
   fig: { sit: null, erro: '', semMigracao: false, carregado: false, enviando: false, feitos: 0, total: 0, ok: 0, erros: [], fim: '' },   // Storage (Sprint 6)
   pla: { planos: [], erro: '', semMigracao: false, carregado: false, cobranca: null, cfgErro: '',
          busca: '', usuarios: [], buscaErro: '', buscou: false, sel: null, ass: null, assErro: '', assCarregando: false },
+  asn: { filtros: { situacao: 'vigente', plano: '', origem: '', busca: '' }, itens: [], resumo: null, planos: [], total: 0, proximo: null, erro: '', semMigracao: false, carregado: false },   // Sprint 8
+  err: { situacao: 'abertos', dados: null, erro: '', semMigracao: false, carregado: false },   // Sprint 8
   tax: { dados: null, erro: '', carregado: false, sel: null, assEd: null, marcadas: new Set(),
          q: { sem: true, texto: '', itens: [], proximo: null, total: 0, erro: '', carregando: false } },   // taxonomia (Sprint 6)
   qst: { modo: 'lista', filtros: { situacao: '', area: '', disciplina: '', banca: '', ano: '', tipo: '', texto: '' }, itens: [], contagem: {}, total: 0, proximo: null, erro: '', carregado: false,
@@ -277,6 +288,7 @@ async function rest(path, { method = 'GET', body } = {}) {
   if (r.status === 401 && A.sess) { await renovar(); r = await go(); }
   const t = await r.text();
   let j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
+  ERROS.http(r.status, path);   // Sprint 8
   if (!r.ok) { const e = new Error((j && j.message) || ('Erro ' + r.status)); e.status = r.status; e.code = j && j.code; e.hint = j && j.hint; throw e; }
   return j;
 }
@@ -340,7 +352,7 @@ function render() {
   renderTopo();
   if (!A.secoes.length) return;
   const abas = A.secoes.map(s => `<button role="tab" id="aba-${s.id}" aria-controls="painel" aria-selected="${A.atual === s.id}" data-act="secao" data-secao="${s.id}">${esc(s.rotulo)}</button>`).join('');
-  const corpo = { denuncias: viewDenuncias, usuarios: viewUsuarios, auditoria: viewAuditoria, indicadores: viewIndicadores, planos: viewPlanos, figuras: viewFiguras, taxonomia: viewTaxonomia, questoes: viewQuestoes }[A.atual]();
+  const corpo = { denuncias: viewDenuncias, usuarios: viewUsuarios, auditoria: viewAuditoria, indicadores: viewIndicadores, planos: viewPlanos, figuras: viewFiguras, taxonomia: viewTaxonomia, questoes: viewQuestoes, assinaturas: viewAssinaturas, erros: viewErros }[A.atual]();
   $('#conteudo').innerHTML = `<nav class="abas" role="tablist" aria-label="Seções do painel">${abas}</nav>
     <section id="painel" role="tabpanel" aria-labelledby="aba-${A.atual}" data-secao="${A.atual}">${corpo}</section>`;
 }
@@ -348,8 +360,8 @@ function irPara(id) {
   if (!A.secoes.some(s => s.id === id)) return;
   if (qstSegurar(id)) return;   // questões (Sprint 7): edição não salva
   A.atual = id; render();
-  const carregar = { denuncias: carregarDenuncias, usuarios: carregarUsuarios, auditoria: carregarAuditoria, indicadores: carregarIndicadores, planos: carregarPlanos, figuras: carregarFiguras, taxonomia: carregarTaxonomia, questoes: carregarQuestoes }[id];
-  if (!A[{ denuncias: 'den', usuarios: 'usr', auditoria: 'aud', indicadores: 'ind', planos: 'pla', figuras: 'fig', taxonomia: 'tax', questoes: 'qst' }[id]].carregado) carregar();
+  const carregar = { denuncias: carregarDenuncias, usuarios: carregarUsuarios, auditoria: carregarAuditoria, indicadores: carregarIndicadores, planos: carregarPlanos, figuras: carregarFiguras, taxonomia: carregarTaxonomia, questoes: carregarQuestoes, assinaturas: carregarAssinaturas, erros: carregarErros }[id];
+  if (!A[{ denuncias: 'den', usuarios: 'usr', auditoria: 'aud', indicadores: 'ind', planos: 'pla', figuras: 'fig', taxonomia: 'tax', questoes: 'qst', assinaturas: 'asn', erros: 'err' }[id]].carregado) carregar();
 }
 const erroHTML = m => m ? `<div class="aviso err" role="alert">${esc(m)}</div>` : '';
 const opcoes = (mapa, sel, vazio) => (vazio !== undefined ? `<option value="">${esc(vazio)}</option>` : '') + Object.entries(mapa).map(([v, l]) => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(l)}</option>`).join('');
@@ -1026,6 +1038,117 @@ async function concederPlano(f) {
   } catch (e) { botao.disabled = false; erro(msgErro(e, MIG_PLANOS)); }
 }
 
+/* ==== assinaturas e erros (Sprint 8) ====
+   Lista geral de assinaturas (RPC da 0025; suporte só consulta) e erros do site (0026). */
+const MIG_ASN = '0025 (lista de assinaturas)', MIG_ERR = '0026 (registro de erros)';
+const ASN_SIT = { vigente: 'Vigentes', vencendo: 'Vencem em até 7 dias', inadimplente: 'Inadimplentes', encerrada: 'Encerradas' };
+const ASN_ORIGEM = { provedor: 'Assinatura paga', ...ORIGEM };
+const ASN_CICLO = { mensal: 'mensal', anual: 'anual' };
+function viewAssinaturas() {
+  const S = A.asn, f = S.filtros, r = S.resumo;
+  const cab = `<h1 class="view-title">Assinaturas</h1><p class="view-sub">Quem tem ou já teve plano, pago ou concedido. Contas sem assinatura (plano Grátis) não aparecem aqui.</p>`;
+  if (S.semMigracao) return cab + `<div class="aviso err" role="alert" id="asnSemMigracao">${esc(S.erro)} Enquanto isso, consulte uma conta por vez em Planos e cobrança.</div>`;
+  return cab + `${r ? `<p class="ass-res" id="asnResumo"><span>Vigentes: <strong class="num">${fmtN(r.vigentes)}</strong></span><span>Pagas: <strong class="num">${fmtN(r.pagas)}</strong></span><span>Vencem em até 7 dias: <strong class="num">${fmtN(r.vencendo)}</strong></span><span>Inadimplentes: <strong class="num">${fmtN(r.inadimplentes)}</strong></span></p>` : ''}
+    <form class="filtros" data-form="asn" role="search">
+      <label class="field" style="flex:1 1 220px"><span>E-mail</span><input class="input" type="search" name="busca" id="asnBusca" maxlength="200" value="${esc(f.busca)}" placeholder="parte do e-mail" autocomplete="off"></label>
+      <label class="field"><span>Situação</span><select class="input" name="situacao" id="asnSit">${opcoes(ASN_SIT, f.situacao, 'Todas')}</select></label>
+      <label class="field"><span>Plano</span><select class="input" name="plano" id="asnPlano">${opcoes(Object.fromEntries(S.planos.map(p => [p.id, p.nome])), f.plano, 'Todos')}</select></label>
+      <label class="field"><span>Origem</span><select class="input" name="origem" id="asnOrigem">${opcoes(ASN_ORIGEM, f.origem, 'Todas')}</select></label>
+      <button class="btn" type="submit">Filtrar</button></form>
+    ${erroHTML(S.erro)}
+    <p class="muted" role="status" id="asnTotal">${!S.carregado ? 'Carregando…' : S.erro ? '' : S.total ? taxQtd(S.total, 'assinatura', 'assinaturas') + ' com estes filtros' : 'Nenhuma assinatura com estes filtros.'}</p>
+    <ul class="lista" id="asnLista" style="margin-top:10px">${S.itens.map(asnItem).join('')}</ul>
+    ${S.proximo ? '<button class="btn mais" data-act="asn-mais" id="asnMais">Carregar mais</button>' : ''}`;
+}
+function asnItem(a) {
+  const adm = A.papel === 'admin', sit = a.vigente ? 'Vigente' : ['ativa', 'em_teste'].includes(a.situacao) ? 'Encerrada' : ST_ASS[a.situacao] || a.situacao;
+  const fim = !a.fim ? 'sem data de fim' : a.vigente ? (a.renova ? 'renova em ' : 'termina em ') + dataDia(a.fim) : 'terminou em ' + dataDia(a.fim);
+  return `<li class="card ass-item" data-asn="${esc(a.id)}">
+    <div class="linha"><strong style="overflow-wrap:anywhere">${esc(a.email || 'conta sem e-mail')}</strong><span class="badge">${esc(sit)}</span>${a.vencendo ? '<span class="badge">Vence em até 7 dias</span>' : ''}</div>
+    <p>${esc(a.plano_nome || a.plano_id)} · ${esc(rotuloOrigem(a.origem))}${ASN_CICLO[a.ciclo] ? ' ' + ASN_CICLO[a.ciclo] : ''}${a.concedido_por_email ? ' · concedida por ' + esc(a.concedido_por_email) : ''}</p>
+    <p class="muted">Desde ${esc(dataDia(a.inicio))} · ${esc(fim)}${a.cancelada_em ? ' · cancelada em ' + esc(dataDia(a.cancelada_em)) : ''}${a.inadimplente_desde ? ' · sem pagamento desde ' + esc(dataDia(a.inadimplente_desde)) : ''}</p>
+    ${a.observacao ? `<p class="muted">Observação: ${esc(a.observacao)}</p>` : ''}
+    ${adm ? `<div class="botoes"><button class="btn btn-sm" data-act="asn-conta" data-id="${esc(a.id)}" aria-label="Abrir a conta ${esc(a.email || '')}">Abrir conta</button>
+      ${a.vigente && a.origem !== 'provedor' ? `<button class="btn btn-sm btn-danger" data-act="asn-encerrar" data-id="${esc(a.id)}" aria-label="Encerrar a assinatura de ${esc(a.email || 'conta')}">Encerrar</button>` : ''}</div>` : ''}</li>`;
+}
+async function carregarAssinaturas(mais) {
+  const S = A.asn, seq = S.seq = (S.seq || 0) + 1;
+  try {
+    const f = {}; for (const [k, v] of Object.entries(S.filtros)) if (v) f[k] = v;
+    const r = await rpc('admin_assinaturas', { p_filtros: f, p_cursor: mais ? S.proximo : null, p_limite: 20 });
+    if (seq !== S.seq) return;
+    S.itens = mais ? S.itens.concat(r.itens || []) : (r.itens || []);
+    S.proximo = r.proximo || null; S.total = +r.total || 0; S.resumo = r.resumo || null; S.planos = r.planos || []; S.erro = ''; S.semMigracao = false;
+  } catch (e) { if (seq !== S.seq) return; S.semMigracao = rpcFaltando(e); S.erro = msgErro(e, MIG_ASN); if (!mais) { S.itens = []; S.proximo = null; S.total = 0; } }
+  S.carregado = true;
+  if (A.atual !== 'assinaturas') return;
+  const foco = document.activeElement && document.activeElement.id; render();
+  const x = foco && document.getElementById(foco); if (x) x.focus({ preventScroll: true });
+}
+/* leva para Planos e cobrança com a conta já escolhida (histórico e concessão ficam lá) */
+async function asnConta(id) {
+  const a = A.asn.itens.find(x => String(x.id) === id); if (!a) return;
+  const P = A.pla; P.busca = a.email || ''; P.sel = null;
+  irPara('planos');
+  await buscarContas();
+  const u = P.usuarios.find(x => x.user_id === a.user_id);
+  if (!u) { toast('Não foi possível abrir esta conta. Busque pelo e-mail em Planos e cobrança.', 'err'); return; }
+  P.usuarios = [u];
+  if (!P.carregado) await carregarPlanos();
+  if (A.atual !== 'planos') return;
+  selecionarConta(u.user_id);
+  const c = $('#plaConta'); if (c) { c.tabIndex = -1; c.scrollIntoView({ block: 'start' }); c.focus({ preventScroll: true }); }
+}
+async function asnEncerrar(b) {
+  const a = A.asn.itens.find(x => String(x.id) === b.dataset.id); if (!a) return;
+  if (!await confirmar('Encerrar a assinatura?', `${a.email || 'A conta'} perde o plano ${a.plano_nome || a.plano_id} agora e volta ao Grátis. O histórico e as respostas ficam guardados.`, { ok: 'Encerrar', perigo: true })) return;
+  b.disabled = true;
+  try {
+    await rpc('admin_conceder_plano', { p_user: a.user_id, p_plano: 'gratis', p_fim: null, p_origem: 'manual', p_observacao: null });
+    toast('Assinatura encerrada: conta no plano Grátis.', 'ok');
+    A.aud.carregado = false; if (A.pla.sel && A.pla.sel.user_id === a.user_id) carregarAssinatura();
+    await carregarAssinaturas();
+    const t = $('#asnBusca'); if (t && A.atual === 'assinaturas') t.focus();
+  } catch (e) { b.disabled = false; toast(msgErro(e, MIG_PLANOS), 'err'); }
+}
+
+function viewErros() {
+  const E = A.err, d = E.dados;
+  const cab = `<h1 class="view-title">Erros</h1><p class="view-sub">Falhas que aconteceram no navegador de quem usa o site, com os iguais somados. Não registra quem teve o erro. Some sozinho depois de 90 dias sem repetir.</p>`;
+  if (E.semMigracao) return cab + `<div class="aviso err" role="alert" id="errSemMigracao">${esc(E.erro)} Até lá, nenhum erro é registrado.</div>`;
+  const chip = (v, l, n) => `<button type="button" class="btn btn-sm" id="errChip-${v}" data-act="err-situacao" data-v="${v}" aria-pressed="${E.situacao === v}">${l}${d ? ` <span class="num">(${fmtN(n)})</span>` : ''}</button>`;
+  return cab + `<div class="qst-linha qst-chips" role="group" aria-label="Situação" style="margin-bottom:12px">${chip('abertos', 'Abertos', d && d.abertos)}${chip('resolvidos', 'Resolvidos', d && d.resolvidos)}<button type="button" class="btn btn-sm" data-act="err-atualizar" id="errAtualizar">Atualizar</button></div>
+    ${erroHTML(E.erro)}
+    <p class="muted" role="status" id="errTotal">${!E.carregado ? 'Carregando…' : !d ? '' : d.itens.length ? taxQtd(d.ultimas_24h, 'erro diferente visto', 'erros diferentes vistos') + ' nas últimas 24 horas.' : E.situacao === 'abertos' ? 'Nenhum erro em aberto.' : 'Nenhum erro resolvido.'}</p>
+    <ul class="lista" style="margin-top:10px">${d ? d.itens.map(x => `<li class="card err-item" data-err="${esc(x.assinatura)}">
+      <div class="linha"><span class="badge">${x.pagina === 'painel' ? 'Painel' : 'Site'}</span><strong>${taxQtd(x.ocorrencias, 'vez', 'vezes')}</strong>${x.reaberto_em && !x.resolvido_em ? '<span class="badge">Voltou depois de resolvido</span>' : ''}</div>
+      <p><code>${esc(x.mensagem)}</code></p>
+      <p class="muted">${x.local ? esc(x.local) + ' · ' : ''}${x.navegador ? esc(x.navegador) + ' · ' : ''}primeira vez ${esc(dataHora(x.primeira_em))} · última ${esc(dataHora(x.ultima_em))}</p>
+      <div class="botoes"><button class="btn btn-sm" data-act="err-resolver" data-id="${esc(x.assinatura)}" data-v="${x.resolvido_em ? '' : '1'}">${x.resolvido_em ? 'Reabrir' : 'Marcar como resolvido'}</button></div></li>`).join('') : ''}</ul>
+    ${d && d.itens.length >= 50 ? '<p class="muted">Mostrando os 50 mais recentes.</p>' : ''}`;
+}
+async function carregarErros() {
+  const E = A.err, seq = E.seq = (E.seq || 0) + 1;
+  try {
+    const r = await rpc('admin_erros', { p_situacao: E.situacao, p_limite: 50 });
+    if (seq !== E.seq) return;
+    E.dados = r; E.erro = ''; E.semMigracao = false;
+  } catch (e) { if (seq !== E.seq) return; E.dados = null; E.semMigracao = rpcFaltando(e); E.erro = msgErro(e, MIG_ERR); }
+  E.carregado = true;
+  if (A.atual !== 'erros') return;
+  const foco = document.activeElement && document.activeElement.id; render();
+  const x = foco && document.getElementById(foco); if (x) x.focus({ preventScroll: true });
+}
+async function errResolver(b) {
+  b.disabled = true;
+  try {
+    await rpc('admin_resolver_erro', { p_assinatura: b.dataset.id, p_resolvido: !!b.dataset.v });
+    toast(b.dataset.v ? 'Marcado como resolvido. Se acontecer de novo, volta para os abertos.' : 'Erro reaberto.', 'ok');
+    A.aud.carregado = false; await carregarErros();
+    const c = $('#errChip-' + A.err.situacao); if (c && A.atual === 'erros') c.focus();
+  } catch (e) { b.disabled = false; toast(msgErro(e, MIG_ERR), 'err'); }
+}
+/* ==== fim: assinaturas e erros (Sprint 8) ==== */
 /* ==== Storage (Sprint 6) ====
    6) Figuras (só admin): copia as figuras de imagens.dados para o bucket privado
    "figuras" e registra cada uma (RPCs da 0017). Uma por vez; o que já foi registrado
@@ -1568,6 +1691,7 @@ function qstFigsHTML() {
   const Q = A.qst, F = Q.form;
   return `<fieldset id="qstFigs"><legend>Figuras</legend>
     ${F.img.length ? `<ul class="qst-figs">${F.img.map((id, i) => `<li>${Q.figs[id] ? `<img src="${esc(Q.figs[id])}" alt="Figura ${i + 1}">` : '<span class="muted">(sem imagem)</span>'}<code>${esc(id)}</code><button class="btn btn-sm" type="button" data-act="qst-fig-tirar" data-id="${esc(id)}" aria-label="Retirar a figura ${esc(id)}">Retirar</button></li>`).join('')}</ul>` : ''}
+    <div class="qst-linha" style="margin-bottom:10px"><label class="field" style="flex:1 1 240px"><span>Enviar uma figura nova <span class="dica">(PNG, JPEG ou WebP; as grandes são reduzidas)</span></span><input class="input" type="file" id="qstFigArq" accept="image/png,image/jpeg,image/webp" ${Q.enviandoFig ? 'disabled' : ''}></label>${Q.enviandoFig ? '<span class="muted" role="status">Enviando…</span>' : ''}</div>
     <div class="qst-linha"><label class="field" style="flex:1 1 200px"><span>Código de uma figura que já está no banco</span><input class="input" id="qstFigId" maxlength="100" autocomplete="off" ${qstInvalido('img')}></label><button class="btn btn-sm" type="button" data-act="qst-fig-por" style="align-self:flex-end">Incluir figura</button></div>
     ${F.img.length ? '<p class="aviso" style="margin-top:8px">Com figura, o aluno vê <strong>só a figura</strong> e as letras: o texto-base, o enunciado e o texto das alternativas não aparecem (servem para a busca). Confira na pré-visualização.</p>' : ''}</fieldset>`;
 }
@@ -1624,6 +1748,7 @@ function qstMarcar() {
 async function qstSalvar() {
   const Q = A.qst, s = Q.sel, F = Q.form, campos = qstMudou(), envio = qstEnvio(F);
   if (Q.salvando) return;
+  if (Q.enviandoFig) { toast('Espere a figura terminar de ser enviada.', 'err'); return; }
   if (s.id && !campos.length && !qstAssMudou()) { toast('Nada mudou.'); return; }
   const u = s.uso || {}, usos = (+u.respostas || 0) + (+u.simulados_em_andamento || 0), gab = campos.includes('gab') && usos > 0;
   const sai = s.id && QST_NO_AR.includes(s.situacao) && campos.some(k => QST_CONTEUDO.includes(k));
@@ -1878,6 +2003,42 @@ async function qstClique(act, b) {
   else if (act === 'qst-modelo') qstModelo(!!b.dataset.json);
   else if (act === 'qst-gravar') qstGravar();
 }
+/* figura nova (Sprint 8, migração 0024): até 1 MB depois de reduzida; o código vem do servidor */
+const FIG_NOVA_MAX = 1024 * 1024, FIG_NOVA_LADO = 1800;
+const figTexto = blob => new Promise((ok, erro) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => erro(new Error('Não foi possível ler o arquivo.')); r.readAsDataURL(blob); });
+async function figPreparar(arq) {
+  if (!FIG_EXT[arq.type]) throw new Error('Envie uma imagem PNG, JPEG ou WebP.');
+  if (arq.size > 25 * 1024 * 1024) throw new Error('O arquivo passa de 25 MB.');
+  const img = new Image(), url = URL.createObjectURL(arq);
+  try { img.src = url; await img.decode(); } catch (e) { throw new Error('O arquivo não abre como imagem.'); } finally { URL.revokeObjectURL(url); }
+  const maior = Math.max(img.naturalWidth, img.naturalHeight);
+  if (arq.size <= FIG_NOVA_MAX && maior <= FIG_NOVA_LADO) return figTexto(arq);
+  for (const lado of [FIG_NOVA_LADO, 1300, 900]) {
+    const k = Math.min(1, lado / maior), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    for (const [tipo, q] of [['image/png'], ['image/jpeg', .88]]) {   // PNG mantém o traço nítido; foto cai para JPEG
+      const b = await new Promise(r => c.toBlob(r, tipo, q)); if (b && b.size <= FIG_NOVA_MAX) return figTexto(b);
+    }
+  }
+  throw new Error('A figura continua acima de 1 MB depois de reduzida. Recorte só a parte necessária.');
+}
+async function qstFigEnviar(campo) {
+  const Q = A.qst, F = Q.form, arq = campo.files[0]; if (!arq || Q.enviandoFig) return;
+  const redesenhar = () => { if (Q.form === F && A.atual === 'questoes') { qstTrocar('qstFigs', qstFigsHTML()); qstTrocar('qstPrevia', qstPreviaHTML()); qstMarcar(); const x = $('#qstFigArq'); if (x) x.focus(); } };
+  Q.enviandoFig = true; redesenhar();
+  try {
+    const dados = await figPreparar(arq), r = await rpc('admin_nova_figura', { p_dados: dados });
+    Q.figs[r.id] = dados;
+    if (Q.form === F && !F.img.includes(r.id)) F.img.push(r.id);
+    toast(r.nova ? 'Figura enviada. Salve a questão para usá-la.' : 'Esta figura já estava no banco e foi incluída. Salve a questão para usá-la.', 'ok');
+    A.aud.carregado = false; A.fig.carregado = false;
+    /* cópia no Storage: só admin tem permissão; se falhar, fica pendente na aba Figuras e o site usa a do banco */
+    if (r.nova && A.papel === 'admin') figEnviarUma({ id: r.id, dados }).catch(() => {});
+  } catch (e) { toast(e.status || e instanceof TypeError ? msgErro(e, '0024 (figuras)') : e.message, 'err'); }
+  finally { Q.enviandoFig = false; redesenhar(); }
+}
+document.addEventListener('change', e => { if (e.target.id === 'qstFigArq') qstFigEnviar(e.target); });
 function qstRedes(foco) { qstTrocar('qstAlts', qstAltsHTML()); qstTrocar('qstPrevia', qstPreviaHTML()); qstMarcar(); const x = document.getElementById(foco); if (x) x.focus(); }
 function qstEnviar(f) {
   if (f.dataset.form === 'qst-filtrar') { for (const k of ['texto', 'area', 'disciplina', 'banca', 'ano', 'tipo']) A.qst.filtros[k] = f.elements[k].value.trim(); carregarQuestoes(); }
@@ -1911,6 +2072,12 @@ document.addEventListener('click', e => {
   else if (act === 'pag-atualizar') carregarPagamentos(true);
   else if (act === 'rec-agora') conferirAsaas();   // conferência (Sprint 7)
   else if (act === 'pla-sel') selecionarConta(b.dataset.uid);
+  else if (act === 'asn-mais') carregarAssinaturas(true);   // Sprint 8
+  else if (act === 'asn-conta') asnConta(b.dataset.id);
+  else if (act === 'asn-encerrar') asnEncerrar(b);
+  else if (act === 'err-situacao') { if (A.err.situacao !== b.dataset.v) { A.err.situacao = b.dataset.v; A.err.dados = null; A.err.carregado = false; render(); $('#' + b.id).focus(); carregarErros(); } }
+  else if (act === 'err-atualizar') carregarErros();
+  else if (act === 'err-resolver') errResolver(b);
   else if (act === 'fig-enviar') enviarFiguras();   // Storage (Sprint 6)
   else if (act.startsWith('tax-')) taxClique(act, b);   /* taxonomia (Sprint 6) */
   else if (act.startsWith('qst-')) qstClique(act, b);   /* questões (Sprint 7) */
@@ -1922,6 +2089,7 @@ document.addEventListener('submit', e => {
   if (f.dataset.form === 'den') { A.den.filtros = { status: v.status || '', motivo: v.motivo || '' }; carregarDenuncias(); }
   if (f.dataset.form === 'usr') { A.usr.busca = String(v.busca || '').trim(); carregarUsuarios(); }
   if (f.dataset.form === 'aud') { A.aud.filtros = { acao: v.acao || '', ator_email: String(v.ator_email || '').trim(), de: v.de || '', ate: v.ate || '' }; carregarAuditoria(); }
+  if (f.dataset.form === 'asn') { A.asn.filtros = { situacao: v.situacao || '', plano: v.plano || '', origem: v.origem || '', busca: String(v.busca || '').trim() }; carregarAssinaturas(); }
   if (f.dataset.form === 'plano') salvarPlano(f);
   if (f.dataset.form === 'pla-busca') { A.pla.busca = String(v.busca || '').trim(); buscarContas(); }
   if (f.dataset.form === 'conceder') concederPlano(f);
@@ -1940,6 +2108,7 @@ document.addEventListener('keydown', e => {   // setas entre as abas
 /* ---------- início ---------- */
 async function iniciar() {
   A.sess = lerSessao();
+  ERROS.iniciar({ pagina: 'painel', logado: () => !!A.sess, enviar: b => rpc('registrar_erro', b) });   // Sprint 8
   renderTopo();
   if (!A.sess || !A.sess.access_token || !A.sess.user) { telaCentral('Faça login primeiro', 'Entre na sua conta pelo app e depois volte a esta página.'); return; }
   try {

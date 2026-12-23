@@ -45,6 +45,11 @@ function payload(body, vazio = false) {
 function backend(est = {}) {
   est.pedidos = [];
   const handler = async ({ route, p, body, json, opts }) => {
+    if (p === '/rest/v1/rpc/meu_desempenho_edital' && !est.sem0027) {
+      est.pedidos.push(body); const nomes = body.p_disciplinas, mat = nomes.includes('Matemática') ? ['Matemática'] : [];
+      await json(route, 200, { ...payload(body, !mat.length), edital: { materias: mat, sem_correspondencia: nomes.filter(n => !mat.includes(n)) } });
+      return true;
+    }
     if (p !== '/rest/v1/rpc/meu_desempenho' || opts.semMigracao) return undefined;   // sem a 0012: o padrão responde 404
     est.pedidos.push(body);
     await json(route, 200, payload(body, est.vazio));
@@ -60,7 +65,7 @@ async function abrirDes(est = {}, opts = {}) {
 }
 
 test('desempenho: KPIs de 1ª tentativa x repetições, calendário e grupos do pior para o melhor', async () => {
-  const { page, ctx, est, problemas } = await abrirDes();
+  const { page, ctx, est, problemas } = await abrirDes({}, { contexto: { timezoneId: 'America/Sao_Paulo' } });   // mesmo dia do banco a qualquer hora
   await page.waitForSelector('#desKpis');
   const hoje = await page.evaluate(() => window.__estudos.today());
   assert.deepEqual(est.pedidos[0], { p_de: addDias(hoje, -29), p_ate: hoje }, 'padrão: 30 dias até hoje');
@@ -176,6 +181,53 @@ test('desempenho: banco sem a migração 0012 mostra aviso e o resumo local', as
   await page.waitForSelector('#desAusente .des-kpis');
   assert.match(await page.textContent('#desAusente'), /Para revisar\s*1/);
   assert.equal(await page.evaluate(() => window.__estudos.des.ausente), true);
+  assert.deepEqual(problemas, []);
+  await ctx.close();
+});
+
+/* edital mínimo, como o importador grava */
+const porEdital = (page, id, nome, disciplinas) => page.evaluate(([id, nome, ds]) => {
+  const { state, render } = window.__estudos;
+  if (!state.editais.some(e => e.id === id)) state.editais.push({ id, name: nome, cargo: '', banca: '', examDate: '', createdAt: Date.now(), disciplinas: ds.map(n => ({ nome: n, bloco: '' })), assuntos: ds.map((n, i) => ({ key: 'k' + i, texto: 'Assunto ' + i, d: i })), prog: {}, notes: {}, errs: [] });
+  state.activeId = id; render();
+}, [id, nome, disciplinas]);
+
+test('desempenho por edital: recorte pelas matérias, troca de edital e volta para a conta inteira', async () => {
+  const { page, ctx, est, problemas } = await abrirDes();
+  await page.waitForSelector('#desKpis');
+  assert.equal(await page.locator('[data-act="des-escopo"]').count(), 0, 'sem edital não há o que escolher');
+  assert.match(await page.textContent('#desEscopo'), /todas as questões da sua conta/);
+  await porEdital(page, 'e1', 'TJ <b>Teste</b>', ['Matemática', 'Culinária']);
+  assert.equal(await page.textContent('[data-act="des-escopo"][data-v="edital"]'), 'TJ <b>Teste</b>');
+  assert.equal(await page.getAttribute('[data-act="des-escopo"][data-v="conta"]', 'aria-pressed'), 'true');
+  const n = est.pedidos.length;
+  await page.click('[data-act="des-escopo"][data-v="edital"]');
+  await page.waitForSelector('#desMats');
+  assert.equal(est.pedidos.length, n + 1);
+  assert.deepEqual(est.pedidos.at(-1).p_disciplinas, ['Matemática', 'Culinária']);
+  assert.match(await page.textContent('#desEscopo'), /Conta 1 matéria do banco/);
+  assert.match(await page.textContent('#desMats'), /Contadas: Matemática\..*Sem matéria igual no banco: Culinária\./s);
+  assert.match(await page.textContent('#desKpiSeq'), /seguidos nestas matérias/);
+  await porEdital(page, 'e2', 'Outro', ['Culinária']);
+  await page.waitForSelector('#desVazio');
+  assert.deepEqual(est.pedidos.at(-1).p_disciplinas, ['Culinária']);
+  assert.match(await page.textContent('#desView'), /Nenhuma disciplina deste edital tem o nome.*Sem matéria em comum/s);
+  await page.click('[data-act="des-escopo"][data-v="conta"]');
+  await page.waitForSelector('#desKpis');
+  assert.ok(!('p_disciplinas' in est.pedidos.at(-1)));
+  assert.deepEqual(problemas, []);
+  await ctx.close();
+});
+
+test('desempenho por edital: banco sem a 0027 volta para a conta inteira e avisa', async () => {
+  const { page, ctx, problemas } = await abrirDes({ sem0027: true });
+  await page.waitForSelector('#desKpis');
+  await porEdital(page, 'e1', 'TJ', ['Matemática']);
+  await page.click('[data-act="des-escopo"][data-v="edital"]');
+  await page.waitForFunction(() => /ainda não está disponível/.test(document.body.textContent));
+  await page.waitForSelector('#desKpis');
+  assert.equal(await page.locator('[data-act="des-escopo"]').count(), 0);
+  assert.equal(await page.evaluate(() => window.__estudos.des.ausente), false);
   assert.deepEqual(problemas, []);
   await ctx.close();
 });
