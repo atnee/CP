@@ -41,6 +41,18 @@ do $$ begin
   if not exists (select 1 from public.erros_app where local = 'index.html:10:5' and resolvido_em is null and reaberto_em is not null and ocorrencias = 3) then raise exception 'FALHA: não reabriu'; end if;
   if (select count(*) from public.erros_app) <> 2 then raise exception 'FALHA: não apagou os de 90 dias'; end if;
   if (select count(*) from public.logs_auditoria where acao = 'erro_resolvido' and ator = '00000000-0000-0000-0000-0000000025a3') <> 1 then raise exception 'FALHA: auditoria'; end if;
+  insert into public.erros_app (assinatura, pagina, mensagem, ultima_em) values ('velho', 'app', 'm', now() - interval '91 days');
+end $$;
+-- abrir a lista também limpa, sem erro novo nenhum
+set local role authenticated;
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000025a3';
+do $$ begin if (public.admin_erros() ->> 'abertos')::int <> 2 then raise exception 'FALHA: lista mostrou vencido'; end if; end $$;
+reset role;
+do $$ begin
+  insert into public.erros_app (assinatura, pagina, mensagem, ultima_em) values ('velho', 'app', 'm', now() - interval '91 days');
+  perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000025a2', true);
+  perform public.registrar_erro('painel', 'novo', '');   -- erro já conhecido
+  if exists (select 1 from public.erros_app where assinatura = 'velho') then raise exception 'FALHA: erro repetido não limpou'; end if;
   insert into public.erros_app (assinatura, pagina, mensagem) select 'cheio' || g, 'app', 'm' from generate_series(1, 498) g;
 end $$;
 set local role authenticated;

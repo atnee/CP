@@ -25,7 +25,12 @@ function banco(st) {
       const f = body.p_filtros, l = st.ass.filter(a => (!f.situacao || (f.situacao === 'vigente' ? a.vigente : f.situacao === 'encerrada' ? !a.vigente : false)) && (!f.busca || a.email.includes(f.busca)) && (!f.origem || a.origem === f.origem));
       return json(route, 200, { itens: l, total: l.length, resumo: { vigentes: st.ass.filter(a => a.vigente).length, pagas: 1, vencendo: 0, inadimplentes: 0 }, planos: [{ id: 'gratis', nome: 'Grátis' }, { id: 'premium', nome: 'Premium' }], proximo: null });
     }
-    if (rpc === 'admin_conceder_plano') { const a = st.ass.find(x => x.user_id === body.p_user && x.vigente); a.vigente = false; a.situacao = 'cancelada'; return json(route, 200, {}); }
+    if (rpc === 'admin_encerrar_assinatura') {
+      const a = st.ass.find(x => x.id === body.p_id);
+      if (!a.vigente || st.trocada) return json(route, 400, { code: 'P0001', message: 'Esta assinatura não está mais vigente ou é paga. Atualize a lista.' });
+      a.vigente = false; a.situacao = 'cancelada'; return json(route, 200, {});
+    }
+    if (rpc === 'admin_conceder_plano') return json(route, 200, {});
     if (rpc === 'admin_usuarios') return json(route, 200, { itens: st.ass.filter(a => a.email.includes(body.p_busca || '')).map(a => ({ user_id: a.user_id, email: a.email, papel: 'estudante' })), proximo: null });
     if (rpc === 'admin_planos') return json(route, 200, [{ id: 'gratis', nome: 'Grátis', ativo: true, limites: {}, recursos: [], ordem: 0 }, { id: 'premium', nome: 'Premium', ativo: true, limites: {}, recursos: [], ordem: 1 }]);
     if (rpc === 'configuracoes_publicas') return json(route, 200, { cobranca_ativa: false });
@@ -61,15 +66,21 @@ test('assinaturas: lista, filtros, encerrar concessão e abrir a conta em Planos
   assert.match(await page.textContent('[data-asn="1"]'), /Expirada.*terminou em 05\/12\/2026.*<b>teste<\/b>/s);
   await page.click('[data-asn="3"] [data-act=asn-encerrar]');
   await page.click('[data-dlg=nao]');
-  assert.equal(chamou(st, 'admin_conceder_plano').length, 0);
+  assert.equal(chamou(st, 'admin_encerrar_assinatura').length, 0);
   await page.click('[data-asn="3"] [data-act=asn-encerrar]');
   assert.match(await page.textContent('.dlg'), /conta3@exemplo\.com perde o plano Premium/);
   await page.click('[data-dlg=sim]');
   await page.waitForFunction(() => /Cancelada/.test(document.querySelector('[data-asn="3"]').textContent));
-  assert.equal(chamou(st, 'admin_conceder_plano')[0].p_plano, 'gratis');
+  assert.deepEqual(chamou(st, 'admin_encerrar_assinatura'), [{ p_id: 3 }]);
   await page.click('[data-asn="2"] [data-act=asn-conta]');
   await page.waitForSelector(`#plaConta[data-conta="${U(2)}"]`);
   await page.waitForSelector('#plaAtual[data-vigente="premium"]');
+  // mudou o plano em Planos: a lista é lida de novo ao voltar
+  const antes = chamou(st, 'admin_assinaturas').length;
+  await page.selectOption('#conPlano', 'premium'); await page.click('form[data-form=conceder] button[type=submit]'); await page.click('[data-dlg=sim]');
+  assert.ok(await esperar(() => chamou(st, 'admin_conceder_plano').length === 1)); await page.waitForFunction(() => /concedido/.test(document.querySelector('#toasts').textContent));
+  await page.click('#aba-assinaturas');
+  assert.ok(await esperar(() => chamou(st, 'admin_assinaturas').length === antes + 1));
   assert.deepEqual(problemas, []);
   await ctx.close();
 });

@@ -37,11 +37,21 @@ $$;
 revoke all on function public.erro_limpar(text, int) from public, anon, authenticated;
 
 -- Nunca falha por causa do conteúdo: devolve true se gravou.
+-- Apaga o que passou de 90 dias sem repetir. Roda a cada aviso e a cada abertura da aba
+-- Erros; se o projeto tiver o pg_cron ligado, também todo dia (fim do arquivo).
+create or replace function public.erros_expirar() returns void
+language sql security definer set search_path = '' as $$
+  delete from public.erros_app where assinatura in (
+    select e.assinatura from public.erros_app e where e.ultima_em < now() - interval '90 days' for update skip locked)
+$$;
+revoke all on function public.erros_expirar() from public, anon, authenticated;
+
 create or replace function public.registrar_erro(p_pagina text, p_mensagem text, p_local text default '', p_navegador text default '')
 returns boolean language plpgsql security definer set search_path = '' as $$
 declare v_uid uuid := auth.uid(); v_msg text; v_loc text; v_nav text; v_ass text; v_n int;
 begin
   if v_uid is null then raise exception 'Faça login.' using errcode = '42501'; end if;
+  perform public.erros_expirar();
   v_msg := public.erro_limpar(p_mensagem, 300);
   v_loc := public.erro_limpar(p_local, 200);
   v_nav := public.erro_limpar(p_navegador, 60);
@@ -59,7 +69,6 @@ begin
   if found then return true; end if;
 
   perform pg_advisory_xact_lock(hashtext('erros_app'));
-  delete from public.erros_app e where e.ultima_em < now() - interval '90 days';
   if (select count(*) from public.erros_app) >= 500 then return false; end if;
   insert into public.erros_app as e (assinatura, pagina, mensagem, local, navegador) values (v_ass, p_pagina, v_msg, v_loc, v_nav)
   on conflict (assinatura) do update set ocorrencias = e.ocorrencias + 1, ultima_em = now();
@@ -69,9 +78,10 @@ revoke all on function public.registrar_erro(text, text, text, text) from public
 grant execute on function public.registrar_erro(text, text, text, text) to authenticated;
 
 create or replace function public.admin_erros(p_situacao text default 'abertos', p_limite int default 50)
-returns jsonb language plpgsql stable security definer set search_path = '' as $$
+returns jsonb language plpgsql volatile security definer set search_path = '' as $$
 begin
   perform public.admin_exigir(array['admin']);
+  perform public.erros_expirar();
   if p_situacao is null or p_situacao not in ('abertos', 'resolvidos') then raise exception 'Situação inválida.' using errcode = '22023'; end if;
   return jsonb_build_object(
     'abertos', (select count(*) from public.erros_app where resolvido_em is null),
@@ -97,3 +107,9 @@ begin
 end $$;
 revoke all on function public.admin_resolver_erro(text, boolean) from public, anon;
 grant execute on function public.admin_resolver_erro(text, boolean) to authenticated;
+
+do $$ begin
+  if exists (select 1 from pg_catalog.pg_extension where extname = 'pg_cron') then
+    execute $c$ select cron.schedule('erros-expirar', '17 6 * * *', 'select public.erros_expirar()') $c$;
+  end if;
+end $$;

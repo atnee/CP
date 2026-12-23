@@ -38,4 +38,19 @@ do $$ declare r jsonb; p jsonb; n int := 0; c text; f jsonb; begin
   if has_function_privilege('anon', 'public.admin_assinaturas(jsonb, text, int)', 'execute') then raise exception 'FALHA: anon'; end if;
   raise notice 'ok  lista, filtros, resumo, paginação e papéis';
 end $$;
+do $$ begin perform public.admin_encerrar_assinatura(1); raise exception 'FALHA: suporte encerrou'; exception when insufficient_privilege then null; end $$;
+reset role;
+select set_config('t.velha', (select id::text from public.assinaturas where user_id = '00000000-0000-0000-0000-0000000024a3' and status = 'ativa'), true) \g /dev/null
+select set_config('t.paga', (select id::text from public.assinaturas where user_id = '00000000-0000-0000-0000-0000000024a5'), true) \g /dev/null
+set local role authenticated;
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000024a1';
+do $$ declare v_nova bigint; begin
+  v_nova := (public.admin_conceder_plano('00000000-0000-0000-0000-0000000024a3', 'premium_ia') ->> 'assinatura')::bigint;
+  begin perform public.admin_encerrar_assinatura(current_setting('t.velha')::bigint); raise exception 'FALHA: a linha velha derrubou a nova'; exception when raise_exception then if sqlerrm like 'FALHA%' then raise; end if; end;
+  begin perform public.admin_encerrar_assinatura(current_setting('t.paga')::bigint); raise exception 'FALHA: encerrou a paga'; exception when raise_exception then if sqlerrm like 'FALHA%' then raise; end if; end;
+  if pg_temp.emails('{"plano":"premium_ia","situacao":"vigente"}') <> 'as3@x as5@x' then raise exception 'FALHA: a nova caiu'; end if;
+  perform public.admin_encerrar_assinatura(v_nova);
+  if pg_temp.emails('{"plano":"premium_ia","situacao":"vigente"}') <> 'as5@x' then raise exception 'FALHA: não encerrou'; end if;
+  raise notice 'ok  encerra só a assinatura escolhida e só se vigente';
+end $$;
 rollback;

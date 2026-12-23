@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Fase 2 · Sprint 8 · Migração 0025 — lista de assinaturas no painel (B-091)
--- Rodar DEPOIS da 0009 e da 0016. Só leitura; pode rodar de novo.
+-- Rodar DEPOIS da 0009 e da 0016. Não altera dados; pode rodar de novo.
 --
 -- admin_assinaturas(filtros, cursor, limite): todas as assinaturas, das mais
 -- novas para as mais antigas, para admin e suporte (42501 para os demais).
@@ -9,6 +9,9 @@
 -- "vigente" = vale agora, pela mesma regra da cota. "vencendo" = vigente, com fim
 -- nos próximos 7 dias e que não vai renovar sozinha. Assinatura "ativa" com data
 -- de fim passada aparece como expirada. O resumo não depende dos filtros.
+--
+-- admin_encerrar_assinatura(id): só admin. Encerra aquela assinatura, e só se ela
+-- ainda for a vigente: uma lista velha na tela não derruba a que veio depois.
 -- =====================================================================
 create or replace function public.admin_assinaturas(
   p_filtros jsonb default '{}', p_cursor text default null, p_limite int default 25)
@@ -73,3 +76,20 @@ begin
 end $$;
 revoke all on function public.admin_assinaturas(jsonb, text, int) from public, anon;
 grant execute on function public.admin_assinaturas(jsonb, text, int) to authenticated;
+
+create or replace function public.admin_encerrar_assinatura(p_id bigint)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare v_user uuid;
+begin
+  perform public.admin_exigir(array['admin']);
+  select a.user_id into v_user from public.assinaturas a where a.id = p_id;
+  if v_user is null then raise exception 'Assinatura não encontrada.' using errcode = 'P0002'; end if;
+  perform public.pagamento_travar_conta(v_user);   -- a mesma trava de quem concede ou recebe pagamento
+  if not exists (select 1 from public.assinaturas a where a.id = p_id and a.status in ('ativa', 'em_teste')
+                  and a.origem <> 'provedor' and a.inicio <= now() and (a.fim is null or a.fim > now())) then
+    raise exception 'Esta assinatura não está mais vigente ou é paga. Atualize a lista.' using errcode = 'P0001';
+  end if;
+  return public.admin_conceder_plano(v_user, 'gratis', null, 'manual', null);
+end $$;
+revoke all on function public.admin_encerrar_assinatura(bigint) from public, anon;
+grant execute on function public.admin_encerrar_assinatura(bigint) to authenticated;

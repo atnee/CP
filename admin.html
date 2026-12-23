@@ -1032,7 +1032,7 @@ async function concederPlano(f) {
   try {
     await rpc('admin_conceder_plano', { p_user: u.user_id, p_plano: plano, p_fim: fimISO, p_origem: origem, p_observacao: obs || null });
     toast(plano === 'gratis' ? 'Assinatura cancelada: conta no plano Grátis.' : `Plano ${nomePlano(plano)} concedido a ${u.email || 'conta'}.`, 'ok');
-    A.aud.carregado = false;
+    A.aud.carregado = false; A.asn.carregado = false;
     f.reset(); botao.disabled = false;
     carregarAssinatura(); atualizarContagens();
   } catch (e) { botao.disabled = false; erro(msgErro(e, MIG_PLANOS)); }
@@ -1104,12 +1104,12 @@ async function asnEncerrar(b) {
   if (!await confirmar('Encerrar a assinatura?', `${a.email || 'A conta'} perde o plano ${a.plano_nome || a.plano_id} agora e volta ao Grátis. O histórico e as respostas ficam guardados.`, { ok: 'Encerrar', perigo: true })) return;
   b.disabled = true;
   try {
-    await rpc('admin_conceder_plano', { p_user: a.user_id, p_plano: 'gratis', p_fim: null, p_origem: 'manual', p_observacao: null });
+    await rpc('admin_encerrar_assinatura', { p_id: a.id });   // pelo id: não derruba outra que tenha entrado no lugar
     toast('Assinatura encerrada: conta no plano Grátis.', 'ok');
     A.aud.carregado = false; if (A.pla.sel && A.pla.sel.user_id === a.user_id) carregarAssinatura();
     await carregarAssinaturas();
     const t = $('#asnBusca'); if (t && A.atual === 'assinaturas') t.focus();
-  } catch (e) { b.disabled = false; toast(msgErro(e, MIG_PLANOS), 'err'); }
+  } catch (e) { b.disabled = false; toast(msgErro(e, MIG_ASN), 'err'); if (e.code === 'P0001') carregarAssinaturas(); }
 }
 
 function viewErros() {
