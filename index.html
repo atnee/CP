@@ -4151,7 +4151,7 @@ function showAuth(msg, kind) {
   </form>`;
   el.querySelector('form').addEventListener('submit', authSubmit);
   el.querySelectorAll('[data-auth]').forEach(b => b.addEventListener('click', () => { const em = document.getElementById('authEmail'); if (em) AUTH.email = em.value; AUTH.mode = b.dataset.auth; AUTH.msg = ''; showAuth(); }));
-  const f = el.querySelector('input'); if (f) setTimeout(() => f.focus(), 0);
+  const f = el.querySelector('input'); if (f) f.focus();   // na hora: com atraso, o foco pulava para o e-mail no meio da digitação da senha
 }
 function hideAuth() { const el = document.getElementById('auth'); if (el) el.remove(); }
 async function authSubmit(e) {
