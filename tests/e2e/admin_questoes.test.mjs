@@ -427,6 +427,8 @@ test('questões: carrega um banco pronto em lotes, retoma depois de falha e recu
   await arq({ q: [q[0], { ...q[1], gab: 'A' }] }); await page.click('#qstBancoBt'); await msg(/questão 2 do arquivo está incompleta/);
   await arq({ q: [q[0], q[0]] }); await page.click('#qstBancoBt'); await msg(/questão 2 do arquivo/);
   await arq({ q: [{ ...q[0], alts: { X: 'a', Y: 'b' }, gab: 'X' }] }); await page.click('#qstBancoBt'); await msg(/questão 1 do arquivo/);
+  await arq({ q: [q[1], { ...q[0], alts: { A: null, B: ' ' }, gab: 'A' }] }); await page.click('#qstBancoBt'); await msg(/questão 2 do arquivo está incompleta/);
+  await arq({ q: [{ ...q[0], img: ['f1'] }] }); await page.click('#qstBancoBt'); await msg(/questão 1 do arquivo tem figura/);
   assert.equal(envios.length, 0, 'arquivo ruim não envia nada');
   await arq({ q }); await page.click('#qstBancoBt');
   assert.match(await page.textContent('.dlg'), /130 questões entram direto no ar/); await page.click('[data-dlg=sim]');
