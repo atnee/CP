@@ -1955,7 +1955,7 @@ function qstBancoLer(txt) {
   return q.map((x, i) => {
     const alts = x && x.tipo === 'ME' ? Object.keys(x.alts || {}) : null;
     const ok = x && typeof x.id === 'string' && x.id && !ids.has(x.id) && x.area && x.materia && x.enun && Number.isInteger(x.ordem)
-      && (x.tipo === 'CE' ? ['C', 'E'].includes(x.gab) : !!alts && alts.length > 1 && alts.includes(x.gab));
+      && (x.tipo === 'CE' ? ['C', 'E'].includes(x.gab) : !!alts && alts.length > 1 && alts.every(k => /^[A-E]$/.test(k)) && alts.includes(x.gab));
     if (!ok) throw new Error(`A questão ${i + 1} do arquivo está incompleta ou repetida. Nada foi enviado.`);
     ids.add(x.id);
     const o = Object.fromEntries(QBANCO_CAMPOS.map(k => [k, x[k] ?? null]));
