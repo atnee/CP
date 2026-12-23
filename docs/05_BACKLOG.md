@@ -44,13 +44,13 @@ Legenda — Prioridade: P0 crítico · P1 alta · P2 média · P3 futura. Impact
 | B-070 | Caderno de erros | Lista priorizada, motivo do erro, recorrentes × pontuais | P1 | A | M | B-031 | Erro vira item automaticamente | done (Sprint 4: caderno de erros com motivo, recorrentes, resumo por matéria) |
 | B-071 | Revisão espaçada por questão | FSRS (ver 08) com fila diária | P1 | A | M | B-031 | Fila do dia gerada; parâmetros padrão documentados | done (Sprint 4: FSRS-5 com parâmetros padrão; sem otimização por usuário) |
 | B-080 | Dashboard v1 | Indicadores de 09 com 1ª tentativa × repetidas | P1 | A | M | B-031 | Números conferem com consulta SQL de referência | done (Sprint 4: meu_desempenho, 1ª tentativa × repetidas, Wilson 95%) |
-| B-090 | Admin: questões | CRUD, revisão, publicação, importação CSV/JSON com staging | P0 | A | G | B-020, B-010 | Questão só publica após revisão | done (Sprint 7, migração 0019; falta enviar figura nova pelo painel) |
-| B-091 | Admin: usuários e assinaturas | Busca, detalhes, ações de suporte | P0 | A | M | B-063 | Ações registradas em auditoria | doing (usuários, papéis e últimos avisos de pagamento no admin.html; falta tela de assinaturas) |
+| B-090 | Admin: questões | CRUD, revisão, publicação, importação CSV/JSON com staging | P0 | A | G | B-020, B-010 | Questão só publica após revisão | done (Sprint 7, migração 0019; envio de figura nova no Sprint 8, 0024) |
+| B-091 | Admin: usuários e assinaturas | Busca, detalhes, ações de suporte | P0 | A | M | B-063 | Ações registradas em auditoria | done (Sprint 8, migração 0025: aba Assinaturas) |
 | B-092 | Logs de auditoria | Trigger em tabelas administrativas | P1 | M | P | B-010 | Toda alteração admin rastreável | doing (logs_auditoria em todas as ações do admin; falta trigger genérico) |
 | B-100 | Landing page | Proposta de valor, planos, FAQ, SEO | P0 | A | M | B-060 | Lighthouse ≥ 90 em todas as categorias | doing (Sprint 5: inicio.html, robots.txt, sitemap.xml e onboarding de primeiros passos; falta medir Lighthouse no site publicado e preços reais) |
 | B-101 | Termos, privacidade, cookies | Textos revisados por advogado | P0 | A | P | Jurídico | Aceite versionado no cadastro | doing (rascunhos e aceite versionado; falta revisão jurídica) |
 | B-102 | Exclusão e exportação de conta | RPC + Edge Function | P0 | A | P | B-010 | Exclusão remove dados pessoais e cancela assinatura | done (Sprint 2; RPC, sem Edge Function; Sprint 5: exportação inclui cadernos e simulados, migração 0015) |
-| B-110 | Monitoramento de erros | Sentry front + Edge Functions | P1 | M | PP | — | Erro de teste aparece no painel | todo |
+| B-110 | Monitoramento de erros | Registro próprio no banco e aba Erros no painel (sem Sentry); Edge Functions ficam nos logs do Supabase | P1 | M | PP | — | Erro de teste aparece no painel | done para o site (Sprint 8, migração 0026) |
 | B-111 | Backups testados | Plano Pro + dump externo + restauração mensal | P0 | A | P | — | Restauração documentada e cronometrada | todo |
 | B-112 | E-mail transacional | SMTP próprio (domínio) | P1 | M | PP | Domínio | E-mails não caem em spam (SPF/DKIM/DMARC) | todo |
 

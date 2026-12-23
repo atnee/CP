@@ -35,6 +35,11 @@ Arquivos em `supabase/migrations/` são aplicados **em ordem**, depois do `01_es
 - `20261218000020_relatorio_simulado.sql`: refazer simulado e relatório com comparação entre tentativas (Sprint 7). Se rodar de novo a 0014, rode a 0018 e a 0020 depois.
 - `20261218000021_reconciliacao.sql`: conferência dos pagamentos com o Asaas (Sprint 7), usada pela Edge Function `asaas-reconciliar`; nada roda sozinho até ser agendado.
 - `20261218000022_assuntos_oficiais.sql`: assuntos das 611 questões oficiais (Sprint 7). Arquivo gerado de `dados/assuntos.json` por `python3 supabase/scripts/gerar_assuntos.py`.
+- `20261218000023_correcoes_questoes.sql`: corrige 44 questões oficiais conferidas com as provas (Sprint 8). Não mexe em questão que a equipe já editou. Em instalação nova, rode `select public.aplicar_assuntos_oficiais(); select public.aplicar_correcoes_oficiais();` depois de carregar as questões.
+- `20261218000024_figuras.sql`: envio de figura nova pelo painel e leitura restrita às figuras de questões que a pessoa pode ver. Se rodar de novo o `01_estrutura.sql` ou a 0017, rode a 0024 depois.
+- `20261218000025_admin_assinaturas.sql`: aba Assinaturas no painel.
+- `20261218000026_erros.sql`: registro de erros do site e aba Erros no painel.
+- `20261218000027_desempenho_edital.sql`: desempenho por edital. Se rodar de novo a 0012, rode a 0027 depois.
 
 ## Página inicial (landing) e onboarding (Sprint 5)
 

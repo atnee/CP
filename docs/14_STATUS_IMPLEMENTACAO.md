@@ -1,6 +1,6 @@
 # 14 — Status de implementação (memória do projeto)
 
-**Última atualização:** 22/12/2026 · **Fase atual:** Sprint 7 (migrações até 0018 aplicadas pelo dono em 22/12/2026; 0019 a 0022 entregues para colar no SQL Editor).
+**Última atualização:** 23/12/2026 · **Fase atual:** Sprint 8 (migrações até 0022 aplicadas pelo dono; 0023 a 0027 entregues para colar no SQL Editor).
 
 ## Contexto técnico em uma página
 
@@ -15,7 +15,8 @@
 - Sprint 5: `cadernos`/`caderno_questoes` (0013, aba Cadernos, link público `#caderno=`), `regras_banca`/`simulados`/`simulado_questoes` (0014, aba Simulados, prazo no servidor), `exportar_meus_dados` com cadernos e simulados (0015); landing `inicio.html` e onboarding "Primeiros passos" (perfil ganha meta diária e área).
 - Sprint 6: `pedidos_assinatura`/`pagamentos`/`eventos_pagamento` e Edge Functions `asaas-checkout`/`asaas-webhook` (0016, desligado e em sandbox, ver 15); bucket `figuras` e `imagens.caminho` (0017); `disciplinas`/`assuntos`/`bancas`/`orgaos` com ids em `questoes` mantidos por gatilho (0018; os textos continuam valendo para os filtros).
 - Sprint 7: aba Questões no admin, `questoes_edicao` e fluxo rascunho → em_revisao → ativa (0019); `simulados.grupo_id`, `refazer_simulado`, `relatorio_simulado` (0020); `reconciliacoes*` e Edge Function `asaas-reconciliar` (0021, desligada); assuntos das 611 oficiais (0022, gerada de `dados/assuntos.json` por `supabase/scripts/gerar_assuntos.py`).
-- Rodar de novo uma migração antiga pode recriar versões velhas de funções: depois da 0002, 0003, 0005, 0008 ou 0009, rodar a 0019; depois da 0014, a 0018 e a 0020.
+- Sprint 8: correções das oficiais (0023, `aplicar_correcoes_oficiais()`), leitura de figura por `figura_visivel()` e `admin_nova_figura` (0024), `admin_assinaturas` (0025), `erros_app`/`registrar_erro` e `assets/erros.js` (0026), `meu_desempenho_edital` (0027; `meu_desempenho` virou casca de `desempenho_calcular`).
+- Rodar de novo uma migração antiga pode recriar versões velhas de funções: depois da 0002, 0003, 0005, 0008 ou 0009, rodar a 0019; depois da 0014, a 0018 e a 0020; depois de `01_estrutura.sql` ou da 0017, a 0024; depois da 0012, a 0027.
 - Testes: `supabase/tests/run.sh` (banco, Postgres local/CI) e `tests/e2e/*.test.mjs` (infra comum em `_infra.mjs`) (Playwright com Supabase simulado). CI em `.github/workflows/ci.yml`.
 - Migrações: base = `supabase/01_estrutura.sql` (até haver dump do banco real); novas em `supabase/migrations/` (aplicar no SQL Editor, em ordem).
 - Papéis: `perfis.papel` (admin, editor, professor, moderador, suporte, estudante). Correção de respostas: RPC `responder()`; histórico em `tentativas`.
@@ -41,12 +42,11 @@ D-01/S-05 repo público com dados · D-02/S-01 gabaritos legíveis (resolvido no
 
 1. Autorizar tornar o repositório privado (e decidir se limpa o histórico com os dados).
 2. Fornecer dump do esquema real do Supabase.
-3. Colar no SQL Editor `/mnt/project-files/sprint7/sprint7_migracoes_0019_a_0022.sql` (0001–0018 já aplicadas).
+3. Colar no SQL Editor `/mnt/project-files/sprint8/sprint8_migracoes_0023_a_0027.sql` (0001–0022 já aplicadas).
 4. Criar conta no sandbox do Asaas e seguir `docs/15_PAGAMENTOS_ASAAS.md` (quando quiser testar pagamento); definir preços.
-5. Conferir as questões com texto cortado ou gabarito suspeito (lista no 13, Sprint 7).
 4. Criar projeto Supabase de homologação.
 5. Contratar validação jurídica sobre conteúdo.
 
 ## Próxima etapa recomendada
 
-Sprint 8: corrigir as questões apontadas na classificação (texto cortado, matéria trocada), envio de figura nova pelo painel, fechar a leitura de figuras de questões fora do ar, tela de assinaturas no admin (B-091) e monitoramento de erros. Antes de cobrar: repo privado, Supabase Pro e revisão jurídica.
+O produto está pronto para a fase de testes. Antes de cobrar (depende do dono): repo privado, Supabase Pro, preços, revisão jurídica e teste do Asaas em sandbox. Do lado técnico, o próximo sprint pode ser o ranking e a comunidade ou a IA (B-200), conforme a prioridade do dono.

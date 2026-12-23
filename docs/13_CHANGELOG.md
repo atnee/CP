@@ -2,6 +2,15 @@
 
 Formato: data · fase · o que mudou · arquivos · migrações · testes.
 
+## 23/12/2026 — Sprint 8 (correção das questões, figuras, assinaturas, erros, desempenho por edital)
+
+- **Questões:** as 611 oficiais foram comparadas com os PDFs das provas. 44 corrigidas pela 0023: enunciados cortados (`ceb-justia-2024-eng-115` a `120`), alternativa C de `fgv-tjmt-2024-dir-63`, hifens perdidos, símbolos trocados (Ω, π, µ, °), 9 matérias ou assuntos. `fgv-tjmt-2024-dir-52` foi anulada pela banca no gabarito definitivo e passa a `anulada`. Nenhum gabarito mudou: os suspeitos conferem com o oficial; `fgv-tjmt-2024-eng-62` e `69` ganharam comentário porque o cálculo não bate com o gabarito da banca. Só muda o que ainda tem o erro original: edição da equipe é mantida.
+- **O que foi implementado:** envio de figura nova no cadastro de questões (PNG, JPEG, WebP; as grandes são reduzidas no navegador); figura só pode ser lida por quem pode ver uma questão que a usa; aba "Assinaturas" (resumo, filtros, abrir conta, encerrar concessão; suporte só consulta); aba "Erros" com os defeitos que acontecem no navegador, somados e sem identificar a pessoa (`assets/erros.js`); Desempenho com "Conta inteira" ou o edital ativo.
+- **Arquivos:** `index.html`, `admin.html`, `privacidade.html`, `assets/erros.js`; migrações 0023–0027; testes `22`–`26` do banco; E2E `assinaturas_erros` e `desempenho`.
+- **Migrações (depois do site publicado, em ordem):** 0023 a 0027. Juntas em `/mnt/project-files/sprint8/sprint8_migracoes_0023_a_0027.sql`.
+- **Testes:** banco 27/27 arquivos ok; funções 27/27; E2E 169 testes (4 precisaram de ajuste no próprio teste e passaram depois).
+- **Limitações:** nada testado no Supabase real; gabaritos da OAB não foram reconferidos; `dados/questoes.json` e os SQL 02 e 03 continuam com o texto antigo (em instalação nova, rodar `aplicar_assuntos_oficiais()` e `aplicar_correcoes_oficiais()` depois da carga); desempenho por edital depende do nome da disciplina coincidir com a matéria do banco, porque as respostas não guardam o edital; erros das Edge Functions não entram na aba Erros.
+
 ## 22/12/2026 — Redesign Gabariva
 
 - **O que foi implementado:** marca Gabariva centralizada em `assets/marca.js`; variáveis semânticas e componentes em `assets/gabariva.css` (claro e escuro); menu lateral por tarefa, navegação inferior com "Mais" no celular, menu de perfil e tela de Configurações; "Meus editais" com exemplo sem gravação e importação com conferência antes de salvar; Início com a próxima ação; Questões, Disciplinas, Revisões, Cadernos, Desempenho e Simulados no mesmo sistema. Telas que dependem de edital não ficam mais esmaecidas: abrem e explicam o pré-requisito. Falha de sincronização mostra "Tentar novamente".

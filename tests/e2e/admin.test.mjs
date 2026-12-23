@@ -166,14 +166,14 @@ test('painel: moderador vê o link, só a aba Denúncias e modera uma denúncia'
   await ctx.close();
 });
 
-test('painel: suporte vê só a Auditoria', async () => {
+test('painel: suporte vê só Auditoria e Assinaturas', async () => {
   const { page, ctx, problemas } = await abrirPainel('suporte');
   await page.waitForSelector('#navAdmin');
   await page.reload();   // sessão já guardada: o link volta depois de ler o perfil
   await page.waitForSelector('#navAdmin');
   await irAoPainel(page);
   await page.waitForSelector('[data-log="1"]');
-  assert.deepEqual(await abas(page), ['Auditoria']);
+  assert.deepEqual(await abas(page), ['Auditoria', 'Assinaturas']);
   assert.match(await page.textContent('[data-log="1"]'), /sistema/);
   assert.deepEqual(problemas, []);
   await ctx.close();
@@ -184,7 +184,7 @@ test('painel: admin vê todas as seções, troca papel com confirmação e vê i
   await page.waitForSelector('#navAdmin');
   await irAoPainel(page);
   await page.waitForSelector('[data-den="7"]');
-  assert.deepEqual(await abas(page), ['Denúncias', 'Usuários e papéis', 'Auditoria', 'Indicadores', 'Planos e cobrança', 'Figuras', 'Taxonomia', 'Questões']);
+  assert.deepEqual(await abas(page), ['Denúncias', 'Usuários e papéis', 'Auditoria', 'Indicadores', 'Planos e cobrança', 'Assinaturas', 'Figuras', 'Taxonomia', 'Questões', 'Erros']);
 
   // usuários: busca e troca de papel
   await page.click('[data-act=secao][data-secao=usuarios]');
