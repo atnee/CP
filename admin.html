@@ -1928,7 +1928,61 @@ function qstImportarHTML() {
         <li>Origem: ${Object.keys(QST_ORIGEM).join(', ')}. Licença: ${Object.keys(QST_LICENCA).join(', ')}.</li></ul></details>
       ${I.erro ? `<div class="aviso err" role="alert" id="qstImpErro" style="margin-top:10px">${esc(I.erro)}</div>` : ''}
       <button class="btn btn-primary" type="submit" id="qstConferir" style="margin-top:12px" ${I.ocupado ? 'disabled' : ''}>${I.ocupado ? 'Aguarde…' : 'Conferir'}</button></form></section>
-    ${I.res ? qstConferenciaHTML() : ''}`;
+    ${I.res ? qstConferenciaHTML() : ''}${A.papel === 'admin' ? qstBancoHTML() : ''}`;
+}
+/* ---------- banco pronto: arquivo grande de questões oficiais já conferidas (carregar_oficiais) ---------- */
+const QBANCO_LOTE = 60, QBANCO_CAMPOS = ['id', 'area', 'banca', 'orgao', 'ano', 'cargo', 'prova', 'num', 'materia', 'tipo', 'ctx', 'enun', 'alts', 'gab', 'img', 'fonte', 'ordem'];
+function qstBancoHTML() {
+  const B = A.qst.banco;
+  return `<section class="card bloco" id="qstBancoCard" aria-labelledby="qstBancoT"><h2 id="qstBancoT">Carregar banco pronto</h2>
+    <p class="dica">Para arquivos grandes de questões oficiais já conferidas. Elas entram direto no ar, sem passar por rascunho. Se a carga parar no meio, envie o mesmo arquivo de novo: nada fica repetido.</p>
+    <label class="field"><span>Arquivo do banco (JSON)</span><input class="input" type="file" id="qstBancoArq" accept=".json,application/json" ${B && B.ocupado ? 'disabled' : ''}></label>
+    <p id="qstBancoMsg" class="aviso ${B && B.erro ? 'err' : ''}" role="status" style="margin-top:10px" ${B && B.msg ? '' : 'hidden'}>${esc(B ? B.msg : '')}</p>
+    <button class="btn btn-primary" data-act="qst-banco" id="qstBancoBt" style="margin-top:12px" ${B && B.ocupado ? 'disabled' : ''}>Carregar banco</button></section>`;
+}
+function qstBancoMsg(msg, erro = false, ocupado = false) {
+  A.qst.banco = { msg, erro, ocupado };
+  const m = $('#qstBancoMsg'); if (!m) return;
+  m.textContent = msg; m.hidden = !msg; m.classList.toggle('err', erro);
+  $('#qstBancoBt').disabled = $('#qstBancoArq').disabled = ocupado;
+}
+/* confere o arquivo inteiro antes de enviar a primeira questão */
+function qstBancoLer(txt) {
+  let d; try { d = JSON.parse(txt); } catch (e) { throw new Error('O arquivo não é um JSON válido.'); }
+  const q = Array.isArray(d) ? d : d && d.q;
+  if (!Array.isArray(q) || !q.length) throw new Error('O arquivo não tem uma lista de questões.');
+  const ids = new Set();
+  return q.map((x, i) => {
+    const alts = x && x.tipo === 'ME' ? Object.keys(x.alts || {}) : null;
+    const ok = x && typeof x.id === 'string' && x.id && !ids.has(x.id) && x.area && x.materia && x.enun && Number.isInteger(x.ordem)
+      && (x.tipo === 'CE' ? ['C', 'E'].includes(x.gab) : !!alts && alts.length > 1 && alts.includes(x.gab));
+    if (!ok) throw new Error(`A questão ${i + 1} do arquivo está incompleta ou repetida. Nada foi enviado.`);
+    ids.add(x.id);
+    const o = Object.fromEntries(QBANCO_CAMPOS.map(k => [k, x[k] ?? null]));
+    return { ...o, num: String(x.num ?? ''), img: x.img || [] };
+  });
+}
+async function qstBancoCarregar() {
+  const Q = A.qst, f = $('#qstBancoArq').files[0]; if (Q.banco && Q.banco.ocupado) return;
+  let itens, feitas = 0, pul = 0;
+  try {
+    if (!f) throw new Error('Escolha o arquivo do banco.');
+    itens = qstBancoLer(await f.text());
+  } catch (e) { return qstBancoMsg(e.message, true); }
+  if (!await confirmar('Carregar o banco?', `${taxQtd(itens.length, 'questão entra', 'questões entram')} direto no ar para os alunos. Deixe esta página aberta até terminar.`, { ok: 'Carregar' })) return;
+  Q.salvando = true; qstBancoMsg('Enviando… 0%', false, true);
+  try {
+    for (let i = 0; i < itens.length; i += QBANCO_LOTE) {
+      const lote = itens.slice(i, i + QBANCO_LOTE);
+      const r = await rpc('carregar_oficiais', { p_questoes: lote, p_imagens: [] });
+      feitas += lote.length; pul += +(r && r.puladas) || 0;
+      qstBancoMsg(`Enviando… ${Math.floor(100 * feitas / itens.length)}% (${fmtN(feitas)} de ${fmtN(itens.length)})`, false, true);
+    }
+    qstBancoMsg(`Pronto: ${taxQtd(feitas - pul, 'questão carregada', 'questões carregadas')}.${pul ? ` ${taxQtd(pul, 'questão editada ou excluída', 'questões editadas ou excluídas')} no painel ${pul === 1 ? 'ficou' : 'ficaram'} como ${pul === 1 ? 'estava' : 'estavam'}.` : ''}`);
+    A.tax.carregado = false; toast('Banco carregado.', 'ok'); carregarTaxonomia();
+  } catch (e) {
+    qstBancoMsg(`Parou em ${fmtN(feitas)} de ${fmtN(itens.length)}: ${e.status ? qstMsg(e) : 'sem conexão com o servidor.'} Envie o mesmo arquivo para continuar.`, true);
+  } finally { Q.salvando = false; }
 }
 function qstConferenciaHTML() {
   const I = A.qst.imp, r = I.res, ok = r.total - r.com_erro;
@@ -1981,6 +2035,7 @@ async function qstClique(act, b) {
   else if (act === 'qst-mais') carregarQuestoes(true);
   else if (act === 'qst-abrir') { b.disabled = true; await qstAbrir(b.dataset.id); b.disabled = false; }
   else if (act === 'qst-nova') qstNova();
+  else if (act === 'qst-banco') qstBancoCarregar();
   else if (act === 'qst-importar') { Q.modo = 'importar'; Q.imp = { texto: '', erro: '', res: null, itens: [], marc: new Set(), ignorados: [] }; render(); $('#qstT').focus(); }
   else if (act === 'qst-voltar') {
     if (qstSujo() && !await qstDescartar()) return;

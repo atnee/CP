@@ -2906,12 +2906,22 @@ const QBS = {
 };
 const QBS_STATUS = { nao: 'nao_respondidas', erradas: 'erradas', certas: 'acertadas' };
 function qTemOficiais() { return QBS.on ? QBS.facetas.some(r => r.src === 'oficial') : QB.q.length > 0; }
+/* linhas dos filtros, em páginas: o Supabase devolve no máximo 1.000 linhas por pedido */
+async function qbsFacetas() {
+  const out = [];
+  for (;;) {
+    const parte = await sbRest(`rpc/opcoes_filtros?order=area,banca,prova,materia,ano,tipo,src&limit=1000&offset=${out.length}`, { method: 'POST', body: {} });
+    if (!Array.isArray(parte)) return out;
+    out.push(...parte);
+    if (parte.length < 1000) return out;
+  }
+}
 /* tenta ligar o modo servidor; devolve false se o banco ainda não tem a migração 0004 */
 async function qbsIniciar() {
   if (SB.rpcAusente.has('opcoes_filtros')) return false;
   try {
-    const fac = await sbRest('rpc/opcoes_filtros', { method: 'POST', body: {} });
-    QBS.on = true; QBS.facetas = Array.isArray(fac) ? fac : [];
+    const fac = await qbsFacetas();
+    QBS.on = true; QBS.facetas = fac;
     QB = { q: [], img: QB.img || {} };
     qbsInvalidar();
     qbState = 'ok';
@@ -3068,7 +3078,7 @@ function qbsRender() {
 function qbsAtualizarFacetas() {
   if (!QBS.on) return;
   debounce('qbsfac', async () => {
-    try { const fac = await sbRest('rpc/opcoes_filtros', { method: 'POST', body: {} }); if (Array.isArray(fac)) QBS.facetas = fac; }
+    try { QBS.facetas = await qbsFacetas(); }
     catch (e) { console.warn(e); return; }
     const a = document.activeElement;
     if (ui.tab === 'questoes' && !(a && a.closest && a.closest('.qtool, .qcard'))) { const y = window.scrollY; renderView(); window.scrollTo(0, y); }
