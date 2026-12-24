@@ -56,6 +56,11 @@ do $$ begin
     select 'u-s27-g' || g, auth.uid(), 'minha', 'x', 'CE', (select string_agg(md5(g || '-' || k), '') from generate_series(1, 1500) k), 'C' from generate_series(1, 900) g;
     raise exception 'FALHA: total de questões sem limite';
   exception when sqlstate 'P0001' then if sqlerrm not like '%20 MB%' then raise; end if; end;
+  begin   -- campo curto também conta: 2.500 x 15 KB em "num"
+    insert into public.questoes (id, dono, src, area, tipo, enun, gab, num)
+    select 'u-s27-n' || g, auth.uid(), 'minha', 'x', 'CE', 'e', 'C', (select string_agg(md5(g || '-' || k), '') from generate_series(1, 480) k) from generate_series(1, 2500) g;
+    raise exception 'FALHA: total ignora campos curtos';
+  exception when sqlstate 'P0001' then if sqlerrm not like '%20 MB%' then raise; end if; end;
   begin
     insert into public.anotacoes (questao_id, texto) select 's27-' || g, left((select string_agg(md5(g || '-' || k), '') from generate_series(1, 160) k), 5000) from generate_series(1, 2100) g;
     insert into public.anotacoes (questao_id, texto) select id, left((select string_agg(md5(id || '-' || k), '') from generate_series(1, 160) k), 5000) from public.questoes;

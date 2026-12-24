@@ -98,15 +98,20 @@ declare v_dono uuid;
 begin
   for v_dono in select distinct n.dono from novas n where n.dono is not null order by 1 loop
     if tg_op = 'UPDATE' then   -- if separado: "antigas" só existe no gatilho de update
-      if (select sum(pg_column_size(n.enun)::bigint + coalesce(pg_column_size(n.ctx), 0) + coalesce(pg_column_size(n.alts), 0) + coalesce(pg_column_size(n.obs), 0)
-                 + coalesce(pg_column_size(n.fonte), 0) + coalesce(pg_column_size(n.cargo), 0) + coalesce(pg_column_size(n.prova), 0) + coalesce(pg_column_size(n.materia), 0)) from novas n where n.dono = v_dono)
-        <= (select sum(pg_column_size(v.enun)::bigint + coalesce(pg_column_size(v.ctx), 0) + coalesce(pg_column_size(v.alts), 0) + coalesce(pg_column_size(v.obs), 0)
-                 + coalesce(pg_column_size(v.fonte), 0) + coalesce(pg_column_size(v.cargo), 0) + coalesce(pg_column_size(v.prova), 0) + coalesce(pg_column_size(v.materia), 0)) from antigas v where v.dono = v_dono) then continue; end if;
+      if (select sum(pg_column_size(n.enun)::bigint + pg_column_size(n.id) + pg_column_size(n.area) + pg_column_size(n.gab) + pg_column_size(n.img)
+                 + coalesce(pg_column_size(n.ctx), 0) + coalesce(pg_column_size(n.alts), 0) + coalesce(pg_column_size(n.obs), 0) + coalesce(pg_column_size(n.fonte), 0)
+                 + coalesce(pg_column_size(n.cargo), 0) + coalesce(pg_column_size(n.prova), 0) + coalesce(pg_column_size(n.num), 0) + coalesce(pg_column_size(n.materia), 0)
+                 + coalesce(pg_column_size(n.banca), 0) + coalesce(pg_column_size(n.orgao), 0)) from novas n where n.dono = v_dono)
+        <= (select sum(pg_column_size(v.enun)::bigint + pg_column_size(v.id) + pg_column_size(v.area) + pg_column_size(v.gab) + pg_column_size(v.img)
+                 + coalesce(pg_column_size(v.ctx), 0) + coalesce(pg_column_size(v.alts), 0) + coalesce(pg_column_size(v.obs), 0) + coalesce(pg_column_size(v.fonte), 0)
+                 + coalesce(pg_column_size(v.cargo), 0) + coalesce(pg_column_size(v.prova), 0) + coalesce(pg_column_size(v.num), 0) + coalesce(pg_column_size(v.materia), 0)
+                 + coalesce(pg_column_size(v.banca), 0) + coalesce(pg_column_size(v.orgao), 0)) from antigas v where v.dono = v_dono) then continue; end if;
     end if;
     perform pg_advisory_xact_lock(hashtextextended('total_questoes:' || v_dono::text, 0));
-    if (select sum(pg_column_size(q.enun)::bigint + coalesce(pg_column_size(q.ctx), 0) + coalesce(pg_column_size(q.alts), 0)
-                 + coalesce(pg_column_size(q.obs), 0) + coalesce(pg_column_size(q.fonte), 0) + coalesce(pg_column_size(q.cargo), 0)
-                 + coalesce(pg_column_size(q.prova), 0) + coalesce(pg_column_size(q.materia), 0))
+    if (select sum(pg_column_size(q.enun)::bigint + pg_column_size(q.id) + pg_column_size(q.area) + pg_column_size(q.gab) + pg_column_size(q.img)
+                 + coalesce(pg_column_size(q.ctx), 0) + coalesce(pg_column_size(q.alts), 0) + coalesce(pg_column_size(q.obs), 0) + coalesce(pg_column_size(q.fonte), 0)
+                 + coalesce(pg_column_size(q.cargo), 0) + coalesce(pg_column_size(q.prova), 0) + coalesce(pg_column_size(q.num), 0) + coalesce(pg_column_size(q.materia), 0)
+                 + coalesce(pg_column_size(q.banca), 0) + coalesce(pg_column_size(q.orgao), 0))
           from public.questoes q where q.dono = v_dono) > 20971520 then
       raise exception 'Suas questões passaram de 20 MB no total. Apague algumas para adicionar outras.' using errcode = 'P0001';
     end if;
