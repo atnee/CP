@@ -72,6 +72,32 @@ do $$ declare a json; b json; begin
   exception when sqlstate 'P0001' then if sqlerrm not like 'Muitos aceites%' then raise; end if; end;
 end $$;
 reset role;
+-- conta que já passava dos totais antes da migração: consegue diminuir, não consegue crescer
+alter table public.questoes disable trigger questoes_total_ins;
+alter table public.anotacoes disable trigger anotacoes_total_ins;
+insert into public.questoes (id, dono, src, area, tipo, enun, gab)
+  select 'u-s27-v' || g, '00000000-0000-0000-0000-0000000027a2', 'minha', 'x', 'CE', (select string_agg(md5(g || '-' || k), '') from generate_series(1, 1500) k), 'C' from generate_series(1, 700) g;
+insert into public.anotacoes (user_id, questao_id, texto)
+  select '00000000-0000-0000-0000-0000000027a2', id, (select string_agg(md5(id || '-' || k), '') from generate_series(1, 150) k) from public.questoes where id like 's27-%' or id like 'u-s27-v%';
+alter table public.questoes enable trigger questoes_total_ins;
+alter table public.anotacoes enable trigger anotacoes_total_ins;
+do $$ begin
+  if (select sum(pg_column_size(texto)) from public.anotacoes where user_id = '00000000-0000-0000-0000-0000000027a2') <= 10485760
+     or (select sum(pg_column_size(enun)) from public.questoes where dono = '00000000-0000-0000-0000-0000000027a2') <= 20971520 then raise exception 'FALHA: cenário não passa dos totais'; end if;
+end $$;
+set local role authenticated;
+do $$ begin
+  update public.questoes set enun = 'curto' where id = 'u-s27-v1';
+  update public.questoes set obs = null where id = 'u-s27-v2';
+  update public.anotacoes set texto = 'curto' where questao_id = 's27-1';
+  begin update public.questoes set obs = repeat(md5('x'), 200) where id = 'u-s27-v2'; raise exception 'FALHA: cresceu acima do total';
+  exception when sqlstate 'P0001' then if sqlerrm not like '%20 MB%' then raise; end if; end;
+  begin update public.anotacoes set texto = texto || md5('x') where questao_id = 's27-2'; raise exception 'FALHA: anotação cresceu acima do total';
+  exception when sqlstate 'P0001' then if sqlerrm not like '%10 MB%' then raise; end if; end;
+  delete from public.questoes where id = 'u-s27-v3';
+  raise notice 'ok  conta acima do total consegue diminuir e não consegue crescer';
+end $$;
+reset role;
 do $$ begin
   if (select count(*) from public.logs_auditoria where ator = '00000000-0000-0000-0000-0000000027a2') <> 1 then raise exception 'FALHA: log de aceite repetido'; end if;
   raise notice 'ok  aceite dos termos não enche a auditoria';

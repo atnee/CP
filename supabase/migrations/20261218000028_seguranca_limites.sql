@@ -91,12 +91,18 @@ do $$ begin
 exception when duplicate_object then null; end $$;
 
 -- Confere o total uma vez por comando (não por linha). Só barra quem ainda está crescendo:
--- apagar sempre funciona. A trava por conta impede dois pedidos juntos de passar do total.
+-- apagar, ou alterar sem aumentar, funciona mesmo em conta que já passou do total. A trava por conta impede dois pedidos juntos de passar do total.
 create or replace function public.limitar_total_questoes() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare v_dono uuid;
 begin
   for v_dono in select distinct n.dono from novas n where n.dono is not null order by 1 loop
+    if tg_op = 'UPDATE' then   -- if separado: "antigas" só existe no gatilho de update
+      if (select sum(pg_column_size(n.enun)::bigint + coalesce(pg_column_size(n.ctx), 0) + coalesce(pg_column_size(n.alts), 0) + coalesce(pg_column_size(n.obs), 0)
+                 + coalesce(pg_column_size(n.fonte), 0) + coalesce(pg_column_size(n.cargo), 0) + coalesce(pg_column_size(n.prova), 0) + coalesce(pg_column_size(n.materia), 0)) from novas n where n.dono = v_dono)
+        <= (select sum(pg_column_size(v.enun)::bigint + coalesce(pg_column_size(v.ctx), 0) + coalesce(pg_column_size(v.alts), 0) + coalesce(pg_column_size(v.obs), 0)
+                 + coalesce(pg_column_size(v.fonte), 0) + coalesce(pg_column_size(v.cargo), 0) + coalesce(pg_column_size(v.prova), 0) + coalesce(pg_column_size(v.materia), 0)) from antigas v where v.dono = v_dono) then continue; end if;
+    end if;
     perform pg_advisory_xact_lock(hashtextextended('total_questoes:' || v_dono::text, 0));
     if (select sum(pg_column_size(q.enun)::bigint + coalesce(pg_column_size(q.ctx), 0) + coalesce(pg_column_size(q.alts), 0)
                  + coalesce(pg_column_size(q.obs), 0) + coalesce(pg_column_size(q.fonte), 0) + coalesce(pg_column_size(q.cargo), 0)
@@ -113,13 +119,17 @@ create trigger questoes_total_ins after insert on public.questoes
   referencing new table as novas for each statement execute function public.limitar_total_questoes();
 drop trigger if exists questoes_total_upd on public.questoes;
 create trigger questoes_total_upd after update on public.questoes
-  referencing new table as novas for each statement execute function public.limitar_total_questoes();
+  referencing old table as antigas new table as novas for each statement execute function public.limitar_total_questoes();
 
 create or replace function public.limitar_total_anotacoes() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare v_dono uuid;
 begin
   for v_dono in select distinct n.user_id from novas n order by 1 loop
+    if tg_op = 'UPDATE' then   -- if separado: "antigas" só existe no gatilho de update
+      if (select sum(pg_column_size(n.texto)::bigint) from novas n where n.user_id = v_dono)
+        <= (select sum(pg_column_size(v.texto)::bigint) from antigas v where v.user_id = v_dono) then continue; end if;
+    end if;
     perform pg_advisory_xact_lock(hashtextextended('total_anotacoes:' || v_dono::text, 0));
     if (select sum(pg_column_size(a.texto)::bigint) from public.anotacoes a where a.user_id = v_dono) > 10485760 then
       raise exception 'Suas anotações passaram de 10 MB no total. Apague algumas para adicionar outras.' using errcode = 'P0001';
@@ -133,7 +143,7 @@ create trigger anotacoes_total_ins after insert on public.anotacoes
   referencing new table as novas for each statement execute function public.limitar_total_anotacoes();
 drop trigger if exists anotacoes_total_upd on public.anotacoes;
 create trigger anotacoes_total_upd after update on public.anotacoes
-  referencing new table as novas for each statement execute function public.limitar_total_anotacoes();
+  referencing old table as antigas new table as novas for each statement execute function public.limitar_total_anotacoes();
 
 -- 4) Aceite dos termos -------------------------------------------------
 create or replace function public.aceitar_termos(p_versao text)
