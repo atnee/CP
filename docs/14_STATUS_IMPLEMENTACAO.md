@@ -43,6 +43,7 @@ D-01/S-05 repo público com dados · D-02/S-01 gabaritos legíveis (resolvido no
 1. Autorizar tornar o repositório privado (e decidir se limpa o histórico com os dados).
 2. Fornecer dump do esquema real do Supabase.
 3. Colar no SQL Editor `/mnt/project-files/sprint8/sprint8_migracoes_0023_a_0027.sql` (0001–0022 já aplicadas).
+4. Carregar `/mnt/project-files/banco-questoes/banco-questoes-oficiais.json` no painel, em Questões > Importar > "Carregar banco pronto" (depois do site publicado).
 4. Criar conta no sandbox do Asaas e seguir `docs/15_PAGAMENTOS_ASAAS.md` (quando quiser testar pagamento); definir preços.
 4. Criar projeto Supabase de homologação.
 5. Contratar validação jurídica sobre conteúdo.

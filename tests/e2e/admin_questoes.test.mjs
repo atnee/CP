@@ -409,6 +409,38 @@ test('questões: importa JSON (inclusive o formato do site) e os modelos baixado
   await ctx.close();
 });
 
+test('questões: carrega um banco pronto em lotes, retoma depois de falha e recusa arquivo ruim', async () => {
+  const st = { papel: 'admin' }, envios = [], falhar = 2;
+  const { page, ctx, problemas } = await abrirQuestoes(st);
+  await page.route('**/rest/v1/rpc/carregar_oficiais', route => {
+    if (route.request().method() === 'OPTIONS') return route.fallback();
+    const b = route.request().postDataJSON(); envios.push(b.p_questoes);
+    if (envios.length === falhar) return route.fulfill({ status: 400, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"code":"22023","message":"Falha simulada."}' });
+    return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ questoes: 1, imagens: 0, puladas: 0 }) });
+  });
+  await page.click('[data-act=qst-importar]');
+  const q = Array.from({ length: 130 }, (_, i) => ({ id: 'ceb-x-' + i, area: 'Direito', materia: 'Penal', banca: 'Cebraspe', orgao: 'PF', ano: 2025, cargo: 'Agente', prova: 'PF 2025', num: i + 1, tipo: i % 2 ? 'CE' : 'ME', ctx: '', enun: 'Item ' + i, alts: i % 2 ? null : { A: 'a', B: 'b' }, gab: i % 2 ? 'E' : 'B', img: [], fonte: 'https://x', src: 'oficial', ordem: 10001 + i }));
+  const arq = d => page.setInputFiles('#qstBancoArq', { name: 'banco.json', mimeType: 'application/json', buffer: Buffer.from(typeof d === 'string' ? d : JSON.stringify(d)) });
+  const msg = re => page.waitForFunction(r => new RegExp(r).test(document.querySelector('#qstBancoMsg').textContent), re.source);
+  await page.click('#qstBancoBt'); await msg(/Escolha o arquivo/);
+  await arq('{'); await page.click('#qstBancoBt'); await msg(/não é um JSON/);
+  await arq({ q: [q[0], { ...q[1], gab: 'A' }] }); await page.click('#qstBancoBt'); await msg(/questão 2 do arquivo está incompleta/);
+  await arq({ q: [q[0], q[0]] }); await page.click('#qstBancoBt'); await msg(/questão 2 do arquivo/);
+  await arq({ q: [{ ...q[0], alts: { X: 'a', Y: 'b' }, gab: 'X' }] }); await page.click('#qstBancoBt'); await msg(/questão 1 do arquivo/);
+  await arq({ q: [q[1], { ...q[0], alts: { A: null, B: ' ' }, gab: 'A' }] }); await page.click('#qstBancoBt'); await msg(/questão 2 do arquivo está incompleta/);
+  await arq({ q: [{ ...q[0], img: ['f1'] }] }); await page.click('#qstBancoBt'); await msg(/questão 1 do arquivo tem figura/);
+  assert.equal(envios.length, 0, 'arquivo ruim não envia nada');
+  await arq({ q }); await page.click('#qstBancoBt');
+  assert.match(await page.textContent('.dlg'), /130 questões entram direto no ar/); await page.click('[data-dlg=sim]');
+  await msg(/Parou em 60 de 130.*Falha simulada.*mesmo arquivo/);
+  await page.click('#qstBancoBt'); await page.click('[data-dlg=sim]'); await msg(/Pronto: 130 questões carregadas/);
+  assert.deepEqual(envios.map(l => l.length), [60, 60, 60, 60, 10]);
+  assert.deepEqual(envios.slice(2).flat().map(x => x.id), q.map(x => x.id));
+  assert.equal(envios[2][0].num, '1'); assert.ok(!('src' in envios[2][0]));
+  assert.deepEqual(problemas.filter(x => !/400/.test(String(x))), []);
+  await ctx.close();
+});
+
 test('questões: papéis, moderação sem "Rascunho" e banco sem a 0019', async () => {
   const den = [{ id: 1, status: 'aberta', motivo: 'outro', detalhe: '', resposta: '', criado_em: '2026-12-20T10:00:00Z', historico: [], questao: { id: 'z', oficial: true, tipo: 'CE', enun: 'x', gab: 'C', situacao: 'rascunho' } }];
   let r = await abrirQuestoes({ papel: 'moderador', denuncias: den });

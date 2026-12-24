@@ -53,6 +53,7 @@ Legenda — Prioridade: P0 crítico · P1 alta · P2 média · P3 futura. Impact
 | B-110 | Monitoramento de erros | Registro próprio no banco e aba Erros no painel (sem Sentry); Edge Functions ficam nos logs do Supabase | P1 | M | PP | — | Erro de teste aparece no painel | done para o site (Sprint 8, migração 0026) |
 | B-111 | Backups testados | Plano Pro + dump externo + restauração mensal | P0 | A | P | — | Restauração documentada e cronometrada | todo |
 | B-112 | E-mail transacional | SMTP próprio (domínio) | P1 | M | PP | Domínio | E-mails não caem em spam (SPF/DKIM/DMARC) | todo |
+| B-113 | Banco com mais de 10 mil questões | Carga pelo painel e filtros paginados | P0 | A | M | B-090 | Questões aparecem e filtram no site | doing (código e arquivo prontos; falta publicar e carregar) |
 
 ## Fases 3–5 (resumo; detalhar ao iniciar a fase)
 

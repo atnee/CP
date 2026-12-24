@@ -2,6 +2,16 @@
 
 Formato: data · fase · o que mudou · arquivos · migrações · testes.
 
+## 23/12/2026 — Banco ampliado para mais de 10 mil questões
+
+- **O que foi implementado:** cartão "Carregar banco pronto" em Questões > Importar no painel (só administrador): confere o arquivo inteiro antes de enviar, manda em lotes de 60 por `carregar_oficiais`, mostra o andamento e pode ser repetido depois de uma falha. O site passa a ler `opcoes_filtros` em páginas de 1.000 linhas, porque o banco novo tem 3.291 combinações e o Supabase corta em 1.000.
+- **Conteúdo (fora do repositório, que é público):** `/mnt/project-files/banco-questoes/banco-questoes-oficiais.json`, 18.440 questões de 464 provas (Cebraspe 2018 a 2025 e CNU 2024) com gabarito definitivo e link da prova. Scripts em `fontes/`, na mesma pasta.
+- **Ficaram de fora:** questões com figura, fórmula ou texto de apoio ausente, anuladas, repetidas e as de lei revogada ou muito alterada que foi possível identificar. FGV e FCC não foram coletadas (termos de uso e robots.txt).
+- **Correção na tela de login:** o foco ia para o e-mail com atraso e podia desviar a senha digitada para esse campo. Era a causa provável da falha intermitente do teste de cadastro.
+- **Arquivos:** `index.html`, `admin.html`; E2E `admin_questoes` e `busca`. Sem migração.
+- **Testes:** E2E 171/171. Carga de 19.051 questões em Postgres local com as migrações até a 0027. 400 questões do Cebraspe sorteadas conferiram com o PDF e o gabarito oficiais.
+- **Limitações:** não testado no Supabase real; matéria atribuída por regras automáticas, com alguns erros; nenhuma questão nova tem assunto; a conferência por sorteio não incluiu o CNU; pode restar questão desatualizada por mudança de lei; uso comercial depende do parecer jurídico.
+
 ## 23/12/2026 — Sprint 8 (correção das questões, figuras, assinaturas, erros, desempenho por edital)
 
 - **Questões:** as 611 oficiais foram comparadas com os PDFs das provas. 44 corrigidas pela 0023: enunciados cortados (`ceb-justia-2024-eng-115` a `120`), alternativa C de `fgv-tjmt-2024-dir-63`, hifens perdidos, símbolos trocados (Ω, π, µ, °), 9 matérias ou assuntos. `fgv-tjmt-2024-dir-52` foi anulada pela banca no gabarito definitivo e passa a `anulada`. Nenhum gabarito mudou: os suspeitos conferem com o oficial; `fgv-tjmt-2024-eng-62` e `69` ganharam comentário porque o cálculo não bate com o gabarito da banca. Só muda o que ainda tem o erro original: edição da equipe é mantida.

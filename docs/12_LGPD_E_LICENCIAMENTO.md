@@ -41,6 +41,8 @@ Lacunas atuais: sem política de privacidade, sem termos, sem exclusão de conta
 | `ia_revisada` | Gerada por IA e revisada | Sim (verificar termos do provedor) | Modelo, revisor, data |
 | `usuario` | Inserida pelo usuário para uso próprio | Não redistribuir | Termos de uso |
 
+Ampliação de 23/12/2026 (18.440 questões, fora do repositório): Cebraspe, sem regra publicada no site que proíba ou autorize o reuso, e CNU 2024, com licença CC BY-ND 3.0 (citar a fonte, não alterar). Os termos de uso da FGV proíbem coleta automática e cópia comercial: nada novo foi coletado de lá, e as questões da FGV que já estão no banco devem entrar no parecer ⚖️.
+
 Situação das 611 questões atuais: todas são `oficial_publica` (OAB/FGV, Cebraspe, FGV), com link da prova original no campo `fonte`. **Recomendação:** antes de vender, obter parecer ⚖️; preferir crescimento por conteúdo autoral e licenciado; manter a referência à fonte; não copiar comentários de terceiros.
 
 **Concorrentes:** remover do importador a orientação de colar textos do QConcursos (`index.html:2492`). Uso pessoal pelo usuário é diferente de o produto incentivar cópia de base proprietária; os termos dos concorrentes proíbem reprodução ⚖️. Não fazer scraping de concorrentes nem contornar proteções.

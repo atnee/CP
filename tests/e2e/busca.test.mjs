@@ -56,7 +56,8 @@ function rpcsBusca({ extrasOficiais = 21, favoritos = new Set() } = {}) {
         o.total++; if (r) { o.respondidas++; if (r.acertou) o.acertadas++; }
         g.set(k, o);
       }
-      return json(route, 200, [...g.values()]);
+      const ini = +(url.searchParams.get('offset') || 0);   // como o Supabase: no máximo 1.000 linhas por pedido
+      return json(route, 200, [...g.values(), ...(db.facetasExtras || [])].slice(ini, ini + Math.min(+(url.searchParams.get('limit') || 1000), 1000)));
     }
     if (p === '/rest/v1/imagens' && m === 'GET') {
       const mm = /^in\.\((.*)\)$/.exec(url.searchParams.get('id') || '');
@@ -101,6 +102,17 @@ test('busca no servidor: paginação por cursor, total e sem baixar o banco inte
   const imgs = fake.db.chamadas.filter(c => c.p === '/rest/v1/imagens' && c.q.includes('dados'));   // Storage (Sprint 6): antes pergunta id,caminho
   assert.equal(imgs.length, 1, 'figuras pedidas uma vez, só para a página que tem figura');
   assert.match(decodeURIComponent(imgs[0].q), /id=in\.\("fig-15"\)/);
+  assert.deepEqual(problemas, []);
+  await ctx.close();
+});
+
+test('busca no servidor: filtros com mais de 1.000 linhas chegam inteiros', async () => {
+  const { page, ctx, fake, problemas } = await abrir({ extras: [rpcsBusca()] });
+  fake.db.facetasExtras = Array.from({ length: 2300 }, (_, i) => ({ src: 'oficial', area: 'Direito', banca: 'Banca extra', prova: 'Prova ' + i, materia: 'Matéria extra', ano: 2024, tipo: 'CE', total: 1, respondidas: 0, acertadas: 0 }));
+  await page.reload(); await irPara(page, 'questoes');
+  await page.waitForFunction(() => document.querySelectorAll('#qfProva option').length > 2300);
+  assert.match(await page.locator('#qfBanca').innerText(), /Banca extra \(2\.?300\)/);
+  assert.match(await page.locator('#qfProva').innerText(), /Prova 2299/);
   assert.deepEqual(problemas, []);
   await ctx.close();
 });
