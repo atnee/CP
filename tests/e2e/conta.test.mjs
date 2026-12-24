@@ -240,3 +240,55 @@ test('versão dos termos no app é a mesma das páginas', async () => {
   const html = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
   assert.match(html, new RegExp(`const TERMOS_VERSAO = '${VERSAO}'`));
 });
+
+/* auditoria 24/12/2026: link de login de outra conta não troca a sessão sem perguntar */
+const usuarioDoLink = u => async ({ route, p, m, json }) => { if (p === '/auth/v1/user' && m === 'GET') { await json(route, 200, u); return true; } };
+const sessaoAtual = page => page.evaluate(() => (JSON.parse(localStorage.getItem('estudosConcurso.sessao') || 'null') || { user: {} }).user.email);
+
+test('link de login de outra conta pergunta antes de trocar a sessão', async () => {
+  const { page, ctx, fake, problemas } = await abrir({ extras: [usuarioDoLink({ id: '22222222-2222-2222-2222-222222222222', email: 'outra@exemplo.com' })] });
+  const link = env.base + '#access_token=de-outro&refresh_token=r&expires_in=3600&type=signup';
+  await page.goto('about:blank'); await page.goto(link);
+  await page.waitForSelector('[role="alertdialog"]');
+  assert.match(await page.textContent('#dlgM'), /outra@exemplo\.com.*teste@exemplo\.com/);
+  assert.equal(await sessaoAtual(page), 'teste@exemplo.com');
+  await page.click('[data-dlg="no"]');
+  await page.waitForSelector('[role="alertdialog"]', { state: 'detached' });
+  assert.equal(await sessaoAtual(page), 'teste@exemplo.com');
+  assert.ok(!page.url().includes('access_token'), 'o token sai do endereço');
+  await page.goto('about:blank'); await page.goto(link);
+  await page.click('[data-dlg="yes"]');
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('estudosConcurso.sessao')).user.email === 'outra@exemplo.com');
+  assert.ok(fake.db.chamadas.length > 0); assert.deepEqual(problemas, []);
+  await ctx.close();
+});
+
+test('link de confirmação do próprio cadastro entra direto; sem login e sem cadastro, pergunta', async () => {
+  const st = { perfil: { papel: 'estudante', versao_termos: VERSAO, aceitou_termos_em: new Date().toISOString() } };
+  const fake = fakeSupabase({ extras: [usuarioDoLink({ id: UID, email: 'Novo@exemplo.com' }), contaExtras(st)] });
+  for (const cadastrou of [true, false]) {
+    const ctx = await env.browser.newContext(); const page = await ctx.newPage();
+    await page.route(SB + '/**', fake.handler); await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+    await page.goto(env.base);
+    if (cadastrou) await page.evaluate(() => localStorage.setItem('estudosConcurso.termosPendentes', JSON.stringify({ versao: 'x', email: 'novo@exemplo.com', em: new Date().toISOString() })));
+    await page.goto('about:blank'); await page.goto(env.base + '#access_token=t&refresh_token=r&expires_in=3600&type=signup');
+    if (cadastrou) { await page.waitForFunction(() => localStorage.getItem('estudosConcurso.sessao')); assert.equal(await page.locator('[role="alertdialog"]').count(), 0); }
+    else { await page.waitForSelector('[role="alertdialog"]'); assert.equal(await sessaoAtual(page), undefined); }
+    await ctx.close();
+  }
+});
+
+test('senha nova exige 10 caracteres; entrar aceita senha antiga menor', async () => {
+  const st = { perfil: { papel: 'estudante', versao_termos: VERSAO, aceitou_termos_em: new Date().toISOString() } };
+  const { page, ctx, fake } = await abrirSemLogin(st);
+  await page.click('[data-auth="criar"]');
+  await page.fill('#authEmail', 'novo@exemplo.com'); await page.fill('#authPass', 'curta1234'); await page.check('#authTermos');
+  await page.click('#authForm button[type=submit]');
+  assert.match(await page.textContent('.auth-msg'), /pelo menos 10/);
+  assert.equal(fake.db.chamadas.filter(c => c.p === '/auth/v1/signup').length, 0);
+  await page.click('[data-auth="entrar"]');
+  await page.fill('#authEmail', 'teste@exemplo.com'); await page.fill('#authPass', 'antiga');
+  await page.click('#authForm button[type=submit]');
+  await page.waitForSelector('#auth', { state: 'detached' });
+  await ctx.close();
+});

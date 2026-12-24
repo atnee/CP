@@ -16,7 +16,8 @@
 - Sprint 6: `pedidos_assinatura`/`pagamentos`/`eventos_pagamento` e Edge Functions `asaas-checkout`/`asaas-webhook` (0016, desligado e em sandbox, ver 15); bucket `figuras` e `imagens.caminho` (0017); `disciplinas`/`assuntos`/`bancas`/`orgaos` com ids em `questoes` mantidos por gatilho (0018; os textos continuam valendo para os filtros).
 - Sprint 7: aba Questões no admin, `questoes_edicao` e fluxo rascunho → em_revisao → ativa (0019); `simulados.grupo_id`, `refazer_simulado`, `relatorio_simulado` (0020); `reconciliacoes*` e Edge Function `asaas-reconciliar` (0021, desligada); assuntos das 611 oficiais (0022, gerada de `dados/assuntos.json` por `supabase/scripts/gerar_assuntos.py`).
 - Sprint 8: correções das oficiais (0023, `aplicar_correcoes_oficiais()`), leitura de figura por `figura_visivel()` e `admin_nova_figura` (0024), `admin_assinaturas` (0025), `erros_app`/`registrar_erro` e `assets/erros.js` (0026), `meu_desempenho_edital` (0027; `meu_desempenho` virou casca de `desempenho_calcular`).
-- Rodar de novo uma migração antiga pode recriar versões velhas de funções: depois da 0002, 0003, 0005, 0008 ou 0009, rodar a 0019; depois da 0014, a 0018 e a 0020; depois de `01_estrutura.sql` ou da 0017, a 0024; depois da 0012, a 0027.
+- Rodar de novo uma migração antiga pode recriar versões velhas de funções: depois da 0002, 0003, 0005, 0008 ou 0009, rodar a 0019; depois da 0014, a 0018 e a 0020; depois de `01_estrutura.sql` ou da 0017, a 0024; depois da 0012, a 0027; depois da 0006 ou da 0009, a 0028.
+- Revisão de segurança (24/12/2026): 0028 (`consumir_cota` com teto diário, tamanhos por conta, tabelas novas nascem sem grant). Toda migração precisa de `grant`/`revoke` explícitos; o teste 27 confere.
 - Testes: `supabase/tests/run.sh` (banco, Postgres local/CI) e `tests/e2e/*.test.mjs` (infra comum em `_infra.mjs`) (Playwright com Supabase simulado). CI em `.github/workflows/ci.yml`.
 - Migrações: base = `supabase/01_estrutura.sql` (até haver dump do banco real); novas em `supabase/migrations/` (aplicar no SQL Editor, em ordem).
 - Papéis: `perfis.papel` (admin, editor, professor, moderador, suporte, estudante). Correção de respostas: RPC `responder()`; histórico em `tentativas`.
@@ -40,7 +41,7 @@ D-01/S-05 repo público com dados · D-02/S-01 gabaritos legíveis (resolvido no
 
 ## Decisões pendentes do dono
 
-1. Autorizar tornar o repositório privado (e decidir se limpa o histórico com os dados).
+1. Repositório privado: no plano grátis do GitHub isso tira o site do ar. Antes, mudar a hospedagem ou assinar o GitHub Pro (e decidir se limpa o histórico com os dados).
 2. Fornecer dump do esquema real do Supabase.
 3. Colar no SQL Editor `/mnt/project-files/sprint8/sprint8_migracoes_0023_a_0027.sql` (0001–0022 já aplicadas).
 4. Carregar `/mnt/project-files/banco-questoes/banco-questoes-oficiais.json` no painel, em Questões > Importar > "Carregar banco pronto" (depois do site publicado).

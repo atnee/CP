@@ -1,5 +1,27 @@
 # 03 — Auditoria de segurança (OWASP)
 
+## Revisão de 24/12/2026 (depois do Sprint 8)
+
+Método: leitura das migrações 0001 a 0027, das três Edge Functions e do código do site; as 27 migrações foram aplicadas num Postgres 16 local **com os grants padrão do Supabase** (antes o stub não os tinha) e as falhas foram reproduzidas ali e num navegador com Supabase simulado. O Supabase de produção, o painel dele e o GitHub Pages não foram acessados.
+
+| ID | Prior. | Achado (reproduzido) | Correção |
+|---|---|---|---|
+| S-15 | P1 | Link com `#access_token=` de outra conta trocava a sessão sem perguntar | `authFromHash` pede confirmação com o e-mail da conta |
+| S-16 | P1 | `sincronizar_respostas_v2` devolvia 1.000 gabaritos por pedido a qualquer conta | 0028: teto de 2.000 questões novas e 40 simulados por dia |
+| S-17 | P1 | `fonte`, `cargo` e outros campos da questão própria sem limite (53 MB aceitos numa linha); sem total por conta | 0028: limite por campo, 20 MB em questões e 10 MB em anotações |
+| S-18 | P2 | `aceitar_termos` escrevia no log de auditoria sem limite | 0028: mesma versão não regrava; 20 por dia |
+| S-19 | P3 | `authenticated` com `TRUNCATE` (ignora RLS) em cinco objetos; a API REST não expõe o comando | 0028: revoke e padrão fechado para tabelas novas |
+| S-20 | P3 | pdf.js 3.11.174 na faixa da CVE-2024-4367; a CSP sem `unsafe-eval` já barra o caminho conhecido | `isEvalSupported: false` |
+| S-09 | P1 | Senha mínima de 6 | Site exige 10 em senha nova; falta o mesmo valor no painel do Supabase |
+
+Sem problema: isolamento entre contas (RLS em todas as tabelas), funções `admin_*` com checagem de papel, só duas funções abertas sem login, `search_path` fixo em toda `security definer`, webhook com token e idempotência, nenhum segredo no histórico do git, nenhuma injeção com HTML malicioso em todos os campos de um backup importado (nove telas do app).
+
+Continuam abertos: S-05 (repositório e Pages públicos com as 611 questões; **no plano grátis do GitHub, tornar o repositório privado tira o site do ar**), S-10 (sem cabeçalhos no Pages), CSP com `script-src 'unsafe-inline'`, MFA de administrador, CAPTCHA no cadastro, `main` sem proteção e leitura em massa dos enunciados por `buscar_questoes` (sem teto).
+
+---
+
+## Auditoria original
+
 Método: leitura integral de `index.html` e `supabase/01_estrutura.sql` + **testes reproduzíveis** em Postgres 16 local com um stub mínimo do Supabase (`supabase/tests/00_stub_supabase_local.sql` e `supabase/tests/fase0_auditoria_rls.sql`). O projeto Supabase real **não foi acessado** (bloqueio de rede); configurações de Auth, Storage e plano não foram verificadas.
 
 Como reproduzir:

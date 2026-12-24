@@ -2,6 +2,14 @@
 
 Formato: data · fase · o que mudou · arquivos · migrações · testes.
 
+## 24/12/2026 — Revisão de segurança
+
+- **O que mudou:** achados S-15 a S-20 de `03_AUDITORIA_SEGURANCA.md`. Site: link de login de outra conta pede confirmação, senha nova com 10 caracteres ou mais (senhas antigas continuam valendo), leitor de PDF com `isEvalSupported: false`. Banco: teto diário, tamanhos, log de aceite e permissões mínimas.
+- **Arquivos:** `index.html`; migração `20261218000028_seguranca_limites.sql`; stub local com os grants padrão do Supabase; teste `27` do banco; E2E `conta`.
+- **Migração:** 0028, em `/mnt/project-files/seguranca/seguranca_migracao_0028.sql`. Site e banco funcionam em qualquer ordem.
+- **Testes:** banco 28/28 arquivos; E2E 174/174; funções 27/27.
+- **Limitações:** não testado no Supabase real; o teto dificulta a cópia do banco, mas não impede quem criar muitas contas (precisa de CAPTCHA).
+
 ## 23/12/2026 — Banco ampliado para mais de 10 mil questões
 
 - **O que foi implementado:** cartão "Carregar banco pronto" em Questões > Importar no painel (só administrador): confere o arquivo inteiro antes de enviar, manda em lotes de 60 por `carregar_oficiais`, mostra o andamento e pode ser repetido depois de uma falha. O site passa a ler `opcoes_filtros` em páginas de 1.000 linhas, porque o banco novo tem 3.291 combinações e o Supabase corta em 1.000.

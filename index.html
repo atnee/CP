@@ -1607,7 +1607,7 @@ function pageToLines(items, W) {
 }
 async function pdfToText(buf, aCada) {   // aCada(página, total) devolve false para parar
   await loadPdfJs();
-  const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+  const pdf = await window.pdfjsLib.getDocument({ data: buf, isEvalSupported: false }).promise;
   const out = [];
   for (let p = 1; p <= pdf.numPages; p++) {
     if (aCada && aCada(p, pdf.numPages) === false) break;
@@ -4068,7 +4068,7 @@ const AUTH_MSG = {
   user_already_exists: 'Já existe uma conta com esse e-mail. Use "Entrar".',
   email_exists: 'Já existe uma conta com esse e-mail. Use "Entrar".',
   signup_disabled: 'A criação de novas contas está desligada neste site.',
-  weak_password: 'Senha fraca: use pelo menos 6 caracteres.',
+  weak_password: 'Senha fraca ou já vazada em outro site. Use pelo menos 10 caracteres e evite senhas comuns.',
   over_email_send_rate_limit: 'Muitos e-mails enviados em pouco tempo. Espere alguns minutos e tente de novo.',
   over_request_rate_limit: 'Muitas tentativas seguidas. Espere um pouco e tente de novo.',
   validation_failed: 'Confira o e-mail e a senha.'
@@ -4127,6 +4127,7 @@ const canon = v => JSON.stringify(v, (k, x) => k === '_i' ? undefined : (x && ty
 const inList = ids => 'in.(' + ids.map(i => '"' + encodeURIComponent(String(i).replace(/"/g, '')) + '"').join(',') + ')';
 
 /* ---------- tela de login ---------- */
+const SENHA_MIN = 10;   // só para senha nova; quem já tem uma menor continua entrando. O Supabase precisa do mesmo valor (Authentication > Sign In / Providers > Email)
 const AUTH = { mode: 'entrar', msg: '', busy: false, kind: '' };
 function showAuth(msg, kind) {
   if (msg !== undefined) { AUTH.msg = msg; AUTH.kind = kind || ''; }
@@ -4139,7 +4140,7 @@ function showAuth(msg, kind) {
     <h1 id="authT">${title}</h1>
     <p class="muted">${m === 'nova' ? 'Escolha a nova senha da sua conta.' : m === 'esqueci' ? 'Enviaremos um link para você criar uma nova senha.' : 'Seu progresso fica salvo na sua conta e aparece em qualquer dispositivo.'}</p>
     ${m !== 'nova' ? `<label class="label" for="authEmail">E-mail</label><input class="input" id="authEmail" type="email" autocomplete="email" required value="${esc(AUTH.email || '')}">` : ''}
-    ${m !== 'esqueci' ? `<label class="label" for="authPass">${m === 'entrar' ? 'Senha' : 'Senha (mínimo 6 caracteres)'}</label><input class="input" id="authPass" type="password" autocomplete="${m === 'entrar' ? 'current-password' : 'new-password'}" minlength="6" required>` : ''}
+    ${m !== 'esqueci' ? `<label class="label" for="authPass">${m === 'entrar' ? 'Senha' : `Senha (mínimo ${SENHA_MIN} caracteres)`}</label><input class="input" id="authPass" type="password" autocomplete="${m === 'entrar' ? 'current-password' : 'new-password'}" ${m === 'entrar' ? '' : `minlength="${SENHA_MIN}"`} required>` : ''}
     ${m === 'criar' ? contaCheckboxTermos() /* conta/LGPD (Sprint 2) */ : ''}
     <p class="auth-msg ${AUTH.kind}" role="alert">${esc(AUTH.msg)}</p>
     <button class="btn btn-primary" type="submit" ${AUTH.busy ? 'disabled' : ''}>${AUTH.busy ? 'Aguarde…' : { entrar: 'Entrar', criar: 'Criar conta', esqueci: 'Enviar link', nova: 'Salvar nova senha' }[m]}</button>
@@ -4161,7 +4162,8 @@ async function authSubmit(e) {
   const email = em ? em.value.trim() : '', pass = pw ? pw.value : '';
   AUTH.email = email;
   if (em && !/^\S+@\S+\.\S+$/.test(email)) return showAuth('Digite um e-mail válido.', 'err');
-  if (pw && pass.length < 6) return showAuth('A senha precisa ter pelo menos 6 caracteres.', 'err');
+  if (pw && AUTH.mode === 'entrar' && !pass) return showAuth('Digite sua senha.', 'err');
+  if (pw && AUTH.mode !== 'entrar' && pass.length < SENHA_MIN) return showAuth(`A senha precisa ter pelo menos ${SENHA_MIN} caracteres.`, 'err');
   if (AUTH.mode === 'criar') {   /* conta/LGPD (Sprint 2): aceite obrigatório no cadastro */
     const t = document.getElementById('authTermos'); AUTH.termos = !!(t && t.checked);
     if (!AUTH.termos) return showAuth('Para criar a conta, aceite os Termos de uso e a Política de privacidade.', 'err');
@@ -4196,6 +4198,11 @@ async function authFromHash() {
   history.replaceState(null, '', location.pathname + location.search);
   try {
     const user = await sbAuth('user', undefined, h.get('access_token'));
+    /* auditoria 24/12/2026: qualquer pessoa pode montar um link destes com a conta DELA. Sem perguntar,
+       quem clicasse trocaria de conta sem ver e passaria a gravar os estudos na conta do outro. Só entra
+       direto quem já está nessa conta ou acabou de se cadastrar com esse e-mail neste navegador. */
+    const mesma = SB.sess ? SB.sess.user.id === user.id : h.get('type') === 'signup' && contaEmailPendente() === String(user.email || '').toLowerCase();
+    if (!mesma && !await confirmDlg({ title: 'Entrar com esta conta?', msg: `Este link entra na conta ${user.email || 'de outra pessoa'}${SB.sess ? `, e você está usando ${SB.sess.user.email}` : ''}. Continue só se o e-mail for seu e você pediu o link.`, ok: 'Entrar nesta conta' })) return null;
     sbSetSess(sessFrom({ access_token: h.get('access_token'), refresh_token: h.get('refresh_token'), expires_at: h.get('expires_at'), expires_in: h.get('expires_in'), user }));
     return { tipo: h.get('type') };
   } catch (e) { return { erro: 'O link expirou ou já foi usado. Peça outro.' }; }
@@ -4436,6 +4443,7 @@ function contaAceitePendente() {
     return !!(p && p.versao === TERMOS_VERSAO && SB.sess && p.email === String(SB.sess.user.email || '').toLowerCase());
   } catch (e) { return false; }
 }
+function contaEmailPendente() { try { return (JSON.parse(localStorage.getItem(TERMOS_PEND_KEY) || 'null') || {}).email || ''; } catch (e) { return ''; } }
 function contaLimparPendente() { try { localStorage.removeItem(TERMOS_PEND_KEY); } catch (e) {} }
 /* mensagem legível de um erro do PostgREST ("http 400 {...message...}") */
 function contaErroMsg(e) {
@@ -4668,7 +4676,7 @@ function planoRotulo() {
 }
 /* aviso quando o servidor recusa por limite do plano (sem link de pagamento) */
 function planoAvisarLimite() {
-  const lim = PLANO.atual && PLANO.atual.limites && PLANO.atual.limites.questoes_por_dia;
+  const lim = PLANO.atual && !PLANO.atual.beta && !PLANO.atual.ilimitado && PLANO.atual.limites && PLANO.atual.limites.questoes_por_dia;   // no beta só existe o teto de segurança (0028)
   v2Dialogo(`<div class="dialog qv2-dlg" role="dialog" aria-modal="true" aria-labelledby="plLimT" data-plano="limite">
     <h2 id="plLimT">Limite diário atingido</h2>
     <p>Você já respondeu ${Number.isFinite(lim) ? plural(lim, 'questão nova', 'questões novas') : 'todas as questões novas'} permitidas hoje no seu plano. Esta resposta não foi contada.</p>
