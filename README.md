@@ -40,6 +40,7 @@ Arquivos em `supabase/migrations/` são aplicados **em ordem**, depois do `01_es
 - `20261218000025_admin_assinaturas.sql`: aba Assinaturas no painel.
 - `20261218000026_erros.sql`: registro de erros do site e aba Erros no painel.
 - `20261218000027_desempenho_edital.sql`: desempenho por edital. Se rodar de novo a 0012, rode a 0027 depois.
+- `20261218000028_seguranca_limites.sql`: teto diário, limites de tamanho por conta e permissões mínimas. Se rodar de novo a 0006 ou a 0009, rode a 0028 depois.
 
 ## Página inicial (landing) e onboarding (Sprint 5)
 

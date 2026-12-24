@@ -9,6 +9,11 @@ create function auth.uid() returns uuid language sql stable as
   $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 grant usage on schema auth to anon, authenticated, service_role;
 grant usage on schema public to anon, authenticated, service_role;
+-- O Supabase real dá estes grants por padrão a toda tabela, sequência e função nova:
+-- sem isto os testes não veem permissão que uma migração esqueceu de tirar.
+alter default privileges in schema public grant all on tables    to anon, authenticated, service_role;
+alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
 
 -- Storage mínimo (só o que as migrações e os testes usam). No Supabase real o
 -- schema já existe, com RLS ligada e grants amplos: quem decide são as políticas.
